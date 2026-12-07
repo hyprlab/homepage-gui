@@ -454,6 +454,7 @@
     node.dataset.sid = s.id;
     refreshServiceCard(node, s);
     $(".edit-svc", node).addEventListener("click", () => openEditor(s));
+    $(".dup-svc", node).addEventListener("click", () => duplicateService(s));
     $(".del-svc", node).addEventListener("click", () => deleteService(s));
     node.addEventListener("dblclick", (e) => {
       if (e.target.closest(".icon-btn") || e.target.closest(".drag-handle")) return;
@@ -681,6 +682,30 @@
     setDirty(true);
   }
 
+  // A copy keeps every key, including ones the editor doesn't show, and gets a
+  // name unique in its section: Homepage keys services by name.
+  function duplicateService(s) {
+    const g = state.groups.find((x) => x.services && x.services.includes(s));
+    if (!g) return;
+    const wasDirty = dirty;
+    const taken = new Set(g.services.map((x) => x.name));
+    const base = (s.name || "Unnamed").replace(/ \(copy(?: \d+)?\)$/, "");
+    let name = `${base} (copy)`;
+    for (let n = 2; taken.has(name); n++) name = `${base} (copy ${n})`;
+
+    const copy = { id: uid("s"), name, config: structuredClone(s.config || {}) };
+    serviceById.set(copy.id, copy);
+    g.services.splice(g.services.indexOf(s) + 1, 0, copy);
+    const el = cardEl(s);
+    if (el) el.after(renderService(copy));
+    refreshNavCounts();
+    setDirty(true);
+    openEditor(copy);
+    editing.discardOnCancel = { wasDirty };
+    $("#editorTitle").textContent = "Duplicated service";
+    setTimeout(() => $("#f_name").select(), 40);
+  }
+
   // ---- Editor drawer ----
   function openEditor(s, isNew = false) {
     const g = state.groups.find((x) => x.services && x.services.includes(s));
@@ -702,6 +727,18 @@
     updateEditorIconPreview();
     $("#editorOverlay").classList.remove("hidden");
     setTimeout(() => $("#f_name").focus(), 30);
+  }
+
+  // Cancel, the close button, Escape and a click outside all land here: a
+  // duplicate that was never applied is taken back out.
+  function cancelEditor() {
+    const discard = editing && editing.discardOnCancel;
+    const s = discard ? editing.service : null;
+    closeEditor();
+    if (s) {
+      deleteService(s);
+      setDirty(discard.wasDirty);
+    }
   }
 
   function closeEditor() {
@@ -1623,12 +1660,12 @@
     });
 
     // Editor
-    $("#editorClose").addEventListener("click", closeEditor);
-    $("#editorCancel").addEventListener("click", closeEditor);
+    $("#editorClose").addEventListener("click", cancelEditor);
+    $("#editorCancel").addEventListener("click", cancelEditor);
     $("#editorApply").addEventListener("click", applyEditor);
     $("#editorDelete").addEventListener("click", deleteFromEditor);
     $("#editorOverlay").addEventListener("click", (e) => {
-      if (e.target.id === "editorOverlay") closeEditor();
+      if (e.target.id === "editorOverlay") cancelEditor();
     });
     $("#f_icon").addEventListener("input", updateEditorIconPreview);
     $("#f_icon_usecolor").addEventListener("change", applyIconColorFromUI);
@@ -1744,7 +1781,7 @@
       }
       if (e.key === "Escape") {
         if (!$("#iconOverlay").classList.contains("hidden")) closeIconPicker();
-        else if (!$("#editorOverlay").classList.contains("hidden")) closeEditor();
+        else if (!$("#editorOverlay").classList.contains("hidden")) cancelEditor();
         else if (!$("#aboutOverlay").classList.contains("hidden")) closeAbout();
         else if (!$("#genericOverlay").classList.contains("hidden")) closeGeneric();
       }
