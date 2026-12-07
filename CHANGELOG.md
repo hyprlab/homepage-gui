@@ -9,6 +9,8 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
 
 ## Unreleased
 
+## [1.3.0] - 2026-12-07
+
 ### Added
 - **Duplicate a service.** The ⧉ button on a service card copies it, with all its
   settings, right below the original, named "(copy)", and opens the copy for editing.
