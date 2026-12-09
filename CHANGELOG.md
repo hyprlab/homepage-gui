@@ -9,6 +9,8 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
 
 ## Unreleased
 
+## [1.3.1] - 2026-12-09
+
 ### Changed
 - **New app icon**, in the header, on the sign-in and setup pages, in the About dialog,
   in the browser tab and on the iOS home screen. An iOS shortcut you already added keeps
