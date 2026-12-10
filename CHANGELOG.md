@@ -20,6 +20,10 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
 
 ### Fixed
 - The header wraps on narrow screens instead of running off the side.
+- **Saving keeps entries with a missing dash or the wrong indentation.** Two services
+  under one dash, or a service's settings indented too little, lost everything after the
+  first key when you saved. They now stay in the file as you wrote them. The editor shows
+  the first one, as Homepage does.
 
 ## [1.3.1] - 2026-12-09
 

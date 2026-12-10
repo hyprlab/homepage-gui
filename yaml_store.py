@@ -79,37 +79,55 @@ _OrderedDumper.add_representer(type(None), _represent_none)
 _OrderedDumper.add_representer(str, _represent_str)
 
 
-def parse(text):
-    """services.yaml text -> editable model: {"groups": [...]}."""
+def _split(entry):
+    """A single-key mapping -> (name, value, extra).
+
+    More keys than one means a dash is missing or the indentation is off.
+    Homepage reads the first key and ignores the rest, and so does the editor,
+    but the rest travels along as `extra` so that saving keeps it.
+    """
+    (name, value), *rest = entry.items()
+    return str(name), value, dict(rest)
+
+
+def _join(name, value, extra):
+    """The reverse of _split()."""
+    return {name: value, **{k: v for k, v in (extra or {}).items() if k != name}}
+
+
+def _parse_groups(text, kind, read_item):
+    """YAML text -> {"groups": [...]}, with each group's items under `kind`."""
     data = yaml.safe_load(text)
     groups = []
-    if not isinstance(data, list):
-        return {"groups": groups}
-
-    for entry in data:
+    for entry in data if isinstance(data, list) else []:
         if not isinstance(entry, dict) or not entry:
             continue
-        # A group is a single-key mapping; tolerate stray extra keys by
-        # taking the first and keeping the rest as raw.
-        gname = next(iter(entry))
-        gval = entry[gname]
-
-        if isinstance(gval, list):
-            services = []
-            for item in gval:
-                if not isinstance(item, dict) or not item:
-                    continue
-                sname = next(iter(item))
-                sconf = item[sname]
-                if sconf is None:
-                    sconf = {}
-                services.append({"name": str(sname), "config": sconf})
-            groups.append({"name": str(gname), "type": "services", "services": services})
+        name, value, extra = _split(entry)
+        items = [item for item in value if item] if isinstance(value, list) else None
+        if items is not None and all(isinstance(item, dict) for item in items):
+            group = {"name": name, "type": kind, kind: [_read(item, read_item) for item in items]}
         else:
             # Group-level settings or unexpected shape: preserve verbatim.
-            groups.append({"name": str(gname), "type": "raw", "raw": gval})
-
+            group = {"name": name, "type": "raw", "raw": value}
+        if extra:
+            group["extra"] = extra
+        groups.append(group)
     return {"groups": groups}
+
+
+def _read(entry, read_item):
+    name, value, extra = _split(entry)
+    item = {"name": name, **read_item(value)}
+    if extra:
+        item["extra"] = extra
+    return item
+
+
+def parse(text):
+    """services.yaml text -> editable model: {"groups": [...]}."""
+    return _parse_groups(
+        text, "services", lambda value: {"config": {} if value is None else value}
+    )
 
 
 def parse_bookmarks(text):
@@ -121,33 +139,12 @@ def parse_bookmarks(text):
     services group. A value of any other shape also travels as "raw", so
     _bookmark_value() can put back what was written by hand.
     """
-    data = yaml.safe_load(text)
-    groups = []
-    if not isinstance(data, list):
-        return {"groups": groups}
+    return _parse_groups(text, "bookmarks", _read_bookmark)
 
-    for entry in data:
-        if not isinstance(entry, dict) or not entry:
-            continue
-        gname = next(iter(entry))
-        gval = entry[gname]
 
-        if isinstance(gval, list) and all(
-            isinstance(item, dict) and len(item) == 1 for item in gval
-        ):
-            bookmarks = []
-            for item in gval:
-                bname, bval = next(iter(item.items()))
-                bookmark = {"name": str(bname), "config": _bookmark_config(bval)}
-                if not (isinstance(bval, list) and bval == [bookmark["config"]]):
-                    bookmark["raw"] = bval
-                bookmarks.append(bookmark)
-            groups.append({"name": str(gname), "type": "bookmarks", "bookmarks": bookmarks})
-        else:
-            # Not a list of single-key entries: preserve verbatim.
-            groups.append({"name": str(gname), "type": "raw", "raw": gval})
-
-    return {"groups": groups}
+def _read_bookmark(value):
+    config = _bookmark_config(value)
+    return {"config": config} if value == [config] else {"config": config, "raw": value}
 
 
 def _bookmark_config(val):
@@ -200,41 +197,34 @@ def _dump(out):
     )
 
 
-def serialize(model):
-    """Editable model -> services.yaml text (with Homepage header comment)."""
+def _build_groups(model, kind, item_value):
+    """The reverse of _parse_groups(): editable model -> plain YAML data."""
     out = []
     for g in model.get("groups", []):
-        name = g.get("name", "")
         if g.get("type") == "raw":
-            out.append({name: g.get("raw")})
-            continue
-        services = []
-        for s in g.get("services", []):
-            cfg = _order_config(s.get("config") or {}, COMMON_FIELDS)
-            services.append({s.get("name", ""): cfg})
-        out.append({name: services})
+            value = g.get("raw")
+        else:
+            value = [
+                _join(item.get("name", ""), item_value(item), item.get("extra"))
+                for item in g.get(kind, [])
+            ]
+        out.append(_join(g.get("name", ""), value, g.get("extra")))
+    return out
 
-    return HEADER + _dump(out)
+
+def serialize(model):
+    """Editable model -> services.yaml text (with Homepage header comment)."""
+    return HEADER + _dump(
+        _build_groups(model, "services", lambda s: _order_config(s.get("config") or {}))
+    )
 
 
 def serialize_bookmarks(model):
     """Editable model -> bookmarks.yaml text (with Homepage header comment)."""
-    out = []
-    for g in model.get("groups", []):
-        name = g.get("name", "")
-        if g.get("type") == "raw":
-            out.append({name: g.get("raw")})
-            continue
-        bookmarks = []
-        for b in g.get("bookmarks", []):
-            bookmarks.append({b.get("name", ""): _bookmark_value(b)})
-        out.append({name: bookmarks})
-
+    out = _build_groups(model, "bookmarks", _bookmark_value)
     # No groups at all -> the bare "---" Homepage itself writes for an empty
     # bookmarks.yaml, rather than a literal "[]".
-    if not out:
-        return BOOKMARKS_HEADER
-    return BOOKMARKS_HEADER + _dump(out)
+    return BOOKMARKS_HEADER + (_dump(out) if out else "")
 
 
 def validate(text):

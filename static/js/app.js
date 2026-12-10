@@ -441,13 +441,15 @@
         type: g.type || CFG.itemsKey,
         items: [],
         raw: g.raw,
+        extra: g.extra,
       };
       (g[CFG.itemsKey] || []).forEach((it) => {
         const iid = uid("i");
         const item = { id: iid, name: it.name || "", config: it.config || {} };
-        // A bookmark written in an unusual shape: the server needs the
-        // original back to keep what the editor doesn't show.
+        // Parts of a hand-written entry the editor doesn't show: the server
+        // needs them back to keep them in the file.
         if ("raw" in it) item.raw = it.raw;
+        item.extra = it.extra;
         itemById.set(iid, item);
         group.items.push(item);
       });
@@ -459,12 +461,13 @@
   function exportPayload() {
     return {
       groups: state.groups.map((g) => {
-        if (g.type === "raw") return { name: g.name, type: "raw", raw: g.raw };
+        if (g.type === "raw") return { name: g.name, type: "raw", raw: g.raw, extra: g.extra };
         return {
           name: g.name,
           type: CFG.itemsKey,
+          extra: g.extra,
           [CFG.itemsKey]: g.items.map((it) => {
-            const out = { name: it.name, config: it.config || {} };
+            const out = { name: it.name, config: it.config || {}, extra: it.extra };
             if ("raw" in it) out.raw = it.raw;
             return out;
           }),
