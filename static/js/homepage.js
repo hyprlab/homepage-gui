@@ -3,7 +3,8 @@ import { api } from "./api.js";
 import { $, h, setText } from "./dom.js";
 import { Finder } from "./finder.js";
 import { restartHomepage } from "./restart.js";
-import { app, changed, unsaved } from "./store.js";
+import { saveAll } from "./save.js";
+import { app, changed } from "./store.js";
 import { toast, toastError } from "./toast.js";
 import { ask } from "./windows.js";
 
@@ -48,8 +49,8 @@ function setFinding(on) {
 export const findFile = () => setFinding(true);
 
 async function useFile() {
-  if (unsaved().length) {
-    const sure = await ask({ title: "Switch files?", text: "Your unsaved changes belong to the file you have open, and will be lost.", action: "Switch", danger: true });
+  if (!await saveAll()) {
+    const sure = await ask({ title: "Switch files?", text: "Some changes to the file you have open couldn't be saved, and will be lost.", action: "Switch", danger: true });
     if (!sure) return;
   }
   const state = await finder.use();

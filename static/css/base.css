@@ -131,8 +131,10 @@ select.input {
 .seg--icons button { padding: 0; width: 32px; }
 .seg .i { width: 16px; height: 16px; }
 
-/* The yellow square: changed, not saved. On a tile, a section, a file. */
+/* The yellow square: changed, and not saved because something is in the way. On a
+   tile, a section, a file. */
 .fresh { width: 8px; height: 8px; flex: none; border-radius: 2.5px; background: var(--fresh); }
+html:not(.is-held) .fresh { display: none; }
 
 kbd {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px;

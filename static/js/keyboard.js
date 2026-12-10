@@ -108,7 +108,7 @@ function onKey(e) {
 }
 
 document.addEventListener("keydown", (e) => {
-  // A window has the keyboard to itself, but Ctrl+S never means "save page as".
+  // A window has the keyboard to itself, but Ctrl+S, an old habit, never means "save page as".
   const saving = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s";
   if ($("dialog[open]") ? saving : onKey(e)) e.preventDefault();
 });

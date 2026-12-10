@@ -7,9 +7,7 @@
     <button class="iconbtn iconbtn--small" id="search-clear" aria-label="Clear the search" hidden>{{ icon("close") }}</button>
   </div>
   <span class="topbar-space"></span>
-  <button class="unsaved" id="unsaved" title="See what will change" hidden>
-    <span class="fresh"></span><span><span id="unsaved-count"></span><span class="unsaved-word"> unsaved</span></span>
-  </button>
+  <button class="save-state" id="save-state" disabled data-quiet><span class="fresh"></span><span id="save-word"></span></button>
   <button class="iconbtn change-only" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>{{ icon("undo") }}</button>
   <button class="iconbtn wide-only change-only" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>{{ icon("redo") }}</button>
   <span class="topbar-sep edit-only"></span>
@@ -24,5 +22,4 @@
     {{ icon("expand", "when-window") }}{{ icon("shrink", "when-full") }}
   </button>
   <button class="btn edit-only" id="add-item">{{ icon("plus") }}<span class="wide-only">Add</span></button>
-  <button class="btn btn--main save change-only" id="save" title="Save (Ctrl+S)" disabled>Save</button>
 </header>

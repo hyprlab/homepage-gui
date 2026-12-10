@@ -2,6 +2,7 @@
 import { api } from "./api.js";
 import { $, $$, h, plural, setText } from "./dom.js";
 import { openComparison } from "./review.js";
+import { saveAll } from "./save.js";
 import { app, changed } from "./store.js";
 import { toast, toastError } from "./toast.js";
 import { ask } from "./windows.js";
@@ -29,7 +30,7 @@ async function see(d, backup) {
 }
 
 async function restore(d, backup) {
-  const lost = d.changes().count ? ` Your ${plural(d.changes().count, "unsaved change")} will be lost.` : "";
+  const lost = await saveAll() || !d.changes().count ? "" : " What couldn't be saved will be lost.";
   const sure = await ask({
     title: `Go back to ${when(backup.mtime)}?`,
     text: `${d.cfg.file} is replaced with that version right away. The one there now is backed up first.${lost}`,
@@ -49,9 +50,9 @@ export async function drawBackups() {
   const d = app.docs[kind];
   $$("[data-backups]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.backups === kind)));
   const data = await api(`${d.cfg.base}/backups`).catch((err) => { toastError(err); return { backups: [] }; });
-  setText($("#backups-text"), `Each save keeps the version before it${data.keep_days ? `, for ${plural(data.keep_days, "day")}` : ""}.`);
+  setText($("#backups-text"), `Changes are saved as you make them. The version before each round of them is kept${data.keep_days ? ` for ${plural(data.keep_days, "day")}` : ""}.`);
   $("#backups-list").replaceChildren(...(data.backups.length ? data.backups.map((b) => backupRow(d, b))
-    : [h("div", { class: "row" }, h("span", { class: "text" }, `No backups of ${d.cfg.file} yet. The next save makes one.`))]));
+    : [h("div", { class: "row" }, h("span", { class: "text" }, `No backups of ${d.cfg.file} yet. The next change makes one.`))]));
 }
 
 $$("[data-backups]").forEach((b) => b.addEventListener("click", () => { kind = b.dataset.backups; drawBackups(); }));

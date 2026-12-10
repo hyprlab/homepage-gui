@@ -1,13 +1,15 @@
-/* The bar over the board: find, undo, what's unsaved, and Save. */
+/* The bar over the board: find, undo, and whether everything is saved. */
 import { addItem } from "./actions.js";
-import { $, $$, recall, setText, svg } from "./dom.js";
-import { openReview } from "./review.js";
-import { isSaving, save } from "./save.js";
+import { $, $$, recall, setText } from "./dom.js";
+import { openYaml } from "./review.js";
+import { isHeld, resolve } from "./save.js";
 import { app, changed, doc, onChange, redo, show, undo, unsaved } from "./store.js";
 import { setPreference } from "./preferences.js";
+import { toastError } from "./toast.js";
 
 const search = $("#search");
-const saveButton = $("#save");
+const state = $("#save-state");
+const SHOWN = 2000;
 let savedAt = 0;
 
 export function setFilter(text) {
@@ -16,31 +18,33 @@ export function setFilter(text) {
   changed("filter");
 }
 
-function drawSave(count) {
-  const justSaved = !count && Date.now() - savedAt < 2000;
-  saveButton.disabled = !count || isSaving();
-  if (justSaved) saveButton.replaceChildren(svg("check"), "Saved");
-  else setText(saveButton, isSaving() ? "Saving" : "Save");
+// "Saving", "Saved" for a moment, or that something is in the way.
+function drawSaving(pending) {
+  const justSaved = !pending && Date.now() - savedAt < SHOWN;
+  document.documentElement.dataset.work = isHeld() ? "held" : pending ? "pending" : "saved";
+  const quiet = !pending && !justSaved;
+  state.toggleAttribute("data-quiet", quiet);
+  state.disabled = !isHeld();
+  state.title = isHeld() ? "See what is in the way" : "";
+  if (!quiet) setText($("#save-word"), isHeld() ? "Not saved" : pending ? "Saving" : "Saved");
 }
 
 function draw(why) {
   const d = doc();
-  const count = unsaved().reduce((n, each) => n + each.changes().count, 0);
+  const pending = unsaved().length > 0;
   if (why === "saved") {
     savedAt = Date.now();
-    setTimeout(draw, 2050);
+    setTimeout(draw, SHOWN + 50);
   }
-  drawSave(count);
-  $("#unsaved").hidden = !count;
-  $("#shell").classList.toggle("is-editing", count > 0 || !!app.selected);
-  setText($("#unsaved-count"), String(count));
+  drawSaving(pending);
+  $("#shell").classList.toggle("is-editing", pending || !!app.selected);
   $("#undo").disabled = !d.past.length;
   $("#redo").disabled = !d.future.length;
   if (!app.dashboard) search.placeholder = `Find a ${d.cfg.item}`;
   if (search.value.trim() !== app.filter) search.value = app.filter;
   $("#search-clear").hidden = !app.filter;
   $(".search kbd").hidden = !!app.filter;
-  if (!app.dashboard) document.title = `${count ? "• " : ""}${d.kind === "bookmarks" ? "Bookmarks" : "Services"}, Tiles`;
+  if (!app.dashboard) document.title = `${isHeld() ? "• " : ""}${d.kind === "bookmarks" ? "Bookmarks" : "Services"}, Tiles`;
 }
 
 search.addEventListener("input", () => setFilter(search.value));
@@ -52,10 +56,9 @@ search.addEventListener("keydown", (e) => {
 $("#search-clear").addEventListener("click", () => { setFilter(""); search.focus(); });
 $("#undo").addEventListener("click", undo);
 $("#redo").addEventListener("click", redo);
-$("#unsaved").addEventListener("click", () => openReview("changes"));
-$("#show-yaml").addEventListener("click", () => openReview("whole"));
+state.addEventListener("click", resolve);
+$("#show-yaml").addEventListener("click", () => openYaml().catch(toastError));
 $("#add-item").addEventListener("click", () => { if (app.filter) setFilter(""); addItem(); });
-saveButton.addEventListener("click", save);
 $$(".topbar [data-layout]").forEach((b) => b.addEventListener("click", () => {
   const { layout } = b.dataset;
   if (layout !== "dashboard") setPreference("layout", layout);

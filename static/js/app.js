@@ -15,7 +15,7 @@ import { $, h, recall } from "./dom.js";
 import { findFile } from "./homepage.js";
 import { catchUp } from "./save.js";
 import { openSettings } from "./settings.js";
-import { app, changed, doc, show, unsaved } from "./store.js";
+import { app, changed, doc, show } from "./store.js";
 
 // The address says, or it's the dashboard if that was the last thing open.
 function placeNow() {
@@ -53,6 +53,5 @@ async function start() {
 }
 
 window.addEventListener("popstate", (e) => show((e.state && e.state.place) || placeNow(), { push: false }));
-window.addEventListener("beforeunload", (e) => { if (unsaved().length) e.preventDefault(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) catchUp(); });
 start();

@@ -25,8 +25,8 @@ Homepage's `services.yaml` and `bookmarks.yaml` are hand-edited YAML: lists of
 sections or categories, each with entries that carry fields like `icon`,
 `href`, `description` and, for services, `ping` and widgets. Tiles edits both
 files in the browser, on any device on your LAN, and writes back to the same
-files Homepage reads, with a backup before every save. Homepage reloads them by
-itself, so changes appear at once.
+files Homepage reads as you go, with the version before kept in a backup. Homepage
+reloads them by itself, so changes appear at once.
 
 Tiles also shows those files as a dashboard of its own. It doesn't have everything
 Homepage has: live widgets on a single service, such as Plex's streams, are the
@@ -55,15 +55,15 @@ main thing missing ([what is and isn't shown](docs/DOCUMENTATION.md#homepages-fi
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
 - **Drag and drop** services within a section, between sections, or onto a section
   in the sidebar. Drag whole sections by their headings.
-- **Undo everything,** and see exactly which lines of the file will change before
-  you save.
+- **Nothing to save:** every change is written by itself a moment later, and
+  everything can be undone.
 - **Bookmarks too,** with the same tools.
 - **Icons:** search Dashboard Icons, Material Design Icons, Font Awesome and
   200,000 more at once, color the ones Homepage can recolor, or upload your own.
   Logos that match a service's name are offered as you type it, and a reminder
   restarts Homepage when it has to pick up an upload.
-- **Safe saves:** validated, atomic, and backed up first. Compare or restore any
-  backup from the app. A change made to the file elsewhere is never overwritten
+- **Safe writes:** validated, atomic, and backed up first. Backups are kept for 14
+  days; compare or restore any of them from the app. A change made to the file elsewhere is never overwritten
   without asking.
 - **Finds your config by itself:** setup scans every mounted folder for
   `services.yaml` and asks Docker where Homepage keeps its config.
@@ -114,7 +114,7 @@ Open `http://<host>:5005`. The first visit runs a setup wizard:
 2. **Find your dashboard:** the files it found, each with why it turned up, its
    path on the host, and whether it's writable. The likeliest one is selected.
 3. **Ready:** confirms the files it will write to, so a bad mount shows up here
-   rather than on your first save.
+   rather than on your first change.
 
 ## Updating
 

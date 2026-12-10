@@ -9,6 +9,20 @@ of these sections.
 
 ## Unreleased
 
+### Changed
+- **Everything is saved by itself.** Any change, deleting and undoing included, is written a
+  moment after you make it, in the editor and from the dashboard. The Save button is gone,
+  and so is the list of unsaved changes. The bar says **Saved**, or **Not saved** if
+  something is in the way, such as a missing name; click that to go there.
+- **Backups are kept for 14 days, however many there are**, then purged by themselves, even
+  if nobody opens the app. A round of changes shares one backup. If your compose file sets
+  `KEEP_BACKUPS=40`, remove that line to lift the old limit.
+
+### Fixed
+- The pencil on the dashboard shows up in browsers that wrongly say there is no mouse.
+- The backup of a file that hadn't changed for two weeks is kept. It was purged as soon as
+  it was made.
+
 ## [2.1.1] - 2026-12-10
 
 ### Fixed

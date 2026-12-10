@@ -112,15 +112,16 @@ html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { displ
 .topbar-space { flex: 1; }
 .topbar-sep { width: 1px; height: 20px; margin: 0 4px; background: var(--line); }
 
-/* Appears in the empty middle of the bar, so nothing beside it moves. */
-.unsaved {
-  display: inline-flex; align-items: center; gap: 8px;
+/* It comes and goes with every change, so its place is kept: nothing beside it moves. */
+.save-state[data-quiet] { visibility: hidden; }
+.save-state {
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 70px;
   height: 30px; padding: 0 10px; border-radius: var(--r-sm);
   font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--muted);
   transition: background .12s, color .12s;
 }
-.unsaved:hover { background: var(--hover); color: var(--ink); }
-.save { min-width: 84px; }
+.save-state:disabled { color: var(--faint); font-weight: 500; cursor: default; }
+.save-state:enabled:hover { background: var(--hover); color: var(--ink); }
 
 /* ————— Smaller screens ————— */
 /* A drawer in a narrow window, and beside the dashboard unless it is asked to
@@ -142,8 +143,4 @@ html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { displ
   .search input { padding-right: 8px; }
   .search kbd, .topbar-space, .topbar-sep, .topbar .seg, .topbar .wide-only { display: none; }
 }
-@container main (max-width: 560px) {
-  .unsaved-word { display: none; }
-  .unsaved { padding: 0 8px; }
-  .save { min-width: 0; }
-}
+@container main (max-width: 560px) { .save-state { min-width: 50px; padding: 0 4px; } }

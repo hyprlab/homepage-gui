@@ -4,7 +4,7 @@ import pytest
 import yaml
 from playwright.sync_api import expect
 
-from .conftest import DESKTOP, START, drag, names, save, tile
+from .conftest import DESKTOP, START, drag, names, saved, tile
 
 
 def test_drag_along_a_section(page):
@@ -76,7 +76,7 @@ def test_drag_a_whole_section(site, layout, motion):
     assert page.evaluate("document.documentElement.dataset.sorting") is None
     assert page.evaluate("document.activeElement === document.body")
     assert 60 <= heads.nth(4).bounding_box()["y"] < DESKTOP["height"] - 34
-    save(page)
+    saved(page)
     assert list(site.read()[4]) == ["Section 6"]
 
 

@@ -3,13 +3,12 @@
 import yaml
 from playwright.sync_api import expect
 
-from .conftest import START, drag, names, save, tile
+from .conftest import START, drag, names, saved, tile
 
 
 def test_it_shows_the_file(page):
     assert names(page) == START
-    expect(page.locator("#save")).to_be_disabled()
-    expect(page.locator("#unsaved")).to_be_hidden()
+    expect(page.locator("#save-state")).to_be_hidden()
     expect(page.locator(".navlist [data-kind=services] .navrow-count")).to_have_text("4")
     expect(page.locator(".navlist [data-kind=bookmarks] .navrow-count")).to_have_text("1")
 
@@ -19,20 +18,21 @@ def test_editing_shows_as_it_is_typed_and_undoes_as_one(page):
     page.fill("#f-description", "")
     page.type("#f-description", "Everything to watch")
     expect(page.locator(".tile-sub").first).to_have_text("Everything to watch")
-    expect(page.locator("#unsaved-count")).to_have_text("1")
+    saved(page)
     page.click("#undo")
     expect(page.locator("#f-description")).to_have_value("Films and series")
-    expect(page.locator("#unsaved")).to_be_hidden()
     page.click("#redo")
     expect(page.locator("#f-description")).to_have_value("Everything to watch")
 
 
-def test_typing_back_what_was_there_is_no_change(page):
+def test_typing_back_what_was_there_is_no_change(site, page):
+    before = site.text()
     tile(page, "Plex").click()
     page.fill("#f-name", "Plexx")
-    expect(page.locator("#unsaved-count")).to_have_text("1")
     page.fill("#f-name", "Plex")
-    expect(page.locator("#unsaved")).to_be_hidden()
+    expect(page.locator("html")).to_have_attribute("data-work", "saved")
+    page.wait_for_timeout(800)
+    assert site.text() == before
 
 
 def test_the_panel_opens_without_moving_what_was_clicked(page):
@@ -122,7 +122,7 @@ def test_duplicates_get_names_of_their_own(site, page):
         tile(page, "Plex").click()
         page.click("#item-duplicate")
     assert names(page)[0][1] == ["Plex", "Plex (copy 2)", "Plex (copy)", "Sonarr"]
-    save(page)
+    saved(page)
     assert site.read()[0]["Media"][1]["Plex (copy 2)"]["widget"] == {"type": "plex", "key": "abc"}
 
 
@@ -203,7 +203,6 @@ def test_undo_stays_with_its_file(page):
     assert names(page) == [["Developer", ["GitHub"]]]
     expect(page.locator(".toast")).to_have_count(0)
     expect(page.locator("#undo")).to_be_disabled()
-    expect(page.locator(".navlist [data-kind=services] .fresh")).to_be_visible()
     page.go_back()
     page.click("#undo")
     assert names(page) == START

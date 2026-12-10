@@ -121,6 +121,9 @@ def server(tmp_path_factory):
     config.mkdir()
     process, url = start_server(config)
     http = requests.Session()
+    # One connection per request. Kept open, it may be closed by the server as idle
+    # just as the next goes out, and unlike a browser, requests doesn't try again.
+    http.headers["Connection"] = "close"
     token = re.search(r'name="csrf" content="([^"]+)"', http.get(url + "/setup").text).group(1)
     assert http.post(url + "/setup", json=ACCOUNT, headers={"X-CSRF": token}).ok
     http.headers["X-CSRF"] = re.search(r'name="csrf" content="([^"]+)"', http.get(url).text).group(1)
@@ -223,9 +226,17 @@ def tile(page, name):
     return page.locator(".tile", has=page.get_by_text(name, exact=True))
 
 
-def save(page):
-    page.click("#save")
-    page.wait_for_selector("#save:has-text('Saved')")
+def saved(page):
+    """Nothing is left to write."""
+    page.wait_for_selector("html[data-work=saved]")
+
+
+def held(page):
+    """Something is in the way of writing it."""
+    page.wait_for_selector("html[data-work=held]")
+    expect = page.locator("#save-state")
+    expect.wait_for()
+    assert expect.inner_text() == "Not saved"
 
 
 def drag(page, source, target, below=False):

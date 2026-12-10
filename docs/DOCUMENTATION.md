@@ -57,7 +57,7 @@ These are set in `compose.yaml`'s `environment:` (container side) and `.env`
 | `SERVICES_PATH` | `$HOMEPAGE_CONFIG_DIR/services.yaml` | Starting point for the file path; a file chosen in the app wins over it |
 | `BOOKMARKS_PATH` | beside `services.yaml` | Where `bookmarks.yaml` is read and written; it follows the `services.yaml` chosen in the app unless this is set |
 | `BACKUP_DIR` | beside `services.yaml` | Where backups are written; set it to pin them to one folder |
-| `KEEP_BACKUPS` | `40` | Hard cap on the number of backups (`0` is unlimited) |
+| `KEEP_BACKUPS` | `0` | The most backups to keep of each file (`0` is no limit) |
 | `KEEP_BACKUP_DAYS` | `14` | Purge backups older than this many days (`0` keeps them forever) |
 | `ICONS_DIR` | `/icons` | Where uploaded icons are stored (shared with Homepage) |
 | `HOMEPAGE_CONTAINER` | `homepage` | Container restarted to load new icons (detected during setup) |
@@ -155,7 +155,7 @@ Your `services.yaml`, backups and uploaded icons are untouched.
 - **Services and Bookmarks** are the two files, at the top of the sidebar. Below
   them are the sections (or categories) of the one you're looking at.
 - **Edit:** click a service. It opens in a panel beside the list, and changes
-  show as you type. The yellow squares mark what isn't saved yet.
+  show as you type.
 - **Add:** the **Add** button puts one in the section you're looking at; the `+`
   by a section's name puts it there. As you type its name, matching app logos
   are offered.
@@ -169,9 +169,10 @@ Your `services.yaml`, backups and uploaded icons are untouched.
 - **Find:** press `/` and type part of a name, address or description.
 - **Undo:** everything, deleting included, with the arrow at the top or
   `Ctrl/Cmd+Z`.
-- **Save:** the button, or `Ctrl/Cmd+S`. It writes both files if both changed,
-  after a backup. Click the count of unsaved changes first to see exactly which
-  lines will change, or to discard them.
+- **Saving** happens by itself: every change, deleting and undoing included, is
+  written to the file a moment after you make it, and the bar says **Saved**. If it
+  says **Not saved**, something is in the way, such as a missing name. Click it to go
+  there. Yellow squares mark what is waiting.
 - **Widgets and other settings:** at the foot of the panel, as YAML.
 - **Settings**, at the foot of the sidebar: which files are edited, restarting
   Homepage, backups, light or dark, the keyboard shortcuts, and checking for
@@ -180,8 +181,8 @@ Your `services.yaml`, backups and uploaded icons are untouched.
 The dashboard has a section of its own, below.
 
 If something else changes a file while you have it open, the page loads the new
-version when you come back to it. If you have unsaved changes it keeps them, and
-asks before replacing the other version.
+version when you come back to it. If you change something before that, it asks whose
+version to use. Yours is then behind Undo, or theirs in Backups.
 
 ## The dashboard
 
@@ -194,9 +195,9 @@ opens on it again if it was the last thing you looked at.
   matches.
 - **Edit:** point at a service or bookmark and click the pencil in its corner, or
   press `E` when it has the focus. The panel opens beside the dashboard, which shows
-  the change as you make it, with a yellow square until you press **Save**. To add
-  and arrange things, go to Services or Bookmarks. What is in a group inside a group
-  has no pencil: it can only be edited in the file.
+  the change as you make it, and it is saved by itself. To add and arrange things, go to
+  Services or Bookmarks. What is in a group inside a group has no pencil: it can only be
+  edited in the file.
 - **Full screen:** the button at the top right, or `F`. After three seconds
   without the mouse or the keyboard, the bar and the pointer go away.
 - **What is down:** the count is at the top. Press it to see only those, and again
@@ -305,12 +306,19 @@ else in it has to change.
 
 ## Backups
 
-Every save and restore first writes a timestamped copy to a
-`.tiles-backups/` folder beside your `services.yaml` (Homepage ignores
+Before a round of changes is written, and before a restore, a timestamped copy goes
+to a `.tiles-backups/` folder beside your `services.yaml` (Homepage ignores
 dot-folders). Set `BACKUP_DIR` to pin them to one place; otherwise they follow
-the file if you change it. Backups older than `KEEP_BACKUP_DAYS` are purged,
-with `KEEP_BACKUPS` as a hard cap. Purging runs on each save and whenever the
-page or Settings > Backups loads.
+the file if you change it.
+
+A round ends after a minute without a change, and one that goes on is backed up every
+ten minutes. A file that something else wrote is always backed up before it is
+replaced. Writing the file leaves out comments added by hand, except Homepage's own at
+the top; the page says so when that happens.
+
+Backups are kept for 14 days from when they were made, then purged by themselves, every
+hour and whether or not anyone opens the app. `KEEP_BACKUP_DAYS` changes that, and
+`KEEP_BACKUPS` can limit how many there are as well.
 
 `services.yaml` and `bookmarks.yaml` backups share that folder but are named
 `services-<timestamp>.yaml` and `bookmarks-<timestamp>.yaml`, so the two never

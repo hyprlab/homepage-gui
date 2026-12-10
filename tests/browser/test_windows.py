@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import PHONE, answer_icons, names, save, start_server, tile
+from .conftest import PHONE, answer_icons, names, saved, start_server, tile
 
 PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360f8cf50"
@@ -26,7 +26,7 @@ def test_choose_an_icon(site, page):
     results.first.click()
     expect(page.locator("#chooser")).to_be_hidden()
     expect(page.locator("#f-icon")).to_have_value("plex.svg")
-    save(page)
+    saved(page)
     assert site.read()[0]["Media"][0]["Plex"]["icon"] == "plex.svg"
 
 
@@ -68,7 +68,7 @@ def test_upload_use_and_delete_an_icon(site, page):
 def test_compare_and_restore_a_backup(site, page):
     tile(page, "Plex").click()
     page.fill("#f-name", "Plex Media Server")
-    save(page)
+    saved(page)
     page.click(".sidebar [data-settings]")
     page.click("#tab-backups")
     page.locator("#backups-list").get_by_text("Compare").first.click()
@@ -155,7 +155,7 @@ def test_on_a_phone(site):
     assert page.locator("#inspector").bounding_box()["width"] == PHONE["width"]
     page.fill("#f-description", "Hall cupboard")
     page.tap("#inspector-close")
-    save(page)
+    saved(page)
     assert "Hall cupboard" in site.text()
     page.tap("#menu-open")
     page.tap(".sidebar [data-settings]")
@@ -167,11 +167,11 @@ def test_on_a_phone(site):
 
 
 @pytest.mark.parametrize("width", [1440, 1100, 900, 780])
-def test_the_panel_never_covers_the_board_or_save(site, width):
+def test_the_panel_never_covers_the_board_or_the_bar(site, width):
     page = site.open(viewport={"width": width, "height": 760})
     tile(page, "Printer").click()
     panel = page.locator("#inspector").bounding_box()
-    for part in (tile(page, "Printer"), page.locator("#save"), page.locator("#undo")):
+    for part in (tile(page, "Printer"), page.locator("#add-item"), page.locator("#undo")):
         box = part.bounding_box()
         assert box["x"] >= 0 and box["x"] + box["width"] <= panel["x"] + 1
     assert page.evaluate("document.documentElement.scrollWidth") == width

@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import PHONE, START, drag, names, tile
+from .conftest import PHONE, START, drag, held, names, saved, tile
 
 NESTED = """---
 - Media:
@@ -39,7 +39,7 @@ def test_it_shows_services_and_bookmarks_as_links(page):
 
 def test_nothing_on_it_changes_by_accident(page):
     engage(page)
-    for part in ("#save", "#add-item", "#undo", "#redo", "#show-yaml", "#add-section", "#board"):
+    for part in ("#add-item", "#undo", "#redo", "#show-yaml", "#add-section", "#board"):
         expect(page.locator(part)).to_be_hidden()
     page.locator(".dash-tile").first.focus()
     for key in ("n", "Delete", "Alt+ArrowDown", "Control+d", "Control+z"):
@@ -51,20 +51,23 @@ def test_nothing_on_it_changes_by_accident(page):
     expect(page.get_by_role("menu")).to_have_count(0)
     page.click(".navlist [data-kind=services]")
     assert names(page) == START
-    expect(page.locator("#unsaved")).to_be_hidden()
+    saved(page)
 
 
-def test_what_is_not_saved_yet_is_marked(page):
+def test_what_cannot_be_saved_is_marked(page):
     tile(page, "Plex").click()
-    page.fill("#f-name", "Not yet")
+    page.fill("#f-name", "")
     engage(page)
     expect(page.locator("#inspector")).to_be_hidden()
-    assert shown(page)[0] == ["Media", ["Not yet", "Sonarr"]]
+    assert shown(page)[0] == ["Media", ["New service", "Sonarr"]]
+    held(page)
     expect(page.locator(".dash-tile .fresh:visible")).to_have_count(1)
-    page.click("#unsaved")
-    page.click("#review-save")
+    page.click("#save-state")
+    expect(page.locator("#dashboard")).to_be_visible()
+    expect(page.locator("#name-error")).to_have_text("Give this service a name.")
+    page.fill("#f-name", "Plex 2")
+    saved(page)
     expect(page.locator(".dash-tile .fresh:visible")).to_have_count(0)
-    expect(page.locator("#save")).to_be_hidden()
 
 
 def test_the_sidebar_makes_way_and_comes_back(page):

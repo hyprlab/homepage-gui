@@ -26,6 +26,7 @@ import dashboard_style
 import discovery
 import setup_wizard
 import updates
+from backup_purge import keep_purging
 from dashboard import Dashboard
 from files_api import FileApi
 from former_name import kept
@@ -47,8 +48,8 @@ BOOKMARKS_PATH = os.environ.get("BOOKMARKS_PATH")
 # An explicit BACKUP_DIR pins backups; otherwise they sit in a dot-folder next
 # to services.yaml, so they follow the file if the configured path changes.
 BACKUP_DIR = os.environ.get("BACKUP_DIR")
-KEEP_BACKUPS = int(os.environ.get("KEEP_BACKUPS", "40"))
-KEEP_BACKUP_DAYS = int(os.environ.get("KEEP_BACKUP_DAYS", "14"))
+KEEP_BACKUPS = int(os.environ.get("KEEP_BACKUPS") or "0")
+KEEP_BACKUP_DAYS = int(os.environ.get("KEEP_BACKUP_DAYS") or "14")
 
 APP_VERSION = "2.1.1"
 # Public source location (AGPL §13). Override if you run a modified version so
@@ -323,6 +324,7 @@ def health():
     return jsonify(dict(connection_state(), ok=True))
 
 
+keep_purging(get_store, get_bookmarks_store)
 services_api = FileApi("services", get_store, serialize, KEEP_BACKUP_DAYS)
 bookmarks_api = FileApi("bookmarks", get_bookmarks_store, serialize_bookmarks, KEEP_BACKUP_DAYS)
 app.config.update(APP_VERSION=APP_VERSION, SOURCE_URL=SOURCE_URL)

@@ -125,8 +125,9 @@ function tick() {
 setInterval(tick, SECOND);
 document.addEventListener("visibilitychange", tick);
 onChange((why) => {
-  // Something was added, or another place chosen: don't wait for the next round.
-  if (why === "dashboard" || why === "saved") JOBS.forEach((job) => { if (job.every !== 60 * SECOND) job.last = 0; });
+  // Another place chosen, or something else to check: don't wait for the next round.
+  if (why === "dashboard") JOBS.forEach((job) => { if (job.every !== 60 * SECOND) job.last = 0; });
+  if (why === "saved") JOBS.find((job) => job.every === 30 * SECOND).last = 0;
   if (why === "dashboard") drawStats();
   if (why === "load" || why === "saved") drawDown();
   if (["dashboard", "saved", "load"].includes(why)) tick();

@@ -16,8 +16,7 @@ services:
       # Backups go in a dot-folder Homepage ignores, next to whichever
       # services.yaml is in use. Uncomment to pin them to one folder instead.
       # - BACKUP_DIR=/config/.tiles-backups
-      - KEEP_BACKUPS=40
-      # Backups older than this many days are auto-purged (0 = keep forever).
+      # Backups older than this many days are purged by themselves (0 = keep forever).
       - KEEP_BACKUP_DAYS=14
       # Custom icon uploads land here (also mounted into Homepage at /app/public/icons).
       - ICONS_DIR=/icons

@@ -1,5 +1,5 @@
 /* The panel beside the board. Every keystroke is already the edit: there is
- * nothing to apply, only Undo, and Save for the file. */
+ * nothing to apply and nothing to save, only Undo. */
 import { deleteItem, duplicateItem, moveItem } from "./actions.js";
 import { tileOf } from "./board.js";
 import { $, $$, h, setText } from "./dom.js";
@@ -58,8 +58,8 @@ function onMore() {
   });
 }
 
-// What Homepage can't do without. Said once the field has been left, and
-// again by Save.
+// What Homepage can't do without, and so holds up saving. Said once the field has
+// been left.
 export function problemWith(item, cfg) {
   if (!item.name.trim()) return { field: "name", text: `Give this ${cfg.item} a name.` };
   if (cfg.items === "bookmarks" && !(isPlain(item) && item.config.href)) {
@@ -75,7 +75,7 @@ export function showProblem() {
 }
 
 // Text in the YAML box that can't be read yet, so isn't in the edit.
-export const unreadable = () => (shown && $("#more-error").textContent ? more : null);
+const unreadable = () => (shown && $("#more-error").textContent ? more : null);
 
 // ————— Filling —————
 
@@ -195,4 +195,4 @@ $("#item-duplicate").addEventListener("click", () => duplicateItem());
 $("#item-delete").addEventListener("click", () => deleteItem());
 $("#inspector-close").addEventListener("click", () => select(null));
 
-onChange((why, detail) => { if (why !== "here" && why !== "filter") draw(why, detail); });
+onChange((why, detail) => { if (!["here", "filter", "saved", "held"].includes(why)) draw(why, detail); });

@@ -18,10 +18,11 @@ $$("dialog").forEach((dialog) => {
 });
 
 // For what can't be undone. Resolves to whether the action was chosen.
-export function ask({ title, text, action, danger = false }) {
+export function ask({ title, text, action, other = "Cancel", danger = false }) {
   const dialog = $("#ask");
   $("#ask-title").textContent = title;
   $("#ask-text").textContent = text;
+  $("#ask-no").textContent = other;
   const yes = $("#ask-yes");
   yes.textContent = action;
   yes.classList.toggle("btn--danger", danger);

@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import save
+from .conftest import held, saved
 
 
 @pytest.fixture
@@ -37,6 +37,21 @@ def test_it_shows_in_the_corner_under_the_pointer(dash):
     assert box["x"] + box["width"] - (at["x"] + at["width"]) < 8 and at["y"] - box["y"] < 8
 
 
+def test_it_shows_for_a_mouse_whatever_the_browser_says(site):
+    page = site.open("/?view=dashboard", has_touch=True, is_mobile=True)
+    assert page.evaluate("matchMedia('(hover: none)').matches")
+    router = cell(page, "Router")
+    router.hover()
+    assert opacity(router.locator(".dash-edit")) == 1
+    page.mouse.move(1, 1)
+    # A finger in that corner is on the link.
+    box = cell(page, "GitHub").bounding_box()
+    with page.expect_popup() as opened:
+        page.touchscreen.tap(box["x"] + box["width"] - 15, box["y"] + 15)
+    assert opened.value
+    expect(page.locator("#inspector")).to_be_hidden()
+
+
 def test_it_opens_the_panel_beside_the_dashboard(dash, site):
     pencil(dash, "Plex")
     expect(dash.locator("#dashboard")).to_be_visible()
@@ -47,14 +62,12 @@ def test_it_opens_the_panel_beside_the_dashboard(dash, site):
     dash.fill("#f-description", "Films")
     plex = cell(dash, "Plex 2")
     expect(plex.locator(".dash-sub")).to_have_text("Films")
-    expect(plex.locator(".fresh")).to_be_visible()
-    save(dash)
-    expect(plex.locator(".fresh")).to_be_hidden()
+    saved(dash)
     assert list(site.read()[0]["Media"][0]) == ["Plex 2"]
     assert site.read()[0]["Media"][0]["Plex 2"]["widget"] == {"type": "plex", "key": "abc"}
     dash.keyboard.press("Escape")
     expect(dash.locator("#inspector")).to_be_hidden()
-    expect(dash.locator("#save")).to_be_hidden()
+    expect(dash.locator("#undo")).to_be_hidden()
 
 
 def test_from_a_service_to_a_bookmark(dash, site):
@@ -63,11 +76,12 @@ def test_from_a_service_to_a_bookmark(dash, site):
     expect(dash.locator("#inspector-title")).to_have_text("Bookmark")
     expect(dash.locator("#f-abbr")).to_have_value("GH")
     dash.fill("#f-href", "")
-    dash.click("#save")
+    held(dash)
+    dash.click("#save-state")
     expect(dash.locator("#href-error")).to_have_text("A bookmark needs an address.")
     expect(dash.locator("#dashboard")).to_be_visible()
     dash.fill("#f-href", "https://github.com/hyprlab")
-    save(dash)
+    saved(dash)
     assert site.read("bookmarks")[0]["Developer"][0]["GitHub"][0]["href"] == "https://github.com/hyprlab"
 
 
@@ -87,7 +101,7 @@ def test_delete_duplicate_move_and_undo(dash):
     dash.keyboard.press("Control+z")
     dash.click("#undo")
     expect(names).to_have_text(["Plex", "Sonarr"])
-    expect(dash.locator("#unsaved")).to_be_hidden()
+    saved(dash)
 
 
 def test_one_panel_at_a_time(dash):

@@ -12,24 +12,26 @@ sidebar, one settings window) with this app's own two colors.
   down, with up to four side by side, which is how Homepage sets them out: the
   order here is the order there. No boxes around them. Icons carry the look.
 - **Two colors, two meanings.** Both come from the app's mark. Blue is what is
-  selected, and the one main action. Yellow is what has changed and isn't saved,
+  selected, and the one main action. Yellow is what couldn't be saved,
   shown on the very tile, section and file it belongs to. Nothing else is
   colored, except red for what destroys and what is down.
 - **An edit is an edit.** Every keystroke in the panel is already the change:
-  there is no Apply. Undo goes back through all of it, and one Save writes it.
+  there is no Apply and no Save. `save.js` writes it a moment later, and the bar
+  says "Saved". Undo goes back through all of it, and is written the same way.
 - **Undo instead of "Are you sure?"** A question is kept for what can't be taken
   back: replacing a file on disk, deleting an upload.
 - **The panel stands beside the board, never over it.** What is being edited
-  stays in view and Save stays in reach at every width but a phone's. It slides
+  stays in view and Undo stays in reach at every width but a phone's. It slides
   in and out, and the tile that was clicked doesn't move while it does.
 - **Motion never waits for layout.** `glide.js` lays the new arrangement out once
   and animates only `transform` and `opacity` from the old one. Never animate a
   width or a margin beside the board.
-- **Nothing is written that wasn't shown.** The review compares with the file on
-  disk, so a dropped comment shows up there before it is saved.
+- **Nothing written is the last word.** The file as it was before a round of
+  changes is in Backups. What another program wrote is never replaced without
+  asking, and a dropped comment is said.
 - **The dashboard is for looking.** No menus, no dragging. A pencil shows on
-  what is pointed at, and opens the same panel beside it; Undo and Save are there
-  only while something is being changed. What is fine stays quiet, so what is down is
+  what is pointed at, and opens the same panel beside it; Undo is there only
+  while something is being changed. What is fine stays quiet, so what is down is
   the only thing that stands out. Names and descriptions wrap and are never cut
   short, and a heading that wraps leaves the columns level (`level.js`). How it
   looks is its owner's business: these rules are for how it starts out, and for
@@ -46,7 +48,7 @@ In `static/css/tokens.css`, per theme on `html[data-theme]`.
 | Token | Use |
 | --- | --- |
 | `--accent`, `--accent-ink`, `--accent-wash` | Blue, text on it, and the ring around a focused field |
-| `--fresh`, `--fresh-ink` | Yellow: changed, not saved |
+| `--fresh`, `--fresh-ink` | Yellow: changed, and couldn't be saved |
 | `--bg`, `--panel`, `--surface`, `--field` | The page, the sidebar and rails, windows and the panel, inputs |
 | `--ink`, `--muted`, `--faint` | Text, in three strengths, each readable on every surface |
 | `--line`, `--line-strong` | Rules, and the borders of controls |
@@ -88,7 +90,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `panel` | Sliding either panel in and out |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
-| `topbar`, `save`, `review`, `diff` | Finding, saving and seeing the changes |
+| `topbar`, `save`, `review`, `diff` | Finding, saving, seeing the file and comparing versions of it |
 | `restart` | Restarting Homepage, and the tile that says when to |
 | `settings`, `homepage`, `backups`, `updates`, `finder` | The settings window |
 | `api`, `dom`, `toast`, `menu`, `windows`, `keyboard`, `preferences` | Shared parts |

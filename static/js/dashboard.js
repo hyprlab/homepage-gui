@@ -101,7 +101,7 @@ const firstLink = () => tiles.find(({ el }) => !el.hidden && el.href);
 
 function blank() {
   if (!app.filter) {
-    return h("div", { class: "blank" }, h("h2", {}, "Nothing on the dashboard yet"), h("p", {}, "Services and bookmarks show up here once they are saved."),
+    return h("div", { class: "blank" }, h("h2", {}, "Nothing on the dashboard yet"), h("p", {}, "Services and bookmarks show up here once you add some."),
       h("button", { class: "btn btn--main", onclick: () => show("services") }, "Add services"));
   }
   return h("div", { class: "blank" }, h("h2", {}, `Nothing here matches “${app.filter}”`),
@@ -178,7 +178,7 @@ onStyle((style) => {
 onChange((why) => {
   if (why === "load") wear(config.style);
   if (!app.dashboard) return;
-  if (["load", "edit", "history", "saved"].includes(why)) draw();
+  if (["load", "edit", "history", "saved", "held"].includes(why)) draw();
   if (why === "select") markSelected();
   if (why === "filter") drawFound();
 });
