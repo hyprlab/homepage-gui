@@ -20,11 +20,11 @@ const file = $("#style-file");
 let waiting = {};
 let timer = null;
 
-function keepNow() {
+function keepNow(leaving = false) {
   clearTimeout(timer);
   const style = waiting;
   waiting = {};
-  if (Object.keys(style).length) changeConfig({ style }).catch(toastError);
+  if (Object.keys(style).length) changeConfig({ style }, { leaving }).catch(toastError);
 }
 
 function change(changes) {
@@ -161,7 +161,7 @@ export function closeStyler() {
 button.addEventListener("click", () => openStyler(panel.inert));
 $("#styler-close").addEventListener("click", closeStyler);
 $("#dash-set-customize").addEventListener("click", () => { $("#settings").close(); openStyler(); });
-window.addEventListener("pagehide", keepNow);
+window.addEventListener("pagehide", () => keepNow(true));
 onStyle(fill);
 // Both panels stand in the same place.
 onChange(() => { if ((app.selected || !app.dashboard) && !panel.inert) openStyler(false); });

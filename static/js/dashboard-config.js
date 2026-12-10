@@ -38,14 +38,15 @@ export async function loadConfig() {
   if (mine === asked) setConfig(found);
 }
 
-// Resolves to whether it is the latest.
-export function changeConfig(body) {
+// Resolves to whether it is the latest. leaving: the page is going, so it is sent
+// now, not after the one before, and the browser is asked to see it through. It
+// only promises that for something small.
+export function changeConfig(body, { leaving = false } = {}) {
   const mine = ++asked;
   tried = false;
-  // It may be the last thing done before leaving. Browsers only promise that for
-  // something small.
   const keepalive = JSON.stringify(body).length < 15000;
-  const answer = last.then(() => api("/api/dashboard", { body, keepalive }));
+  const send = () => api("/api/dashboard", { body, keepalive });
+  const answer = leaving ? send() : last.then(send);
   last = answer.catch(() => { /* told by whoever asked */ });
   return answer.then((found) => {
     if (mine === asked) setConfig(found);

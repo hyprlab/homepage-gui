@@ -41,9 +41,10 @@ def style_of(page, selector, name):
 
 
 def kept(page, **wanted):
-    """Wait until the server has them."""
+    """Wait until the server has them: kept a moment after the last touch, and
+    from a page being left, whenever the browser gets to it."""
     found = {}
-    for _ in range(50):
+    for _ in range(150):
         found = page.evaluate("fetch('/api/dashboard').then((r) => r.json())")["chosen"]
         if wanted.items() <= found.items():
             return
