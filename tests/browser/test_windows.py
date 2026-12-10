@@ -3,6 +3,8 @@
 import pytest
 from playwright.sync_api import expect
 
+from discovery import TIME_BUDGET
+
 from .conftest import PHONE, answer_icons, names, save, start_server, tile
 
 PNG = bytes.fromhex(
@@ -194,7 +196,9 @@ def test_the_first_run(browser, tmp_path):
         expect(page.locator("[data-step=account] .error")).to_have_text("The two passwords are different.")
         page.fill("[name=confirm]", "password1")
         page.keyboard.press("Enter")
-        expect(page.locator(".place").first).to_contain_text(str(config / "services.yaml"))
+        # The search goes through every mount, for as long as it is allowed to.
+        found = page.locator(".place").first
+        expect(found).to_contain_text(str(config / "services.yaml"), timeout=(TIME_BUDGET + 5) * 1000)
         page.get_by_role("button", name="Use this file").click()
         page.get_by_role("link", name="Open the editor").click()
         page.wait_for_selector(".tile")
