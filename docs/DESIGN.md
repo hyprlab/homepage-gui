@@ -29,8 +29,10 @@ sidebar, one settings window) with this app's own two colors.
   disk, so a dropped comment shows up there before it is saved.
 - **The dashboard is for looking.** It shows what is saved and changes nothing:
   no menus, no dragging, no Save. What is fine stays quiet, so what is down is
-  the only thing that stands out. How it looks is its owner's business: these
-  rules are for how it starts out, and for everything around it.
+  the only thing that stands out. Names and descriptions wrap and are never cut
+  short, and a heading that wraps leaves the columns level (`level.js`). How it
+  looks is its owner's business: these rules are for how it starts out, and for
+  everything around it.
 - **Errors say what happened and what to do.** Success is mostly silent: the
   result is on the screen.
 - **Plain words.** Sentence case, no all-capitals labels, no jargon the

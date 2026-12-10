@@ -4,6 +4,7 @@
  * drawn somewhere else on its way there, which costs nothing however many
  * services there are; laying the board out again for every frame stutters. */
 import { $, $$ } from "./dom.js";
+import { level } from "./level.js";
 
 const main = $("#main");
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,6 +34,7 @@ export function glide(change, held, { show = false } = {}) {
   const before = places();
   const was = held && held.getBoundingClientRect();
   change();
+  level();
   // Whatever was still moving, here or under Sortable, goes on from where it is.
   parts().forEach((el) => el.getAnimations().forEach((move) => move.cancel()));
   if (was && held.isConnected && (show || inView(was))) {

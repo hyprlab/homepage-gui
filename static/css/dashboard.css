@@ -69,6 +69,7 @@ button.stat:disabled { cursor: default; }
 .has-groups .dash-groups { gap: var(--gap); }
 .has-groups .dash-group { padding: 16px 8px 10px; }
 .has-groups.has-equal .dash-groups { align-items: stretch; }
+/* level.js keeps those side by side ending at the same height. */
 .dash-name { display: flex; align-items: center; gap: 9px; padding: 0 10px 8px; font-size: 1.14em; font-weight: 720; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .dash-name .plate { --size: 26px; }
 [data-headings="center"] .dash-name { justify-content: center; }
@@ -82,7 +83,7 @@ button.stat:disabled { cursor: default; }
 
 /* ————— Services ————— */
 .dash-tile {
-  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px;
   padding: 7px 10px; border-radius: min(var(--corner), 16px); color: inherit; text-decoration: none;
 }
 /* Over whatever surface it has. */
@@ -96,11 +97,13 @@ a.dash-tile:active::after { background: color-mix(in srgb, var(--ink) 11%, trans
    way round; the second filter gives its other colors back. */
 [data-tone="dark"] .dashboard:not(.has-plates) .plate[data-art="dark"] > *, [data-tone="light"] .dashboard:not(.has-plates) .plate[data-art="pale"] > * { filter: invert(1) hue-rotate(180deg); }
 .dashboard:not(.has-plates) .plate > :is(img, svg) { width: 84%; height: 84%; }
-.dash-words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
+/* Nothing is cut short: what doesn't fit goes on to the next line, and a description
+   has the whole width, under the name and the state. */
+.dash-words { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; line-height: 1.4; overflow-wrap: anywhere; }
 .dash-label { font-weight: 600; letter-spacing: -.006em; }
-.dash-sub { font-size: .89em; color: var(--faint); }
-.dash-sub:empty, .dashboard:not(.has-descriptions) .dash-sub, [data-status="off"] .dash-state { display: none; }
-.dash-state { font-size: .86em; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dash-sub { grid-area: 2 / 1 / auto / -1; font-size: .89em; color: var(--faint); }
+.dash-words > :empty, .dashboard:not(.has-descriptions) .dash-sub, [data-status="off"] .dash-state { display: none; }
+.dash-state { grid-area: 1 / 2; margin-left: 10px; font-size: .86em; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .is-down .dash-state { color: var(--danger); font-weight: 600; }
 .is-down .dash-state::before, [data-status="dot"] :is(.is-up, .is-down) .dash-state::before {
   content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor;
@@ -118,13 +121,12 @@ a.dash-tile:active::after { background: color-mix(in srgb, var(--ink) 11%, trans
 [data-items="tiles"] .dash-tiles { grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-w), 100%), 1fr)); gap: 8px; }
 [data-items="tiles"].has-groups .dash-tiles { padding: 0 6px 6px; }
 [data-items="tiles"] .dash-tile { grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 8px; padding: 14px 3px 11px; text-align: center; }
-[data-items="tiles"] .dash-words { width: 100%; }
-[data-items="tiles"] .dash-label { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .88em; line-height: 1.3; hyphens: auto; overflow-wrap: anywhere; }
-[data-items="tiles"] .dash-sub { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; font-size: .82em; line-height: 1.35; }
-[data-items="tiles"] .dash-sub:empty, [data-items="tiles"]:not(.has-descriptions) .dash-sub { display: none; }
-[data-items="tiles"] .dash-state { margin-top: -4px; font-size: .78em; }
+[data-items="tiles"] .dash-words { width: 100%; grid-template-columns: minmax(0, 1fr); }
+[data-items="tiles"] .dash-label { font-size: .88em; line-height: 1.3; hyphens: auto; }
+[data-items="tiles"] .dash-sub { margin-top: 2px; font-size: .82em; line-height: 1.35; }
+[data-items="tiles"] .dash-state { grid-area: 3 / 1; margin: 4px 0 0; font-size: .78em; }
 /* On the corner of the icon. */
-[data-items="tiles"][data-status="dot"] .dash-state { position: absolute; top: 11px; left: calc(50% + var(--icon) / 2 - 5px); margin: 0; font-size: 0; line-height: 0; }
+[data-items="tiles"][data-status="dot"] .dash-state { grid-area: auto; position: absolute; top: 11px; left: calc(50% + var(--icon) / 2 - 5px); margin: 0; font-size: 0; line-height: 0; }
 
 /* Icons alone: what they are is in their titles, and for those who can't see. */
 :is([data-bookmarks="icons"] [data-kind="bookmarks"], .is-icons) .dash-tiles { display: flex; flex-wrap: wrap; gap: 8px; padding-inline: 10px; }

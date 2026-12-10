@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import DESKTOP, PHONE
+from .conftest import DESKTOP, PHONE, SERVICES
 
 PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
@@ -16,6 +16,15 @@ def styler(site):
     page = site.open("/?view=dashboard")
     page.click("#customize")
     expect(page.locator("#styler")).to_be_in_viewport()
+    return page
+
+
+def dressed(site, style):
+    """The dashboard in that look, without the panel."""
+    page = site.open("/?view=dashboard")
+    expect(page.locator("#dashboard")).to_have_attribute("data-items", "list")
+    page.evaluate("(style) => import('/static/js/dashboard-config.js').then((m) => m.tryStyle(style))", style)
+    expect(page.locator("#dashboard")).to_have_attribute("data-items", style["items"])
     return page
 
 
@@ -50,6 +59,51 @@ def test_the_panel_stands_beside_the_dashboard(styler):
     styler.keyboard.press("Escape")
     expect(styler.locator("#styler")).to_be_hidden()
     expect(styler.locator("#customize")).to_be_focused()
+
+
+@pytest.mark.parametrize("surround", ["none", "own height", "equal"])
+@pytest.mark.parametrize("items", ["list", "cards", "tiles"])
+def test_a_long_heading_pushes_nothing_down(site, items, surround):
+    site.write("services", SERVICES.replace("Network", "Servers and virtual machines in the cupboard"))
+    style = {"items": items, "groups": surround != "none", "equal": surround == "equal"}
+    page = dressed(site, style)
+    groups = page.locator(".dash-group")
+    tops = [groups.nth(n).locator(".dash-tile").first.bounding_box()["y"] for n in range(3)]
+    assert max(tops) - min(tops) < 1
+    heads = [groups.nth(n).locator(".dash-name").bounding_box() for n in range(3)]
+    assert all(head["y"] + head["height"] <= top for head, top in zip(heads, tops, strict=True))
+    assert heads[1]["height"] > heads[0]["height"] + 10
+
+
+@pytest.mark.parametrize("items", ["list", "cards", "tiles"])
+def test_names_and_descriptions_are_never_cut_short(site, items):
+    name, about = "The router in the cupboard under the stairs", "Routing, names and addresses. " * 5
+    site.write("services", f"- Network:\n  - {name}: {{description: '{about}', ping: 10.0.0.1}}\n")
+    page = dressed(site, {"items": items})
+    expect(page.locator(".dash-state").first).to_have_text("3 ms")
+    for part in (".dash-label", ".dash-sub"):
+        found = page.locator(part).first.evaluate(
+            """(el) => {
+              const words = document.createRange();
+              words.selectNodeContents(el);
+              const [text, card] = [words, el.closest(".dash-tile")].map((each) => each.getBoundingClientRect());
+              const { webkitLineClamp: clamp, textOverflow: end } = getComputedStyle(el);
+              return { lines: words.getClientRects().length, clamp, end,
+                inside: text.left >= card.left && text.right <= card.right && text.bottom <= card.bottom };
+            }"""
+        )
+        assert found.pop("lines") > 1
+        assert found == {"clamp": "none", "end": "clip", "inside": True}
+
+
+def test_a_tiles_dot_sits_on_the_corner_of_its_icon(styler):
+    pick(styler, "items", "tiles")
+    pick(styler, "status", "dot")
+    router = styler.locator(".dash-tile", has_text="Router")
+    expect(router.locator(".dash-state")).to_have_text("3 ms")
+    icon, dot = router.locator(".plate").bounding_box(), router.locator(".dash-state").bounding_box()
+    assert abs(dot["x"] - (icon["x"] + icon["width"])) < 8
+    assert abs(dot["y"] - icon["y"]) < 8
 
 
 def test_tiles_cards_and_a_card_around_each_section(styler):

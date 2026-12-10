@@ -7,6 +7,7 @@ import { wear } from "./dashboard-style.js";
 import { $, h, setText } from "./dom.js";
 import { paint } from "./icon-render.js";
 import { hostOf, isNested, isPlain } from "./kinds.js";
+import { keepLevel } from "./level.js";
 import { app, onChange, show } from "./store.js";
 
 const grid = $("#dash-groups");
@@ -42,8 +43,8 @@ function makeTile(item, section) {
   const plate = h("span", { class: `plate ${names.icon}` });
   const el = h(link ? "a" : "div", { class: `dash-tile ${names.item}`, title: item.name, id: idFor(c), ...link }, plate,
     h("span", { class: "dash-words" }, h("span", { class: `dash-label ${names.name}` }, item.name),
-      h("span", { class: `dash-sub ${names.text}` }, String(c.description || hostOf(c.href) || ""))),
-    h("span", { class: "dash-state service-tags" }));
+      h("span", { class: `dash-sub ${names.text}` }, String(c.description || hostOf(c.href) || "")),
+      h("span", { class: "dash-state service-tags" })));
   paint(plate, c.icon, String(c.abbr || item.name.slice(0, 1)));
   tiles.push({ el, item, checks: checksOf(c), section });
   return el;
@@ -90,6 +91,7 @@ function draw() {
   const { services, bookmarks } = app.docs;
   const groups = inOrder([...services.saved, ...bookmarks.saved].filter((g) => g.type !== "raw" && g.items.length));
   grid.replaceChildren(...groups.map(makeGroup));
+  keepLevel();
   setText($("#dash-title"), config.title || "Dashboard");
   $("#dash-title").hidden = !config.heading;
   document.title = config.title || "Dashboard, Homepage GUI";
