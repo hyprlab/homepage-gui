@@ -98,10 +98,10 @@ button.stat:disabled { cursor: default; }
    where it is, makes way. dash-tile.js says whether there is a pointer. */
 .dash-edit {
   position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-sm);
-  color: var(--muted); background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-1); opacity: 0; pointer-events: none; transition: opacity .12s, color .12s;
+  color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .12s, color .12s, background .12s;
 }
 .dash-edit .i { width: 15px; height: 15px; }
-.dash-edit:hover { color: var(--ink); }
+.dash-edit:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent); }
 .has-pointer .dash-cell:hover .dash-edit, .dash-tile:focus-visible + .dash-edit, .dash-edit:focus-visible { opacity: 1; pointer-events: auto; }
 .dashboard:is(:not([data-items="tiles"]), [data-status="dot"]) :is(.has-pointer .dash-cell:hover .dash-state, .dash-tile:focus-visible .dash-state) { opacity: 0; }
 html.is-idle .dash-edit { opacity: 0 !important; }
