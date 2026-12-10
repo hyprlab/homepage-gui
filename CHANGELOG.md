@@ -24,6 +24,7 @@ of these sections.
 - The pencil on the dashboard shows up in browsers that wrongly say there is no mouse.
 - The backup of a file that hadn't changed for two weeks is kept. It was purged as soon as
   it was made.
+- A look chosen in Customize just before leaving the page is kept. It was sometimes lost.
 
 ## [2.1.1] - 2026-12-10
 
