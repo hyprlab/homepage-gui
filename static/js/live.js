@@ -2,7 +2,8 @@
  * server is, what is up, and the files if something else changes them. It only
  * asks while the dashboard is on the screen. */
 import { api } from "./api.js";
-import { config, loadConfig, setStatus } from "./dashboard.js";
+import { setStatus, showDown, tally } from "./dashboard.js";
+import { config, loadConfig } from "./dashboard-config.js";
 import { $, h, setChildren, setText, svg } from "./dom.js";
 import { catchUp } from "./save.js";
 import { app, onChange, unsaved } from "./store.js";
@@ -14,7 +15,7 @@ const SECOND = 1000;
 
 const stats = new Map();
 function makeStat(key) {
-  const el = h("div", { class: "stat", dataset: { stat: key } },
+  const el = h(key === "down" ? "button" : "div", { class: `stat information-widget-${key.split(":")[0]}`, dataset: { stat: key } },
     h("span", { class: "stat-label" }), h("strong", {}), h("span", { class: "stat-note" }), h("span", { class: "stat-bar" }, h("i")));
   stats.set(key, el);
   return el;
@@ -33,10 +34,10 @@ function setStat(key, { label = "", value, note = "", part = null, icon = "" }) 
   if (part !== null) $("i", el).style.transform = `scaleX(${Math.min(1, Math.max(0, part))})`;
 }
 
-const ORDER = ["cpu", "memory", "disk", "weather", "clock"];
+const ORDER = ["down", "cpu", "memory", "disk", "weather", "clock"];
 const kindOf = (key) => key.split(":")[0];
 function drawStats() {
-  const wanted = { cpu: config.resources?.cpu, memory: config.resources?.memory, disk: config.resources, weather: config.weather, clock: config.clock };
+  const wanted = { down: config.down, cpu: config.resources?.cpu, memory: config.resources?.memory, disk: config.resources, weather: config.weather, clock: config.clock };
   const keys = [...stats.keys()].filter((key) => wanted[kindOf(key)]);
   keys.sort((a, b) => ORDER.indexOf(kindOf(a)) - ORDER.indexOf(kindOf(b)));
   setChildren(row, keys.map((key) => stats.get(key)));
@@ -60,6 +61,23 @@ function drawResources({ cpu, memory, disks }) {
   drawStats();
 }
 
+// Pressed, it leaves only those on the page.
+function drawDown() {
+  const { checked, down, alone } = tally();
+  if (checked) {
+    setStat("down", { label: "Down", value: String(down.length), note: down.length ? `of ${checked} checked` : `All ${checked} up`, part: down.length / checked });
+    const el = stats.get("down");
+    el.title = down.join(", ");
+    el.disabled = !down.length;
+    el.classList.toggle("is-down", down.length > 0);
+    el.setAttribute("aria-pressed", String(alone));
+    el.onclick = () => { showDown(!alone); drawDown(); };
+  } else {
+    stats.delete("down");
+  }
+  drawStats();
+}
+
 function drawWeather({ weather: now }) {
   if (now) setStat("weather", { label: now.place.split(",")[0], value: `${now.temperature}°`, icon: now.icon, note: `${now.words}, ${now.low}° to ${now.high}°` });
   else stats.delete("weather");
@@ -80,7 +98,7 @@ function drawClock() {
 
 const JOBS = [
   { every: 5 * SECOND, when: () => config.resources, run: () => api("/api/dashboard/resources").then(drawResources) },
-  { every: 30 * SECOND, when: () => true, run: () => api("/api/dashboard/status").then(setStatus) },
+  { every: 30 * SECOND, when: () => true, run: () => api("/api/dashboard/status").then(setStatus).then(drawDown) },
   { every: 60 * SECOND, when: () => true, run: () => Promise.all([loadConfig(), catchUp()]) },
   { every: 900 * SECOND, when: () => config.weather, run: () => api("/api/dashboard/weather").then(drawWeather) },
 ];
@@ -110,5 +128,6 @@ onChange((why) => {
   // Something was added, or another place chosen: don't wait for the next round.
   if (why === "dashboard" || why === "saved") JOBS.forEach((job) => { if (job.every !== 60 * SECOND) job.last = 0; });
   if (why === "dashboard") drawStats();
+  if (why === "load" || why === "saved") drawDown();
   if (["dashboard", "saved", "load"].includes(why)) tick();
 });

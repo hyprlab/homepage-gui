@@ -29,7 +29,8 @@ sidebar, one settings window) with this app's own two colors.
   disk, so a dropped comment shows up there before it is saved.
 - **The dashboard is for looking.** It shows what is saved and changes nothing:
   no menus, no dragging, no Save. What is fine stays quiet, so what is down is
-  the only thing that stands out.
+  the only thing that stands out. How it looks is its owner's business: these
+  rules are for how it starts out, and for everything around it.
 - **Errors say what happened and what to do.** Success is mostly silent: the
   result is on the screen.
 - **Plain words.** Sentence case, no all-capitals labels, no jargon the
@@ -47,7 +48,7 @@ In `static/css/tokens.css`, per theme on `html[data-theme]`.
 | `--ink`, `--muted`, `--faint` | Text, in three strengths, each readable on every surface |
 | `--line`, `--line-strong` | Rules, and the borders of controls |
 | `--hover`, `--pressed`, `--raised` | A row under the pointer, the chosen row, the chosen side of a switch |
-| `--plate`, `--plate-flip` | Behind an icon, and behind a logo that would vanish on the usual plate |
+| `--plate`, `--plate-pale`, `--plate-dark` | Behind an icon, and behind a logo that would vanish on the usual plate |
 | `--gutter` | From a rail's edge to its rows; the blue bar of the chosen one sits halfway |
 | `--r-lg`, `--r-md`, `--r-sm` | Corners: windows, tiles and menus, controls |
 
@@ -62,8 +63,8 @@ before it.
 | `base` | The reset, icons, buttons, fields, switches, the yellow square |
 | `layout` | The shell, the sidebar, the bar, and how they fold up |
 | `board` | Sections, tiles, the list layout, plates, dragging, empty states |
-| `dashboard` | The dashboard: its top, its links, and how the bar behaves over it |
-| `inspector` | The panel |
+| `dashboard` | The dashboard: its top, its links, every look it can have, and the bar over it |
+| `inspector`, `styler` | The panels: a service's, and Customize |
 | `overlays` | Windows, the review, menus, messages |
 | `chooser`, `settings`, `pages` | The icon chooser; settings and the file finder; sign-in and setup |
 
@@ -79,7 +80,9 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `store`, `actions` | The page's state, and everything that can be done to it |
 | `board`, `drag`, `glide`, `sidebar`, `group-menu` | The arrangement, and moving between two of them |
 | `views` | The dashboard or the editor, the sidebar as a drawer, full screen |
-| `dashboard`, `live`, `dashboard-settings` | The dashboard, what moves on it by itself, and its options |
+| `dashboard-config`, `dashboard`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it, what moves on it by itself, and what is on it |
+| `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
+| `panel` | Sliding either panel in and out |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
 | `topbar`, `save`, `review`, `diff` | Finding, saving and seeing the changes |
@@ -88,6 +91,17 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 
 Elements are made with `h()` from `dom.js`, never from strings, so what a person
 typed is always text. Every call to the server goes through `api()`.
+
+## The dashboard's looks
+
+`dashboard_style.py` lists every option, what it may be and what Homepage calls it.
+`dashboard-style.js` turns the chosen ones into custom properties, `data-` attributes
+and `has-` classes on `#main` and `#dashboard`, and `dashboard.css` uses them. A new
+option needs a line in the first, a control in `templates/partials/styler.html` (a
+test checks that each has one), and its effect in one of the other two.
+
+Colors go through the tokens above, set again on `#main`, so nothing outside it
+changes. `data-tone` gives a part of the page the other theme.
 
 ## Keyboard and phones
 

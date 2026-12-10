@@ -17,7 +17,7 @@
     })();
   </script>
   {# In this order: each file's rules may override the ones before it. #}
-  {% for sheet in ("tokens", "base", "layout", "board", "dashboard", "inspector", "overlays", "chooser", "settings", "pages") %}
+  {% for sheet in ("tokens", "base", "layout", "board", "dashboard", "inspector", "styler", "overlays", "chooser", "settings", "pages") %}
   <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
   {% endfor %}
   {% block head %}{% endblock %}

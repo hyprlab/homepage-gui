@@ -161,7 +161,14 @@ def test_what_is_down_stands_out(site):
     )
     engage(page)
     assert shown(page)[0] == ["Media", ["Plex", "Navidrome"]]
-    expect(page.locator("#dash-summary")).to_have_text("Plex is down")
+    count = page.locator("[data-stat=down]")
+    expect(count.locator("strong")).to_have_text("1")
+    expect(count).to_contain_text("of 2 checked")
+    expect(count).to_have_attribute("title", "Plex")
+    count.click()
+    assert shown(page) == [["Media", ["Plex"]]]
+    count.click()
+    assert shown(page)[0] == ["Media", ["Plex", "Navidrome"]]
     plex = page.locator(".dash-tile", has_text="Plex").locator(".dash-state")
     expect(plex).to_have_text("Down")
     expect(plex).to_have_attribute("title", "No answer")
@@ -194,6 +201,23 @@ def test_its_options(page):
     page.click(".sidebar [data-settings]")
     page.click("#dash-set-forget")
     expect(page.locator("#dash-set-town")).to_be_visible()
+
+
+def test_the_title_and_the_count_can_be_turned_off(page):
+    engage(page)
+    expect(page.locator("#dash-title")).to_be_visible()
+    expect(page.locator("[data-stat=down]")).to_contain_text("All 1 up")
+    page.click("#menu-open")
+    page.click(".sidebar [data-settings]")
+    page.click("#tab-dashboard")
+    page.uncheck("#dash-set-heading")
+    page.uncheck("#dash-set-down")
+    page.keyboard.press("Escape")
+    expect(page.locator("#dash-title")).to_be_hidden()
+    expect(page.locator("[data-stat=down]")).to_have_count(0)
+    page.reload()
+    expect(page.locator("[data-stat=cpu]")).to_be_visible()
+    expect(page.locator("#dash-title")).to_be_hidden()
 
 
 @pytest.mark.parametrize("width", [PHONE["width"], 820, 1440])

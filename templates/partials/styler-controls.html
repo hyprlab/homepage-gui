@@ -1,0 +1,30 @@
+{# The Customize panel's controls. `name` is the option in dashboard_style.py;
+   `when`, such as "items=tiles", says what it only counts for. #}
+{% macro slider(name, label, low, high, unit="", when="", step=1) %}
+<label class="slide"{% if when %} data-when="{{ when }}"{% endif %}>
+  <span>{{ label }}</span><output></output>
+  <input type="range" data-style="{{ name }}" data-unit="{{ unit }}" min="{{ low }}" max="{{ high }}" step="{{ step }}">
+</label>
+{% endmacro %}
+
+{% macro pick(name, label, options, when="") %}
+<div class="pick"{% if when %} data-when="{{ when }}"{% endif %}>
+  <span class="pick-label" id="style-{{ name }}">{{ label }}</span>
+  <div class="seg" role="radiogroup" aria-labelledby="style-{{ name }}">
+    {% for value, words in options %}
+    <label><input type="radio" name="style-{{ name }}" data-style="{{ name }}" value="{{ value }}"><span>{{ words }}</span></label>
+    {% endfor %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro switch(name, label, when="") %}
+<label class="check"{% if when %} data-when="{{ when }}"{% endif %}><input type="checkbox" data-style="{{ name }}"> {{ label }}</label>
+{% endmacro %}
+
+{% macro color(name, label, when="") %}
+<div class="hue"{% if when %} data-when="{{ when }}"{% endif %}>
+  <label><input type="color" class="swatch" data-style="{{ name }}"> {{ label }}</label>
+  <button type="button" class="textlink note" data-clear="{{ name }}" hidden>Clear</button>
+</div>
+{% endmacro %}

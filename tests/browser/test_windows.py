@@ -109,6 +109,7 @@ def test_about(page):
         "Hyprlab": "https://hyprlab.co",
         f"What's new in {version}": f"{repo}/releases",
         "Source code": repo,
+        "Report an issue": f"{repo}/issues",
     }.items():
         link = page.locator("#pane-about").get_by_role("link", name=name, exact=True)
         expect(link).to_have_attribute("href", href)

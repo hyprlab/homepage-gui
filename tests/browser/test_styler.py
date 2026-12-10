@@ -1,0 +1,168 @@
+"""Customize: how the dashboard looks, changed while looking at it."""
+
+import pytest
+from playwright.sync_api import expect
+
+from .conftest import DESKTOP, PHONE
+
+PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000d49444154789c63f8cf50f71f00058001ff56c7a3d10000000049454e44ae426082"
+)
+
+
+@pytest.fixture
+def styler(site):
+    page = site.open("/?view=dashboard")
+    page.click("#customize")
+    expect(page.locator("#styler")).to_be_in_viewport()
+    return page
+
+
+def pick(page, name, value):
+    page.click(f'[data-style="{name}"][value="{value}"] + span')
+
+
+def slide(page, name, value):
+    page.locator(f'[data-style="{name}"]').fill(str(value))
+
+
+def style_of(page, selector, name):
+    return page.locator(selector).first.evaluate("(el, name) => getComputedStyle(el)[name]", name)
+
+
+def kept(page, **wanted):
+    """Wait until the server has them."""
+    found = {}
+    for _ in range(50):
+        found = page.evaluate("fetch('/api/dashboard').then((r) => r.json())")["chosen"]
+        if wanted.items() <= found.items():
+            return
+        page.wait_for_timeout(50)
+    raise AssertionError(found)
+
+
+def test_the_panel_stands_beside_the_dashboard(styler):
+    panel = styler.locator("#styler").bounding_box()
+    assert panel["x"] + panel["width"] == DESKTOP["width"]
+    last = styler.locator(".dash-group").last.bounding_box()
+    assert last["x"] + last["width"] <= panel["x"]
+    styler.keyboard.press("Escape")
+    expect(styler.locator("#styler")).to_be_hidden()
+    expect(styler.locator("#customize")).to_be_focused()
+
+
+def test_tiles_cards_and_a_card_around_each_section(styler):
+    first, second = styler.locator(".dash-tile").nth(0), styler.locator(".dash-tile").nth(1)
+    assert first.bounding_box()["x"] == second.bounding_box()["x"]
+    clear = style_of(styler, ".dash-tile", "backgroundColor")
+    assert clear == "rgba(0, 0, 0, 0)"
+    pick(styler, "items", "tiles")
+    assert first.bounding_box()["y"] == second.bounding_box()["y"]
+    assert style_of(styler, ".dash-tile", "backgroundColor") != clear
+    assert style_of(styler, ".dash-group", "backgroundColor") == clear
+    styler.check('[data-style="groups"]')
+    assert style_of(styler, ".dash-group", "backgroundColor") != clear
+    styler.reload()  # at once: what was chosen gets there all the same
+    kept(styler, items="tiles", groups=True)
+    styler.reload()
+    styler.wait_for_selector(".dash-tile")
+    expect(styler.locator("#dashboard")).to_have_attribute("data-items", "tiles")
+
+
+def test_transparency_shadow_blur_and_corners(styler):
+    styler.check('[data-style="groups"]')
+    pick(styler, "backdrop", "picture")
+    for name, value in {"groupOpacity": 40, "blur": 12, "shadow": 60, "radius": 24}.items():
+        slide(styler, name, value)
+    assert "/ 0.4)" in style_of(styler, ".dash-group", "backgroundColor")
+    assert style_of(styler, ".dash-group", "backdropFilter") == "blur(12px)"
+    assert style_of(styler, ".dash-group", "borderRadius") == "24px"
+    assert "rgba(0, 0, 0, 0." in style_of(styler, ".dash-group", "boxShadow")
+    expect(styler.locator('label:has([data-style="radius"]) output')).to_have_text("24 px")
+    kept(styler, groupOpacity=40, blur=12, shadow=60, radius=24)
+
+
+def test_colors_and_words_stay_readable(styler):
+    sidebar = style_of(styler, "#sidebar", "backgroundColor")
+    pick(styler, "theme", "dark")
+    styler.click('#style-palettes [data-color="teal"]')
+    teal = style_of(styler, "#main", "backgroundColor")
+    styler.fill('[data-style="page"]', "#fff4cc")
+    assert style_of(styler, "#main", "backgroundColor") == "rgb(255, 244, 204)" != teal
+    expect(styler.locator("#main")).to_have_attribute("data-tone", "light")
+    styler.click('[data-clear="page"]')
+    assert style_of(styler, "#main", "backgroundColor") == teal
+    assert style_of(styler, "#sidebar", "backgroundColor") == sidebar
+    styler.click(".topbar [data-layout=tiles]")
+    assert style_of(styler, "#main", "backgroundColor") != teal
+    expect(styler.locator("#styler")).to_be_hidden()
+
+
+def test_a_whole_look_reset_and_undo(styler):
+    styler.fill('[data-style="css"]', ".dash-name { color: rgb(1, 2, 3) }")
+    styler.click("[data-preset=glass]")
+    expect(styler.locator("#dashboard")).to_have_attribute("data-items", "tiles")
+    expect(styler.locator("#main")).to_have_attribute("data-backdrop", "glow")
+    assert style_of(styler, ".dash-name", "color") == "rgb(1, 2, 3)"
+    styler.click("#style-reset")
+    expect(styler.locator("#dashboard")).to_have_attribute("data-items", "list")
+    expect(styler.locator('[data-style="css"]')).to_have_value("")
+    styler.click(".toast button")
+    expect(styler.locator("#dashboard")).to_have_attribute("data-items", "tiles")
+    expect(styler.locator('[data-style="css"]')).not_to_have_value("")
+
+
+def test_a_picture_behind_it(styler):
+    expect(styler.locator("#style-upload")).to_be_hidden()
+    pick(styler, "backdrop", "picture")
+    styler.set_input_files("#style-file", {"name": "a.png", "mimeType": "image/png", "buffer": PNG})
+    styler.wait_for_function(
+        "document.querySelector('[data-style=image]').value.startsWith('/api/dashboard/picture/')"
+    )
+    slide(styler, "imageBlur", 20)
+    assert "/api/dashboard/picture/" in style_of(styler, "#dash-backdrop i", "backgroundImage")
+    assert style_of(styler, "#dash-backdrop i", "filter").startswith("blur(20px)")
+    box = styler.locator("#dash-backdrop").bounding_box()
+    assert box["y"] == 0 and box["height"] == DESKTOP["height"]
+
+
+def test_the_page_never_gets_longer(styler):
+    for name, value in (("status", "dot"), ("backdrop", "glow"), ("head", "boxed"), ("bookmarks", "icons")):
+        pick(styler, name, value)
+    assert styler.evaluate("[document.documentElement.scrollTop, document.documentElement.scrollHeight]") == [
+        0,
+        DESKTOP["height"],
+    ]
+    expect(styler.locator(".dash-tile", has_text="GitHub")).to_have_attribute("title", "GitHub")
+
+
+def test_homepage_styles_it_too(site):
+    site.write(
+        "settings", "color: rose\ntheme: dark\nheaderStyle: boxed\nlayout:\n  Network: {icon: mdi-lan}\n"
+    )
+    (site.config / "custom.css").write_text(".service-name { color: rgb(9, 8, 7) }")
+    page = site.open("/?view=dashboard")
+    expect(page.locator("#main")).to_have_attribute("data-tone", "dark")
+    expect(page.locator("#dashboard")).to_have_attribute("data-head", "boxed")
+    expect(page.locator(".dash-name").first).to_contain_text("Network")
+    expect(page.locator(".dash-name .plate")).to_have_count(1)
+    page.wait_for_function("getComputedStyle(document.querySelector('.dash-label')).color === 'rgb(9, 8, 7)'")
+    page.click("#customize")
+    page.uncheck('[data-style="homepageCss"]')
+    page.wait_for_function("getComputedStyle(document.querySelector('.dash-label')).color !== 'rgb(9, 8, 7)'")
+    (site.config / "custom.css").unlink()
+
+
+def test_from_settings_and_on_a_phone(site):
+    page = site.open(viewport=PHONE, has_touch=True, is_mobile=True)
+    page.tap("#menu-open")
+    page.tap(".sidebar [data-settings]")
+    page.tap("#tab-dashboard")
+    page.tap("#dash-set-customize")
+    expect(page.locator("#styler")).to_be_in_viewport()
+    assert page.locator("#styler").bounding_box()["width"] == PHONE["width"]
+    page.tap("[data-preset=tiles]")
+    page.tap("#styler-close")
+    expect(page.locator("#dashboard")).to_have_attribute("data-items", "tiles")
+    assert page.evaluate("document.querySelector('#main').scrollWidth") == PHONE["width"]

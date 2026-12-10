@@ -4,6 +4,7 @@ import { tileOf } from "./board.js";
 import { $, $$ } from "./dom.js";
 import { save } from "./save.js";
 import { app, redo, select, undo } from "./store.js";
+import { closeStyler } from "./styler.js";
 import { setFilter } from "./topbar.js";
 import { toggleFullScreen } from "./views.js";
 
@@ -72,6 +73,7 @@ function plainKey(e) {
 }
 
 // Nothing on the dashboard changes anything: find, move about, full screen.
+const DASHBOARD = { "/": plainKey, f: () => { toggleFullScreen(); return true; } };
 function moveKey(e) {
   const tile = document.activeElement.closest(".dash-tile");
   const next = tile && e.key.startsWith("Arrow") && neighbor(tile, e.key);
@@ -80,12 +82,10 @@ function moveKey(e) {
 }
 function dashboardKey(e) {
   if (e.ctrlKey || e.metaKey) return "sk".includes(e.key.toLowerCase()) && commandKey(e);
-  if (e.key === "Escape") return escape();
+  if (e.key === "Escape") return closeStyler() || escape();
   if (moveKey(e)) return true;
-  if (typing(e.target) || e.altKey || !"fF/".includes(e.key)) return false;
-  if (e.key === "/") return plainKey(e);
-  toggleFullScreen();
-  return true;
+  const run = !typing(e.target) && !e.altKey && DASHBOARD[e.key.toLowerCase()];
+  return !!run && run(e);
 }
 
 // Whether the key was this page's to use.

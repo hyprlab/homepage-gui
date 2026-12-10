@@ -114,7 +114,8 @@ def server(tmp_path_factory):
     http = requests.Session()
     token = re.search(r'name="csrf" content="([^"]+)"', http.get(url + "/setup").text).group(1)
     assert http.post(url + "/setup", json=ACCOUNT, headers={"X-CSRF": token}).ok
-    yield {"url": url, "config": config, "session": http.cookies.get("session")}
+    http.headers["X-CSRF"] = re.search(r'name="csrf" content="([^"]+)"', http.get(url).text).group(1)
+    yield {"url": url, "config": config, "session": http.cookies.get("session"), "http": http}
     process.terminate()
     process.wait(timeout=10)
 
@@ -176,6 +177,17 @@ class Site:
 def site(server, browser):
     for old in server["config"].rglob("*.yaml"):
         old.unlink()
+    plain = {
+        "title": "",
+        "heading": True,
+        "down": True,
+        "clock": True,
+        "resources": True,
+        "search": "",
+        "weather": None,
+        "replace": True,
+    }
+    assert server["http"].post(server["url"] + "/api/dashboard", json={**plain, "style": {}}).ok
     site = Site(server, browser)
     yield site
     for context in browser.contexts:

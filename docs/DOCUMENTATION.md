@@ -195,29 +195,61 @@ opens on it again if it was the last thing you looked at.
   matches.
 - **Full screen:** the button at the top right, or `F`. After three seconds
   without the mouse or the keyboard, the bar and the pointer go away.
+- **What is down:** the count is at the top. Press it to see only those, and again
+  for everything.
 - **Sidebar:** it slides out of the way, and the button at the top left brings it
   back. To keep it, turn on Settings > Dashboard > **Always show the sidebar**.
   That choice is kept in your browser.
 - **On a wall:** tick **Remember me** when you sign in there. The dashboard
   follows changes to the files by itself.
 
-What it takes from Homepage's files, which it only reads:
+What stands at the top is chosen in Settings > Dashboard: the title, how many
+services are down, the time, the server's CPU, memory and disk, and the weather.
+
+### How it looks
+
+The palette button at the top right opens **Customize** beside the dashboard.
+Everything changes as you touch it, and is kept for everyone who opens this
+dashboard. The sidebar, the windows and the editor keep the app's own look.
+
+- **Start from** one of six looks, then change what you like. **Undo** in the
+  message brings the last one back, and **Reset** returns to how Homepage's files
+  say it should look.
+- **Layout:** services as a list, as cards or as tiles; sections side by side; the
+  size of everything; whether a service shows its response time, words, a dot or
+  nothing.
+- **Surfaces:** a card around each section, opacity, blur, shadows, corners and
+  outlines. Transparency shows best over a background.
+- **Colors:** one of Homepage's 22, or your own for the page, the text, the accent,
+  the cards and the sections. The text turns light or dark to suit the page.
+- **Background:** plain, a glow in the accent color, or a picture by its address or
+  from your computer (8 MB at most, kept in `DATA_DIR`). A picture can be blurred,
+  dimmed or drained of color, and blurred again behind the cards.
+- **Your own CSS** applies to the dashboard alone. The parts carry Homepage's class
+  names, such as `.service-card`, `.service-name` and `.services-group`, and a
+  service's `id`.
+
+### Homepage's files
+
+What it takes from them, which it only reads:
 
 | File | What is used |
 | --- | --- |
 | `services.yaml` | Everything the editor shows, groups inside groups, `target`, and the checks `ping`, `siteMonitor`, and `container` with `server` |
 | `bookmarks.yaml` | All of it |
-| `settings.yaml` | `title`, `target`, `maxGroupColumns`, `fiveColumns`, and from `layout` the order of the groups, `style: row`, `columns` and `header` |
+| `settings.yaml` | `title`, `target`, and from `layout` the order of the groups, `style: row`, `columns`, `header`, `icon` and `iconsOnly` |
+| `settings.yaml`, for the looks | `theme`, `color`, `background` with its filters, `cardBlur`, `cardStyle`, `headerStyle`, `statusStyle`, `bookmarksStyle`, `font`, `fullWidth`, `useEqualHeights`, `maxGroupColumns`, `fiveColumns` |
+| `custom.css` | All of it, on the dashboard only. Rules for parts this app doesn't have do nothing |
 | `widgets.yaml` | `resources` (CPU, memory, disks), `datetime`, `search`, and the place in `openmeteo`, `openweathermap` or `weatherapi` |
 | `docker.yaml` | Where the containers are, by `socket` or `host` |
 
-What you choose in Settings > Dashboard is kept in this app and wins over those
-files. The weather comes from Open-Meteo, whichever service `widgets.yaml` names.
+What you choose in the app is kept there and wins over those files. A picture at
+`/images/...` is inside Homepage's container, so upload it here instead. The weather comes from Open-Meteo, whichever service `widgets.yaml` names.
 
 Not shown: the `widget` of a single service (Plex's streams, Pi-hole's counts and
 so on), container statistics, Kubernetes and Proxmox, services found through
-Docker labels, tabs, and Homepage's themes, backgrounds and custom CSS. Those
-settings stay in your files untouched.
+Docker labels, tabs, collapsing sections, and `custom.js`. Those settings stay in
+your files untouched.
 
 **Without Homepage:** nothing here needs it. Leave `HOST_CONFIG_DIR` at its
 default, let the setup wizard start a new `services.yaml`, and add your services.

@@ -22,6 +22,7 @@ from werkzeug.utils import secure_filename
 
 import app_settings
 import auth
+import dashboard_style
 import discovery
 import setup_wizard
 import updates
@@ -300,7 +301,7 @@ def inject_globals():
         "turnstile_site_key": app.config["TURNSTILE_SITE_KEY"],
         "app_version": APP_VERSION,
         "source_url": app.config["SOURCE_URL"],
-        "releases_url": updates.releases_url(),
+        **updates.github_urls(),
         "upstream_url": UPSTREAM_URL,
         "vendor_url": VENDOR_URL,
         "vendor_name": VENDOR_NAME,
@@ -328,7 +329,9 @@ services_api = FileApi("services", get_store, serialize, KEEP_BACKUP_DAYS)
 bookmarks_api = FileApi("bookmarks", get_bookmarks_store, serialize_bookmarks, KEEP_BACKUP_DAYS)
 app.config.update(APP_VERSION=APP_VERSION, SOURCE_URL=SOURCE_URL)
 app.register_blueprint(updates.bp)
-app.register_blueprint(Dashboard(services_path, settings).blueprint())
+dashboard = Dashboard(services_path, settings)
+app.register_blueprint(dashboard.blueprint())
+app.register_blueprint(dashboard_style.blueprint(dashboard.folder, DATA_DIR))
 app.register_blueprint(services_api.blueprint("/api/config", "/api"))
 app.register_blueprint(bookmarks_api.blueprint("/api/bookmarks", "/api/bookmarks"))
 

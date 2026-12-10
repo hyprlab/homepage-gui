@@ -18,6 +18,7 @@
   <div class="about-row">
     {% if releases_url %}<a class="btn" href="{{ releases_url }}" target="_blank" rel="noopener">What's new in {{ app_version }}</a>{% endif %}
     <a class="btn" href="{{ source_url }}" target="_blank" rel="noopener">Source code</a>
+    {% if issues_url %}<a class="btn" href="{{ issues_url }}" target="_blank" rel="noopener">Report an issue</a>{% endif %}
   </div>
   {% endif %}
 </div>

@@ -22,7 +22,8 @@ def test_with_nothing_to_go_by(client, write):
     found = options(client)
     assert found["title"] == "" and found["clock"] is True and found["weather"] is None
     assert found["resources"] == {"cpu": True, "memory": True, "disks": ["/"]}
-    assert found["layout"] == {"groups": [], "across": 4}
+    assert found["layout"] == {"groups": []}
+    assert found["heading"] is True and found["down"] is True and found["customCss"] is None
     assert found["engine"] is None and found["target"] == "_blank"
 
 
@@ -39,10 +40,10 @@ def test_it_takes_after_homepage(client, write):
         "- datetime:\n",
     )
     found = options(client)
-    assert (found["title"], found["target"], found["layout"]["across"]) == ("Lab", "_self", 6)
+    assert (found["title"], found["target"], found["style"]["across"]) == ("Lab", "_self", 6)
     assert found["layout"]["groups"] == [
-        {"name": "Media", "row": True, "columns": 3, "header": True},
-        {"name": "Work", "row": False, "columns": 4, "header": True},
+        {"name": "Media", "row": True, "columns": 3, "header": True, "icon": "", "iconsOnly": False},
+        {"name": "Work", "row": False, "columns": 4, "header": True, "icon": "", "iconsOnly": False},
     ]
     assert found["resources"] == {"cpu": True, "memory": False, "disks": ["/", "/mnt"]}
     assert found["weather"] == {"name": "Oslo", "units": "imperial", "latitude": 59.9, "longitude": 10.7}
@@ -61,13 +62,13 @@ def test_files_that_make_no_sense_are_not_fatal(client, write, text):
     assert client.get("/api/dashboard/status").get_json() == {"ping": {}, "site": {}, "container": {}}
 
 
-def test_an_older_layout(client):
-    assert dashboard.layout_of({"layout": [{"A": {"header": False}}, {"B": None}]})["groups"][0] == {
-        "name": "A",
-        "row": False,
-        "columns": 4,
-        "header": False,
-    }
+def test_an_older_layout():
+    found = dashboard.layout_of(
+        {"layout": [{"A": {"header": False, "icon": "mdi-home", "iconsOnly": True}}, {"B": None}]}
+    )
+    assert [group["name"] for group in found["groups"]] == ["A", "B"]
+    assert found["groups"][0]["header"] is False and found["groups"][0]["iconsOnly"] is True
+    assert found["groups"][0]["icon"] == "mdi-home"
 
 
 def test_what_is_chosen_here_wins_and_their_files_stay(client, write, config):

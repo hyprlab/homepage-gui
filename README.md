@@ -13,6 +13,8 @@ sign-in you set up on first start.
 
 ![The dashboard](https://raw.githubusercontent.com/hyprlab/homepage-gui/main/assets/dashboard.png)
 
+![The dashboard with the Glass look](https://raw.githubusercontent.com/hyprlab/homepage-gui/main/assets/dashboard-glass.jpg)
+
 ## What it does
 
 Homepage's `services.yaml` and `bookmarks.yaml` are hand-edited YAML: lists of
@@ -28,6 +30,8 @@ reloads them by itself, so changes appear at once.
   shows it. Or as a list, in light or dark, on a computer or a phone.
 - **A dashboard of its own,** full screen if you like, with what is up and what is
   down. Use it beside Homepage or [instead of it](docs/DOCUMENTATION.md#the-dashboard).
+- **Cards, tiles, glass:** change the dashboard's layout, colors, transparency and
+  background while you look at it, or bring Homepage's settings and CSS along.
 - **Edit in place:** click a service and change it in a panel beside the list.
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
 - **Drag and drop** services within a section, between sections, or onto a section

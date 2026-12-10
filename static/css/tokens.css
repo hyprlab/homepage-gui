@@ -30,7 +30,7 @@
   --ease: cubic-bezier(.2, .8, .3, 1);
 }
 
-html[data-theme="light"] {
+html[data-theme="light"], [data-tone="light"] {
   color-scheme: light;
   --accent: #2263EB;
   --accent-ink: #FFFFFF;
@@ -48,8 +48,10 @@ html[data-theme="light"] {
   --hover: rgb(0 0 0 / .045);
   --pressed: rgb(0 0 0 / .08);
   --plate: #E9E9E9;
-  --plate-flip: #2C2C2C;        /* behind a logo too pale for the usual plate */
+  --plate-pale: #2C2C2C;        /* behind a logo too pale for the usual one */
+  --plate-dark: var(--plate);
   --danger: #B3362D;
+  --fine: #2E8B4F;              /* the dot of what is up, for who asks for dots */
   --danger-wash: rgb(179 54 45 / .09);
   --added: rgb(34 99 235 / .10);
   --removed: rgb(179 54 45 / .09);
@@ -58,7 +60,7 @@ html[data-theme="light"] {
   --shadow-2: 0 2px 6px rgb(20 20 20 / .07), 0 16px 40px rgb(20 20 20 / .13);
 }
 
-html[data-theme="dark"] {
+html[data-theme="dark"], [data-tone="dark"] {
   color-scheme: dark;
   --accent: #6AA3FF;
   --accent-ink: #08152E;
@@ -76,8 +78,10 @@ html[data-theme="dark"] {
   --hover: rgb(255 255 255 / .055);
   --pressed: rgb(255 255 255 / .10);
   --plate: #363636;
-  --plate-flip: #E4E4E4;        /* behind a logo too dark for the usual plate */
+  --plate-pale: var(--plate);
+  --plate-dark: #E4E4E4;        /* behind a logo too dark for the usual one */
   --danger: #F08A80;
+  --fine: #5FC788;
   --danger-wash: rgb(240 138 128 / .13);
   --added: rgb(106 163 255 / .14);
   --removed: rgb(240 138 128 / .13);

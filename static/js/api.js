@@ -15,11 +15,12 @@ export class ApiError extends Error {
 }
 
 // api("/api/config") reads; api(url, { body }) posts JSON, or a FormData as is.
-export async function api(url, { method, body } = {}, retried = false) {
-  const { status, ok, data } = await send(url, method || (body ? "POST" : "GET"), body);
+// keepalive: it gets there even if the page is being left.
+export async function api(url, { method, body, keepalive = false } = {}, retried = false) {
+  const { status, ok, data } = await send(url, method || (body ? "POST" : "GET"), body, keepalive);
   if (ok) return data;
   if (status === 400 && data.error === BAD_TOKEN && !retried && (await freshToken())) {
-    return api(url, { method, body }, true);
+    return api(url, { method, body, keepalive }, true);
   }
   const err = new ApiError(data.error || "Something went wrong on the server.", status, data);
   if (status === 401) {
@@ -29,7 +30,7 @@ export async function api(url, { method, body } = {}, retried = false) {
   throw err;
 }
 
-async function send(url, method, body) {
+async function send(url, method, body, keepalive) {
   const headers = { Accept: "application/json", "X-CSRF": csrf.content };
   if (body && !(body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
@@ -37,7 +38,7 @@ async function send(url, method, body) {
   }
   let res;
   try {
-    res = await fetch(url, { method, headers, body });
+    res = await fetch(url, { method, headers, body, keepalive });
   } catch {
     throw new ApiError("Can't reach the server. Check that the container is running.", 0, {});
   }

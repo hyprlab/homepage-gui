@@ -1,8 +1,8 @@
-"""Releases on GitHub: the link to their notes, and whether one is newer.
+"""The app on GitHub: its releases, whether one is newer, and its issues.
 
 GitHub is asked only when someone presses Check for updates in Settings >
 About, never in the background. The repository is the one SOURCE_URL names;
-with none, or one that isn't on GitHub, About shows neither.
+with none, or one that isn't on GitHub, About shows none of it.
 """
 
 import re
@@ -23,11 +23,16 @@ def _repo() -> str | None:
     return match.group(1) if match else None
 
 
-def releases_url() -> str | None:
-    """The list rather than one version's page, which is missing for a version
-    not released yet, and for an old one once a patch replaces it."""
+def github_urls() -> dict:
+    """The repository's pages, for About; none of them if it isn't on GitHub.
+
+    The list of releases rather than one version's page, which is missing for a
+    version not released yet, and for an old one once a patch replaces it."""
     repo = _repo()
-    return f"https://github.com/{repo}/releases" if repo else None
+    return {
+        "releases_url": f"https://github.com/{repo}/releases" if repo else None,
+        "issues_url": f"https://github.com/{repo}/issues" if repo else None,
+    }
 
 
 def _rank(version: str) -> tuple | None:

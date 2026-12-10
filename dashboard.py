@@ -3,7 +3,8 @@
 It starts from Homepage's own files beside services.yaml, so an existing
 install looks familiar: settings.yaml for the title and the layout, widgets.yaml
 for what stands at the top, docker.yaml for where containers are. What is chosen
-in Settings > Dashboard is kept in this app's settings and wins over them.
+in Settings > Dashboard is kept in this app's settings and wins over them. How it
+looks is dashboard_style.py.
 Homepage's files are only read here, never written.
 """
 
@@ -14,6 +15,7 @@ import requests
 import yaml
 from flask import Blueprint, jsonify, request
 
+import dashboard_style
 import host_stats
 import probes
 import weather
@@ -28,6 +30,9 @@ ENGINES = {
 EVERYTHING = {"cpu": True, "memory": True, "disks": ["/"]}
 # With no widgets.yaml at all there is no Homepage to take after.
 FRESH_START = {"clock": True, "resources": EVERYTHING, "weather": None, "search": "", "custom": ""}
+# Shown or not. The first two are on until someone turns them off; what the others
+# are to begin with is up to widgets.yaml.
+SWITCHES = ("heading", "down", "clock", "resources")
 WEATHER = ("openmeteo", "openweathermap", "weatherapi")
 
 
@@ -102,10 +107,11 @@ def layout_of(settings: dict) -> dict:
                 "row": options.get("style") == "row",
                 "columns": min(max(columns, 1), 8) if isinstance(columns, int) else 4,
                 "header": options.get("header") is not False,
+                "icon": str(options.get("icon") or ""),
+                "iconsOnly": bool(options.get("iconsOnly")),
             }
         )
-    across = 5 if settings.get("fiveColumns") else settings.get("maxGroupColumns")
-    return {"groups": groups, "across": min(max(across, 1), 8) if isinstance(across, int) else 4}
+    return {"groups": groups}
 
 
 def cleaned(choice: dict) -> dict:
@@ -113,7 +119,7 @@ def cleaned(choice: dict) -> dict:
     result = {}
     if "title" in choice:
         result["title"] = str(choice["title"] or "").strip()[:80]
-    for switch in ("clock", "resources"):
+    for switch in SWITCHES:
         if switch in choice:
             result[switch] = bool(choice[switch])
     if "search" in choice:
@@ -129,6 +135,15 @@ def cleaned(choice: dict) -> dict:
     return result
 
 
+def custom_css(folder: str) -> int | None:
+    """When Homepage's custom.css was written, or None if it says nothing."""
+    try:
+        found = os.stat(os.path.join(folder, "custom.css"))
+    except OSError:
+        return None
+    return int(found.st_mtime) if found.st_size else None
+
+
 class Dashboard:
     def __init__(self, services_path, settings):
         self.services_path = services_path  # a function: another file can be chosen in the app
@@ -136,8 +151,11 @@ class Dashboard:
         self.rounds = probes.Rounds()
         self._lock = threading.Lock()
 
+    def folder(self) -> str:
+        return os.path.dirname(self.services_path())
+
     def options(self) -> dict:
-        folder = os.path.dirname(self.services_path())
+        folder = self.folder()
         ours = self.settings.get("dashboard", {})
         theirs = read_yaml(folder, "settings.yaml")
         theirs = theirs if isinstance(theirs, dict) else {}
@@ -154,14 +172,29 @@ class Dashboard:
             "engine": {"name": name, "url": url} if found["search"] and url else None,
             "engines": [{"id": key, "name": each[0]} for key, each in ENGINES.items()]
             + ([{"id": "custom", "name": "The one in widgets.yaml"}] if custom else []),
+            "heading": ours.get("heading", True),
+            "down": ours.get("down", True),
             "target": str(theirs.get("target") or "_blank"),
             "layout": layout_of(theirs),
+            "customCss": custom_css(folder),
+            # As it is, as it would be had nothing been chosen here, and what was.
+            "style": {
+                **dashboard_style.DEFAULTS,
+                **dashboard_style.from_homepage(theirs),
+                **ours.get("style", {}),
+            },
+            "unstyled": {**dashboard_style.DEFAULTS, **dashboard_style.from_homepage(theirs)},
+            "chosen": ours.get("style", {}),
         }
 
     def change(self, choice: dict) -> dict:
         wanted = cleaned(choice)
+        style = dashboard_style.cleaned(choice.get("style") or {})
         with self._lock:
-            self.settings.set(dashboard={**self.settings.get("dashboard", {}), **wanted})
+            ours = {**self.settings.get("dashboard", {}), **wanted}
+            if "style" in choice:
+                ours["style"] = style if choice.get("replace") else {**ours.get("style", {}), **style}
+            self.settings.set(dashboard=ours)
         return self.options()
 
     def status(self) -> dict:

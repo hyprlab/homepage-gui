@@ -10,6 +10,7 @@ import "./topbar.js";
 import "./keyboard.js";
 import "./dashboard.js";
 import "./live.js";
+import "./styler.js";
 import { $, h, recall } from "./dom.js";
 import { findFile } from "./homepage.js";
 import { catchUp } from "./save.js";

@@ -14,6 +14,14 @@ of these sections.
   links, what is up or down (`ping`, `siteMonitor`, `container`), and the time, the weather
   and how busy the server is. It takes its title, layout and widgets from your Homepage
   files. Widgets on a single service, such as Plex's counts, aren't shown.
+- **Make the dashboard yours.** The palette button opens Customize beside it, where every
+  change shows at once: a list, cards or tiles, a card around each section, 22 colors or
+  your own, transparency, blur, shadows, corners, a glow or a picture behind it, fonts, and
+  your own CSS. Start from one of six looks. Undo brings the last one back.
+- The dashboard takes its looks from Homepage's `settings.yaml` (`theme`, `color`,
+  `background`, `cardBlur`, `headerStyle` and more) and `custom.css` until you change them.
+- The dashboard's title, and the count of what is down, can be turned off. Press the count
+  to see only those.
 - The dashboard goes full screen with a button or `F`, and the bar hides until you move the
   mouse. The sidebar slides away there; a button brings it back, or keep it with Settings >
   Dashboard > **Always show the sidebar**.
@@ -32,7 +40,8 @@ of these sections.
 - Drop a service on a section in the sidebar to move it there.
 - Drag a whole section by its heading to change the order, as tiles or as a list.
 - Keyboard shortcuts for everything, listed under Settings > Shortcuts.
-- **Check for updates** in Settings > About. GitHub is asked only when you press it.
+- **Check for updates** in Settings > About. GitHub is asked only when you press it. There
+  is a button to report an issue there too.
 
 ### Changed
 - **A new interface.** Each section is a column, in the order your dashboard shows it, with

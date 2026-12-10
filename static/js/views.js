@@ -55,6 +55,7 @@ export function drawViews() {
   $("#shell").classList.toggle("is-dashboard", app.dashboard);
   board.hidden = app.dashboard;
   $("#dashboard").hidden = !app.dashboard;
+  $("#dash-backdrop").hidden = !app.dashboard;
   $$(".topbar [data-layout]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layout === layout)));
 }
 

@@ -1,0 +1,59 @@
+/* The Customize panel beside the dashboard. It keeps the app's own colors. */
+
+.styler .inspector-body > * + * { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+.styler h3 { margin: 0 0 12px; font-size: 14px; font-weight: 680; }
+.styler section > * + * { margin-top: 14px; }
+
+.pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.pick-label, .slide { font-size: 13px; font-weight: 550; }
+.pick .seg button, .pick .seg span { height: 26px; padding: 0 9px; font-size: 12.5px; }
+
+.slide { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+.slide output { font-weight: 450; color: var(--faint); font-variant-numeric: tabular-nums; }
+.slide input { grid-column: 1 / -1; }
+input[type="range"] {
+  appearance: none; width: 100%; height: 20px; margin: 0; background: none; cursor: pointer;
+  --track: linear-gradient(to right, var(--accent) var(--filled), var(--pressed) var(--filled));
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--track); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%;
+  background: #fff; border: 1px solid var(--line-strong); box-shadow: var(--shadow-1);
+}
+input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 1px solid var(--line-strong); }
+input[type="range"]:focus-visible { outline-offset: 0; border-radius: 6px; }
+
+.palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(24px, 1fr)); gap: 7px; justify-items: center; }
+.palettes button {
+  width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--light) 50%, var(--deep) 50%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12);
+}
+.palettes .is-none { background: linear-gradient(to top right, transparent 46%, var(--faint) 47% 53%, transparent 54%) var(--field); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.palettes [aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.hues { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.hue { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.hue label { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 550; cursor: pointer; }
+.hue .swatch { width: 30px; height: 30px; padding: 3px; }
+
+/* ————— What each look looks like ————— */
+.presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }
+.preset { font-size: 12.5px; font-weight: 550; text-align: center; }
+.preset-view {
+  display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 5px; height: 58px; margin-bottom: 6px; padding: 9px;
+  border-radius: 9px; background: var(--panel); border: 1px solid var(--line-strong); transition: border-color .12s;
+}
+.preset:hover .preset-view { border-color: var(--accent); }
+.preset-view i { display: block; height: 8px; border-radius: 2px; background: linear-gradient(to right, var(--muted) 8px, transparent 8px 11px, var(--line-strong) 11px 85%, transparent 85%); }
+[data-preset="cards"] i { height: 13px; padding: 3px; border-radius: 4px; background-color: var(--surface); background-clip: content-box, border-box; box-shadow: 0 1px 3px rgb(0 0 0 / .22); }
+[data-preset="sections"] i { height: 36px; border-radius: 5px; background: repeating-linear-gradient(transparent 0 5px, var(--line-strong) 5px 8px) content-box, var(--surface); padding: 2px 6px 5px; box-shadow: 0 1px 3px rgb(0 0 0 / .22); }
+[data-preset="sections"] i:nth-child(n + 3), [data-preset="tiles"] i:nth-child(n + 3), [data-preset="glass"] i:nth-child(n + 3) { display: none; }
+[data-preset="tiles"] i, [data-preset="glass"] i {
+  --dot: var(--muted); justify-self: center; width: 37px; height: 37px; padding: 6px; border-radius: 6px; box-shadow: 0 1px 3px rgb(0 0 0 / .22);
+  background: linear-gradient(var(--dot), var(--dot)) 0 0 / 7px 7px space content-box content-box, var(--surface);
+}
+[data-preset="glass"] .preset-view { background: radial-gradient(circle at 15% 15%, #6366f1, transparent 62%), radial-gradient(circle at 90% 85%, #a855f7, transparent 58%), #191833; }
+[data-preset="glass"] i { --dot: rgb(255 255 255 / .8); --surface: rgb(255 255 255 / .16); }
+[data-preset="homepage"] .preset-view { background: #0f172a; }
+[data-preset="homepage"] i { height: 13px; padding: 3px; border-radius: 2px; background: linear-gradient(to right, #cbd5e1 7px, transparent 7px 10px, #64748b 10px 85%, transparent 85%) content-box, #1e293b; }

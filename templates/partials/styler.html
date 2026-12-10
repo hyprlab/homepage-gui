@@ -1,0 +1,91 @@
+{% from "partials/styler-controls.html" import slider, pick, switch, color %}
+<aside class="inspector styler column" id="styler" aria-labelledby="styler-title" inert>
+  <div class="inspector-bar">
+    <h2 class="quiet-title" id="styler-title">Customize</h2>
+    <button class="btn btn--small btn--quiet" id="style-reset">Reset</button>
+    <button class="iconbtn" id="styler-close" aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
+  </div>
+  <div class="inspector-body scrolls">
+    <section>
+      <h3>Start from</h3>
+      <div class="presets" id="style-presets"></div>
+    </section>
+
+    <section>
+      <h3>Layout</h3>
+      {{ pick("items", "Services", (("list", "List"), ("cards", "Cards"), ("tiles", "Tiles"))) }}
+      {{ pick("bookmarks", "Bookmarks", (("same", "The same"), ("icons", "Icons only"))) }}
+      {{ slider("across", "Sections side by side", 1, 8) }}
+      {{ slider("gap", "Space between", 0, 48, " px") }}
+      {{ slider("tileWidth", "Tile width", 72, 220, " px", "items=tiles") }}
+      {{ slider("iconSize", "Icons", 20, 72, " px") }}
+      {{ slider("textSize", "Text", 80, 140, "%") }}
+      {{ pick("headings", "Section names", (("left", "Left"), ("center", "Center"), ("off", "Off"))) }}
+      {{ pick("status", "Up or down", (("time", "Time"), ("words", "Words"), ("dot", "Dot"), ("off", "Off"))) }}
+      {{ switch("descriptions", "Descriptions") }}
+      {{ switch("wide", "Use the whole width of the window") }}
+    </section>
+
+    <section>
+      <h3>Surfaces</h3>
+      {{ switch("groups", "A card around each section") }}
+      {{ switch("equal", "As tall as the tallest beside it", "groups=true") }}
+      {{ slider("groupOpacity", "Section opacity", 0, 100, "%", "groups=true") }}
+      {{ slider("cardOpacity", "Card opacity", 0, 100, "%", "items=cards,tiles") }}
+      {{ slider("shadow", "Shadow", 0, 100, "%") }}
+      {{ slider("radius", "Corners", 0, 32, " px") }}
+      {{ switch("outline", "Outline") }}
+      {{ switch("plates", "A backing behind each icon") }}
+    </section>
+
+    <section>
+      <h3>Colors</h3>
+      {{ pick("theme", "Theme", (("auto", "The app's"), ("light", "Light"), ("dark", "Dark"))) }}
+      <div class="palettes" id="style-palettes" role="group" aria-label="Color"></div>
+      <div class="hues">
+        {{ color("page", "Page") }}
+        {{ color("text", "Text") }}
+        {{ color("accent", "Accent") }}
+        {{ color("card", "Cards", "items=cards,tiles") }}
+        {{ color("group", "Sections", "groups=true") }}
+      </div>
+    </section>
+
+    <section>
+      <h3>Background</h3>
+      {{ pick("backdrop", "Behind it all", (("plain", "Plain"), ("glow", "Glow"), ("picture", "Picture"))) }}
+      <div data-when="backdrop=picture">
+        <div class="with-button">
+          <input class="input" data-style="image" aria-label="The picture's address" placeholder="https://" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn" id="style-upload">Upload</button>
+          <input type="file" id="style-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden>
+        </div>
+      </div>
+      {{ slider("imageOpacity", "Opacity", 0, 100, "%", "backdrop=picture") }}
+      {{ slider("imageBlur", "Blur", 0, 64, " px", "backdrop=picture") }}
+      {{ slider("imageBrightness", "Brightness", 0, 200, "%", "backdrop=picture") }}
+      {{ slider("imageSaturate", "Saturation", 0, 200, "%", "backdrop=picture") }}
+      {{ slider("blur", "Blur behind the cards", 0, 40, " px", "backdrop=picture") }}
+    </section>
+
+    <section>
+      <h3>Type and top</h3>
+      <label class="field">
+        <span class="label">Font</span>
+        <select class="input" data-style="font">
+          {% for value, label in (("inter", "Inter"), ("system", "Your system's"), ("rounded", "Rounded"), ("serif", "Serif"), ("mono", "Monospace"), ("data", "Monospace figures")) %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {{ pick("head", "The top", (("clean", "Plain"), ("underlined", "Line"), ("boxed", "Card"), ("boxedWidgets", "Cards"))) }}
+    </section>
+
+    <section>
+      <h3>Your own CSS</h3>
+      <div id="style-homepage-css">{{ switch("homepageCss", "Use Homepage's custom.css too") }}</div>
+      <textarea class="input input--code" data-style="css" rows="6" spellcheck="false" aria-label="Your own CSS" placeholder=".service-card { border-radius: 0 }"></textarea>
+      <p class="hint">Only for the dashboard. Homepage's class names work here.</p>
+    </section>
+  </div>
+</aside>

@@ -52,19 +52,21 @@ def test_which_release_is_newer(tags, newer):
 
 
 @pytest.mark.parametrize(
-    "url, releases",
+    "url, repo",
     [
-        ("https://github.com/o/r", "https://github.com/o/r/releases"),
-        ("https://github.com/o/r.git", "https://github.com/o/r/releases"),
-        ("https://github.com/o/my.app/", "https://github.com/o/my.app/releases"),
+        ("https://github.com/o/r", "https://github.com/o/r"),
+        ("https://github.com/o/r.git", "https://github.com/o/r"),
+        ("https://github.com/o/my.app/", "https://github.com/o/my.app"),
         ("https://git.example.com/o/r", None),
         ("", None),
     ],
 )
-def test_the_releases_page(app, source, url, releases):
+def test_the_pages_on_github(app, source, url, repo):
     source(url)
     with app.app.app_context():
-        assert updates.releases_url() == releases
+        found = updates.github_urls()
+    pages = {"releases_url": "releases", "issues_url": "issues"}
+    assert found == {name: repo and f"{repo}/{page}" for name, page in pages.items()}
 
 
 def test_checking(app, client, github):
@@ -95,6 +97,7 @@ def test_about_without_a_github_repository(client, source, github):
     source("https://git.example.com/o/r")
     html = client.get("/").data.decode()
     assert "Source code" in html and "What's new in" not in html and "update-check" not in html
+    assert "Report an issue" not in html
     assert client.get("/api/updates").status_code == 404
     source("")
     assert "Source code" not in client.get("/").data.decode()

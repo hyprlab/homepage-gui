@@ -1,4 +1,11 @@
 {% from "partials/settings/choice.html" import choice %}
+<div class="setting setting-row">
+  <div>
+    <h4>Appearance</h4>
+    <p class="text">Cards or tiles, colors, transparency, shadows and a background, changed while you look at it.</p>
+  </div>
+  <button type="button" class="btn" id="dash-set-customize">{{ icon("palette") }}Customize</button>
+</div>
 <div class="setting">
   <h4>Sidebar</h4>
   <p class="text">It slides away on the dashboard, and the button at the top left brings it back. This is kept in this browser.</p>
@@ -12,6 +19,8 @@
 </div>
 <div class="setting">
   <h4>At the top</h4>
+  <label class="check setting-control"><input type="checkbox" id="dash-set-heading"> The title</label>
+  <label class="check setting-control"><input type="checkbox" id="dash-set-down"> How many services are down</label>
   <label class="check setting-control"><input type="checkbox" id="dash-set-clock"> Time and date</label>
   <label class="check setting-control"><input type="checkbox" id="dash-set-resources"> This server's CPU, memory and disk</label>
 </div>

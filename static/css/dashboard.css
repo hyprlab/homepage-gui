@@ -1,28 +1,56 @@
-/* The dashboard: the same sections and icons as the board, as links, with what
-   is down in red and everything else quiet. */
+/* The dashboard. Plain, it is the same sections and icons as the board, as links,
+   with what is down in red and everything else quiet. What can be changed about it
+   arrives as custom properties, data- attributes and has- classes from
+   dashboard-style.js; everything else is here. */
 
 .dash-only, .is-dashboard .edit-only { display: none; }
 .is-dashboard .dash-only { display: inline-grid; }
 html.is-full .when-window, html:not(.is-full) .when-full { display: none; }
 
-.dashboard { padding: 30px clamp(14px, 2.6vw, 40px) 60px; max-width: 2200px; margin: 0 auto; }
+.is-dashboard .main { isolation: isolate; color: var(--ink); background: var(--bg); }
+.dashboard { max-width: 2200px; margin: 0 auto; padding: 30px clamp(14px, 2.6vw, 40px) 60px; font-size: calc(14px * var(--text, 1)); }
+.dashboard.has-wide { max-width: none; }
+.dashboard[data-font="system"] { font-family: system-ui, sans-serif; }
+.dashboard[data-font="rounded"] { font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", var(--font); }
+.dashboard[data-font="serif"] { font-family: ui-serif, "Iowan Old Style", Georgia, serif; }
+.dashboard[data-font="mono"], .dashboard[data-font="data"] :is(.stat strong, .stat-note, .dash-state) { font-family: "IBM Plex Mono", var(--mono); letter-spacing: -.02em; }
+
+/* Any surface: a service's, a section's or the top's. */
+.dashboard:is([data-items="cards"], [data-items="tiles"]) .dash-tile, .has-groups .dash-group, [data-head="boxed"] .dash-head, [data-head="boxedWidgets"] .stat {
+  background: var(--fill); border-radius: var(--corner); box-shadow: var(--rise); outline: var(--edge, none); outline-offset: -1px; backdrop-filter: var(--frost);
+}
+.dash-tile { --fill: var(--card); --rise: var(--card-lift); }
+.dash-group, .dash-head, .stat { --fill: var(--group); --rise: var(--lift); }
+/* What is behind a tile on a section's card has been blurred already. Each blur is
+   drawn again for every frame that moves, so a hundred for nothing would show. */
+.has-groups .dash-tile { --frost: none; }
+.has-outline { --edge: 1px solid var(--line-strong); }
 
 /* ————— The top ————— */
-.dash-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 22px 48px; margin: 0 10px 34px; }
-.dash-head h1 { margin: 0; font-size: 30px; font-weight: 760; letter-spacing: -.035em; line-height: 1.2; }
-.dash-summary { min-height: 21px; margin-top: 4px; color: var(--muted); }
-.dash-summary.is-down { color: var(--danger); font-weight: 550; }
-.dash-stats { display: flex; flex-wrap: wrap; gap: 18px 34px; }
-.stat { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: start; column-gap: 14px; min-width: 112px; }
-.stat-label { font-size: 12.5px; font-weight: 550; color: var(--muted); }
-.stat-label { align-self: center; }
-.stat strong { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 680; font-variant-numeric: tabular-nums; justify-self: end; }
-.stat-note { grid-column: 1 / -1; grid-row: 3; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
-.stat-bar { grid-column: 1 / -1; height: 4px; margin: 6px 0 5px; border-radius: 4px; background: var(--pressed); overflow: hidden; }
-.stat-bar i { display: block; height: 100%; border-radius: 4px; background: var(--muted); transform-origin: left; transition: transform .6s var(--ease); }
+.dash-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px 48px; margin: 0 10px 32px; }
+.dash-head:not(:has(h1:not([hidden]), .stat)) { display: none; }
+.dash-head h1 { margin: 0; font-size: 2.15em; font-weight: 760; letter-spacing: -.035em; line-height: 1.2; }
+.dash-stats { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 34px; }
+h1[hidden] + .dash-stats { flex: 1; }
+h1[hidden] + .dash-stats [data-stat="clock"] { margin-left: auto; text-align: right; }
+.stat { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: start; column-gap: 14px; min-width: 112px; border-radius: 6px; }
+.stat-label { align-self: center; font-size: .9em; font-weight: 550; color: var(--muted); }
+.stat strong { display: inline-flex; align-items: center; justify-self: end; gap: 6px; font-weight: 680; font-variant-numeric: tabular-nums; }
+.stat-note { grid-column: 1 / -1; grid-row: 3; font-size: .86em; color: var(--faint); font-variant-numeric: tabular-nums; }
+.stat-bar { grid-column: 1 / -1; height: 4px; margin: 6px 0 5px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+.stat-bar i { display: block; height: 100%; border-radius: 4px; background: var(--bar, var(--muted)); transform-origin: left; transition: transform .6s var(--ease); }
+button.stat:disabled { cursor: default; }
+.stat.is-down strong { color: var(--danger); }
+.stat.is-down .stat-bar i { background: var(--danger); }
+.stat[aria-pressed="true"] { outline: 2px solid var(--danger); outline-offset: 7px; }
 .stat[data-stat="clock"] { display: block; min-width: 0; }
-.stat[data-stat="clock"] strong { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
-.stat[data-stat="clock"] .stat-note { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.stat[data-stat="clock"] strong { display: block; font-size: 2.15em; font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+.stat[data-stat="clock"] .stat-note { display: block; margin-top: 4px; font-size: 1em; color: var(--muted); }
+
+[data-head="underlined"] .dash-head { padding-bottom: 22px; border-bottom: 2px solid var(--line-strong); }
+[data-head="boxed"] .dash-head { margin-inline: 0; padding: 20px 24px; }
+[data-head="boxedWidgets"] .dash-stats { gap: 12px; }
+[data-head="boxedWidgets"] .stat { padding: 11px 15px; }
 
 @container main (max-width: 560px) {
   .dash-head { margin: 0 4px 28px; }
@@ -32,41 +60,102 @@ html.is-full .when-window, html:not(.is-full) .when-full { display: none; }
 }
 
 /* ————— Sections ————— */
-.dash-groups { display: grid; grid-template-columns: repeat(var(--columns-now), minmax(0, 1fr)); gap: 32px 18px; --columns-now: var(--across, 4); }
-@container main (max-width: 1500px) { .dash-groups { --columns-now: min(var(--across, 4), 4); } }
-@container main (max-width: 960px) { .dash-groups { --columns-now: min(var(--across, 4), 3); } }
-@container main (max-width: 700px) { .dash-groups { --columns-now: min(var(--across, 4), 2); } }
-@container main (max-width: 460px) { .dash-groups { --columns-now: 1; } }
+/* As many side by side as were asked for, while each has room to be read. */
+.dash-groups {
+  display: grid; align-items: start; gap: calc(var(--gap) + 14px) var(--gap);
+  grid-template-columns: repeat(auto-fill, minmax(max(min(210px, 100%), (100% - (var(--across) - 1) * var(--gap)) / var(--across)), 1fr));
+}
 .dash-group { min-width: 0; scroll-margin-top: calc(var(--topbar-h) + 18px); }
-.dash-name { padding: 0 10px 6px; font-size: 16px; font-weight: 720; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.has-groups .dash-groups { gap: var(--gap); }
+.has-groups .dash-group { padding: 16px 8px 10px; }
+.has-groups.has-equal .dash-groups { align-items: stretch; }
+.dash-name { display: flex; align-items: center; gap: 9px; padding: 0 10px 8px; font-size: 1.14em; font-weight: 720; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.dash-name .plate { --size: 26px; }
+[data-headings="center"] .dash-name { justify-content: center; }
+[data-headings="off"] .dash-name { display: none; }
 .dash-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 /* "style: row" in settings.yaml: the whole width, its services side by side. */
 .dash-group.is-row { grid-column: 1 / -1; }
-.is-row .dash-tiles { grid-template-columns: repeat(auto-fill, minmax(max(200px, 100% / var(--columns) - 6px), 1fr)); gap: 1px 6px; }
+.is-row .dash-tiles { grid-template-columns: repeat(auto-fill, minmax(max(min(200px, 100%), 100% / var(--columns) - 6px), 1fr)); gap: 1px 6px; }
 .dash-nested { display: contents; }
-.dash-nested h3 { grid-column: 1 / -1; margin: 10px 0 2px; padding: 0 10px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.dash-nested h3 { grid-column: 1 / -1; margin: 10px 0 2px; padding: 0 10px; font-size: .93em; font-weight: 650; color: var(--muted); }
 
+/* ————— Services ————— */
 .dash-tile {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  padding: 7px 10px; border-radius: var(--r-md); color: inherit; text-decoration: none;
-  transition: background .1s;
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 7px 10px; border-radius: min(var(--corner), 16px); color: inherit; text-decoration: none;
 }
-a.dash-tile:hover { background: var(--hover); }
-a.dash-tile:active { background: var(--pressed); }
-.dash-tile:focus-visible { outline-offset: -2px; }
+/* Over whatever surface it has. */
+.dash-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transition: background .1s; }
+a.dash-tile:hover::after { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+a.dash-tile:active::after { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.dashboard .dash-tile.dash-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dash-tile .plate { --size: var(--icon); }
+.dashboard:not(.has-plates) .plate { background: none; }
+/* With nothing behind it, a black logo on a dark page turns white, and the other
+   way round; the second filter gives its other colors back. */
+[data-tone="dark"] .dashboard:not(.has-plates) .plate[data-art="dark"] > *, [data-tone="light"] .dashboard:not(.has-plates) .plate[data-art="pale"] > * { filter: invert(1) hue-rotate(180deg); }
+.dashboard:not(.has-plates) .plate > :is(img, svg) { width: 84%; height: 84%; }
 .dash-words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
 .dash-label { font-weight: 600; letter-spacing: -.006em; }
-.dash-sub { font-size: 12.5px; color: var(--faint); }
-.dash-sub:empty { display: none; }
-.dash-state { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dash-tile.is-down .dash-state { color: var(--danger); font-weight: 600; }
-.dash-tile.is-down .dash-state::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; }
+.dash-sub { font-size: .89em; color: var(--faint); }
+.dash-sub:empty, .dashboard:not(.has-descriptions) .dash-sub, [data-status="off"] .dash-state { display: none; }
+.dash-state { font-size: .86em; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.is-down .dash-state { color: var(--danger); font-weight: 600; }
+.is-down .dash-state::before, [data-status="dot"] :is(.is-up, .is-down) .dash-state::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor;
+}
+/* Up and down have to differ by more than their color. */
+[data-status="dot"] .dash-state { font-size: 0; }
+[data-status="dot"] .dash-state::before { margin: 0 !important; }
+[data-status="dot"] .is-up .dash-state { color: var(--fine); }
+[data-status="dot"] .is-down .dash-state::before { width: 9px; height: 9px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 28%, transparent); }
+
+[data-items="cards"] .dash-tiles { gap: 8px; }
+[data-items="cards"].has-groups .dash-tiles { padding: 0 6px 6px; }
+[data-items="cards"] .dash-tile { padding: 10px 12px; }
+
+[data-items="tiles"] .dash-tiles { grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-w), 100%), 1fr)); gap: 8px; }
+[data-items="tiles"].has-groups .dash-tiles { padding: 0 6px 6px; }
+[data-items="tiles"] .dash-tile { grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 8px; padding: 14px 3px 11px; text-align: center; }
+[data-items="tiles"] .dash-words { width: 100%; }
+[data-items="tiles"] .dash-label { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .88em; line-height: 1.3; hyphens: auto; overflow-wrap: anywhere; }
+[data-items="tiles"] .dash-sub { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; font-size: .82em; line-height: 1.35; }
+[data-items="tiles"] .dash-sub:empty, [data-items="tiles"]:not(.has-descriptions) .dash-sub { display: none; }
+[data-items="tiles"] .dash-state { margin-top: -4px; font-size: .78em; }
+/* On the corner of the icon. */
+[data-items="tiles"][data-status="dot"] .dash-state { position: absolute; top: 11px; left: calc(50% + var(--icon) / 2 - 5px); margin: 0; font-size: 0; line-height: 0; }
+
+/* Icons alone: what they are is in their titles, and for those who can't see. */
+:is([data-bookmarks="icons"] [data-kind="bookmarks"], .is-icons) .dash-tiles { display: flex; flex-wrap: wrap; gap: 8px; padding-inline: 10px; }
+:is([data-bookmarks="icons"] [data-kind="bookmarks"], .is-icons) .dash-tile { grid-template-columns: auto; padding: 7px; }
+:is([data-bookmarks="icons"] [data-kind="bookmarks"], .is-icons) :is(.dash-words, .dash-state) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .dash-groups .blank { grid-column: 1 / -1; }
 .dash-groups .blank h2 { margin-bottom: 18px; }
 .dash-groups .blank p { margin-top: -8px; }
 
-/* ————— On a wall ————— */
+/* ————— Behind it all ————— */
+/* As big as the window, under the bar too, and staying there while the rest
+   scrolls over it. */
+.dash-backdrop { position: sticky; top: 0; z-index: -1; height: 100dvh; margin: calc(var(--topbar-h) * -1) 0 calc(var(--topbar-h) - 100dvh); overflow: hidden; pointer-events: none; }
+.has-panel.is-sliding .dash-backdrop { margin-right: calc(var(--inspector-w) * -1); }
+.dash-backdrop i { position: absolute; inset: 0; }
+.dash-backdrop[data-kind="glow"] i {
+  background:
+    radial-gradient(52% 60% at 12% 8%, color-mix(in srgb, var(--accent) 52%, transparent), transparent),
+    radial-gradient(46% 56% at 92% 22%, color-mix(in oklch, color-mix(in srgb, var(--accent) 46%, transparent), #d946ef 34%), transparent),
+    radial-gradient(60% 60% at 60% 108%, color-mix(in srgb, var(--accent) 42%, transparent), transparent);
+}
+/* A blur fades out towards the edges; beyond the window, that isn't seen. */
+.dash-backdrop[data-kind="picture"] i { inset: -80px; background: var(--picture) center / cover; opacity: var(--picture-opacity); filter: var(--picture-filter); }
+
+/* ————— The bar ————— */
 .is-dashboard .topbar { border-bottom-color: transparent; transition: transform .3s var(--ease), opacity .3s; }
+.main[data-backdrop]:not([data-backdrop="plain"]) .topbar { background: color-mix(in srgb, var(--bg) 50%, transparent); backdrop-filter: blur(18px); }
+/* A blur or a shadow may be drawn again for every frame that moves. They wait
+   until none does: in Firefox a hundred of them stutter. */
+html.is-gliding :is(.dash-tile, .dash-group, .dash-head, .stat) { --frost: none; --rise: none; }
+html.is-gliding .is-dashboard .topbar { backdrop-filter: none !important; }
 html.is-idle .topbar { transform: translateY(-100%); opacity: 0; }
 html.is-idle, html.is-idle * { cursor: none !important; }

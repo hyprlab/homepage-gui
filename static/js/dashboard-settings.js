@@ -1,10 +1,11 @@
 /* Settings > Dashboard: what stands at the top of it. Each choice is kept at
  * once, in this app; Homepage's own files are left alone. */
 import { api } from "./api.js";
-import { changeConfig, config, loadConfig } from "./dashboard.js";
+import { changeConfig, config, loadConfig } from "./dashboard-config.js";
 import { $, $$, h, setText } from "./dom.js";
 import { toastError } from "./toast.js";
 
+const SWITCHES = ["heading", "down", "clock", "resources"];
 const title = $("#dash-set-title");
 const engine = $("#dash-set-search");
 const town = $("#dash-set-town");
@@ -12,8 +13,7 @@ const towns = $("#dash-set-towns");
 
 function draw() {
   if (document.activeElement !== title) title.value = config.title;
-  $("#dash-set-clock").checked = !!config.clock;
-  $("#dash-set-resources").checked = !!config.resources;
+  SWITCHES.forEach((key) => { $(`#dash-set-${key}`).checked = !!config[key]; });
   engine.replaceChildren(h("option", { value: "" }, "None"), ...(config.engines || []).map(({ id, name }) => h("option", { value: id }, name)));
   engine.value = config.search || "";
   const place = config.weather;
@@ -49,8 +49,7 @@ async function findTown() {
 }
 
 title.addEventListener("change", () => change({ title: title.value }));
-$("#dash-set-clock").addEventListener("change", (e) => change({ clock: e.target.checked }));
-$("#dash-set-resources").addEventListener("change", (e) => change({ resources: e.target.checked }));
+SWITCHES.forEach((key) => $(`#dash-set-${key}`).addEventListener("change", (e) => change({ [key]: e.target.checked })));
 engine.addEventListener("change", () => change({ search: engine.value }));
 $("#dash-set-look").addEventListener("click", findTown);
 town.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findTown(); } });

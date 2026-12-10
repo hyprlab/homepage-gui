@@ -9,7 +9,7 @@ const main = $("#main");
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 const TIMING = { duration: 280, easing: "cubic-bezier(.2, .8, .3, 1)" };
 
-const parts = () => [$("#inspector"), ...$(".topbar").children, ...$$(".group, .dash-head, .dash-group", main)];
+const parts = () => [...$$(".inspector"), ...$(".topbar").children, ...$$(".group, .dash-head, .dash-group", main)];
 const inView = (box) => box.width > 0 && box.bottom > 0 && box.top < window.innerHeight;
 
 // Where each part that can move is drawn now.
@@ -26,7 +26,10 @@ function keyframes(was, now) {
 
 // Make the change, keeping one element at the height it was: in view, if it was
 // partly under the bar, or if `show` says so. Resolves when all have arrived.
+let gliding = 0;
 export function glide(change, held, { show = false } = {}) {
+  const turn = ++gliding;
+  document.documentElement.classList.add("is-gliding");
   const before = places();
   const was = held && held.getBoundingClientRect();
   change();
@@ -38,5 +41,7 @@ export function glide(change, held, { show = false } = {}) {
   }
   const moves = still.matches ? [] : [...places()].map(([el, now]) => [el, keyframes(before.get(el), now)])
     .filter(([, frames]) => frames).map(([el, frames]) => el.animate(frames, TIMING));
-  return Promise.allSettled(moves.map((move) => move.finished));
+  return Promise.allSettled(moves.map((move) => move.finished)).then(() => {
+    if (turn === gliding) document.documentElement.classList.remove("is-gliding");
+  });
 }

@@ -3,14 +3,13 @@
 import { deleteItem, duplicateItem, moveItem } from "./actions.js";
 import { tileOf } from "./board.js";
 import { $, $$, h, setText } from "./dom.js";
-import { glide } from "./glide.js";
 import { drawIconField } from "./icon-field.js";
 import { capital, hostOf, isNested, isPlain } from "./kinds.js";
+import { slidePanel } from "./panel.js";
 import { app, doc, edit, onChange, select, selected } from "./store.js";
 import { toast } from "./toast.js";
 
 const panel = $("#inspector");
-const shell = $("#shell");
 const name = $("#f-name");
 const more = $("#f-more");
 const FIELDS = ["href", "description", "ping", "abbr", "icon"];
@@ -145,20 +144,6 @@ function setWords() {
 
 // ————— Opening and closing —————
 
-// The board is another width with the panel beside it, and its sections
-// reflow: keep the one that was clicked where the pointer is.
-let slides = 0;
-function setOpen(id, last) {
-  const open = !!id;
-  if (panel.inert === !open) return;
-  const slide = ++slides;
-  glide(() => {
-    panel.inert = !open;
-    shell.classList.toggle("has-inspector", open);
-    shell.classList.add("is-sliding");
-  }, tileOf(id || last)).then(() => { if (slide === slides) shell.classList.remove("is-sliding"); });
-}
-
 function putAway() {
   if (unreadable()) toast("Those settings weren't valid YAML, so they were left as they were.", { error: true });
   shown = null;
@@ -172,7 +157,7 @@ function draw(why, { focus }) {
   const last = shown;
   if (last && fresh) putAway();
   if (at) drawItem(at, fresh || why === "history");
-  setOpen(id, last);
+  slidePanel(panel, !!id, tileOf(id || last));
   if (focus) { name.focus(); name.select(); }
 }
 function drawItem(at, whole) {

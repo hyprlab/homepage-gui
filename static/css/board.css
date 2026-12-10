@@ -69,7 +69,8 @@
 }
 .plate img, .plate svg { width: 66%; height: 66%; object-fit: contain; display: block; -webkit-user-drag: none; }
 .plate .letter { font-size: calc(var(--size) * .4); font-weight: 700; color: var(--faint); text-transform: uppercase; }
-html[data-theme="light"] .plate[data-art="pale"], html[data-theme="dark"] .plate[data-art="dark"] { background: var(--plate-flip); }
+.plate[data-art="pale"] { background: var(--plate-pale); }
+.plate[data-art="dark"] { background: var(--plate-dark); }
 
 /* ————— As a list ————— */
 .board[data-layout="list"] .tiles { display: block; margin: 0 10px; border-top: 1px solid var(--line); }

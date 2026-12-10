@@ -124,7 +124,9 @@ select.input {
 }
 .seg button:hover, .seg label:hover span { color: var(--ink); }
 .seg [aria-pressed="true"], .seg input:checked + span { background: var(--raised); color: var(--ink); box-shadow: var(--shadow-1); }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
+/* Within its label: loose, it would lie wherever the page scrolls to, and make it longer. */
+.seg label { position: relative; }
+.seg input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
 .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
 .seg--icons button { padding: 0; width: 32px; }
 .seg .i { width: 16px; height: 16px; }
