@@ -14,6 +14,8 @@ of these sections.
   type, and Save at the foot of the panel writes it, or Discard puts it back. Arranging,
   deleting, duplicating and undoing still save themselves. If you leave the panel with
   changes in it, they are kept and marked until you save or discard them.
+- The icon chooser's search box is at the top of its sidebar, above the sources, instead of
+  across the whole window.
 
 ## [2.2.1] - 2026-12-10
 

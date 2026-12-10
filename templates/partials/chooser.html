@@ -1,18 +1,17 @@
 <dialog class="window window--fills chooser" id="chooser" aria-labelledby="chooser-title">
-  <header class="chooser-head">
-    <h2 id="chooser-title">Choose an icon</h2>
-    <div class="search">
+  <h2 class="chooser-title" id="chooser-title">Choose an icon</h2>
+  <div class="chooser-side column">
+    <div class="search chooser-find">
       {{ icon("search") }}
       <input type="text" role="searchbox" id="icon-search" autocomplete="off" spellcheck="false" aria-label="Search icons">
     </div>
-    <button class="iconbtn" data-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
-  </header>
-  <div class="chooser-rail column" id="chooser-rail" role="tablist" aria-orientation="vertical" aria-label="Where to look">
-    {% for src, label in (("all", "Everywhere"), ("dashboard", "App logos"), ("mdi", "Material"), ("fa", "Font Awesome"), ("svg", "Iconify")) %}
-    <button class="navrow" role="tab" data-src="{{ src }}"><span class="navrow-name">{{ label }}</span></button>
-    {% endfor %}
-    <hr>
-    <button class="navrow" role="tab" data-src="uploads"><span class="navrow-name">Your uploads</span><span class="navrow-count" id="upload-count"></span></button>
+    <div class="chooser-rail" id="chooser-rail" role="tablist" aria-orientation="vertical" aria-label="Where to look">
+      {% for src, label in (("all", "Everywhere"), ("dashboard", "App logos"), ("mdi", "Material"), ("fa", "Font Awesome"), ("svg", "Iconify")) %}
+      <button class="navrow" role="tab" data-src="{{ src }}"><span class="navrow-name">{{ label }}</span></button>
+      {% endfor %}
+      <hr>
+      <button class="navrow" role="tab" data-src="uploads"><span class="navrow-name">Your uploads</span><span class="navrow-count" id="upload-count"></span></button>
+    </div>
     <div class="tint" id="tint">
       <div class="tint-row">
         <label class="check"><input type="checkbox" id="tint-on"><span>Color</span></label>
@@ -26,6 +25,7 @@
       <span id="chooser-status" aria-live="polite"></span>
       <input type="file" id="upload-input" accept=".png,.svg,image/png,image/svg+xml" multiple hidden>
       <button class="btn btn--small" id="upload-button">{{ icon("upload") }}Upload</button>
+      <button class="iconbtn" data-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
     </div>
     <div class="results scrolls" id="results"></div>
     <div class="chooser-blank" id="chooser-blank" hidden></div>
