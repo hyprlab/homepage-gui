@@ -8,12 +8,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 docker compose up -d --build
-port=$(docker compose port homepage-gui 5000 | cut -d: -f2)
+port=$(docker compose port tiles 5000 | cut -d: -f2)
 # /api/health answers without a session, so it works before setup too.
 for _ in $(seq 1 30); do
     code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/api/health" || true)
     if [ "$code" = 200 ]; then
-        version=$(docker compose exec -T homepage-gui python -c 'import app; print(app.APP_VERSION)' 2>/dev/null || echo "?")
+        version=$(docker compose exec -T tiles python -c 'import app; print(app.APP_VERSION)' 2>/dev/null || echo "?")
         echo "Up: http://localhost:$port (version $version)"
         exit 0
     fi

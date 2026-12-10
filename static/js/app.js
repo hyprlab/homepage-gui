@@ -1,4 +1,4 @@
-/* Homepage GUI: where the page starts. Each module looks after its own part
+/* Tiles: where the page starts. Each module looks after its own part
  * of it, and redraws when the store says something changed. */
 import "./views.js";
 import "./preferences.js";

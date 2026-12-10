@@ -26,7 +26,7 @@ ignore = ["SIM300", "UP031", "SIM105"]
 # The formatter writes to line-length; this leaves room for what it can't split.
 max-line-length = 120
 
-[tool.homepage-gui.checks]
+[tool.tiles.checks]
 # What tools/check-code.py enforces, on every commit (tools/git-hooks/pre-commit),
 # in CI. Raising a budget or adding an
 # exception is an edit here, in the open; never a skip in the code.
@@ -38,14 +38,14 @@ max_complexity = 10
 # counts declarations, one per line.
 duplicate_lines = 6
 
-[tool.homepage-gui.checks.max_lines]
+[tool.tiles.checks.max_lines]
 py = 300
 js = 300
 css = 300
 html = 200
 sh = 300
 
-[tool.homepage-gui.checks.exceptions]
+[tool.tiles.checks.exceptions]
 # "path" (over its line budget), "path:function" (over a function budget) or
 # "path:duplicates" (left out of the duplicate search) = "why". The files here
 # were over budget when the checks arrived. New code goes in a new module where

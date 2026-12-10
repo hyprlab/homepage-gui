@@ -1,26 +1,26 @@
-# Homepage GUI
+# Tiles
 
 A self-hosted, drag-and-drop editor for [Homepage](https://gethomepage.dev)'s
 services and bookmarks. Arrange them, edit every field, find their icons, and
 save straight to your live dashboard. It runs in one container, behind a
-sign-in you set up on first start.
+sign-in you set up on first start. It was called Homepage GUI until version 2.
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
-[![Docker Image](https://img.shields.io/docker/v/hyprlab/homepage-gui?label=docker%20hub&sort=semver)](https://hub.docker.com/r/hyprlab/homepage-gui)
-[![Docker Pulls](https://img.shields.io/docker/pulls/hyprlab/homepage-gui)](https://hub.docker.com/r/hyprlab/homepage-gui)
+[![Docker Image](https://img.shields.io/docker/v/hyprlab/tiles?label=docker%20hub&sort=semver)](https://hub.docker.com/r/hyprlab/tiles)
+[![Docker Pulls](https://img.shields.io/docker/pulls/hyprlab/tiles)](https://hub.docker.com/r/hyprlab/tiles)
 
-![Homepage GUI screenshot](https://raw.githubusercontent.com/hyprlab/homepage-gui/main/assets/screenshot.png)
+![Tiles screenshot](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/screenshot.png)
 
-![The dashboard](https://raw.githubusercontent.com/hyprlab/homepage-gui/main/assets/dashboard.png)
+![The dashboard](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/dashboard.png)
 
-![The dashboard with the Glass look](https://raw.githubusercontent.com/hyprlab/homepage-gui/main/assets/dashboard-glass.jpg)
+![The dashboard with the Glass look](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/dashboard-glass.jpg)
 
 ## What it does
 
 Homepage's `services.yaml` and `bookmarks.yaml` are hand-edited YAML: lists of
 sections or categories, each with entries that carry fields like `icon`,
-`href`, `description` and, for services, `ping` and widgets. Homepage GUI
-edits both files in the browser, on any device on your LAN, and writes back to
+`href`, `description` and, for services, `ping` and widgets. Tiles edits
+both files in the browser, on any device on your LAN, and writes back to
 the same files Homepage reads, with a backup before every save. Homepage
 reloads them by itself, so changes appear at once.
 
@@ -60,12 +60,12 @@ reloads them by itself, so changes appear at once.
 ## Install with Docker Compose
 
 ```bash
-git clone https://github.com/hyprlab/homepage-gui.git
-cd homepage-gui
+git clone https://github.com/hyprlab/tiles.git
+cd tiles
 cp .env.example .env
 ```
 
-The repository's `compose.yaml` pulls `hyprlab/homepage-gui:latest`. Point
+The repository's `compose.yaml` pulls `hyprlab/tiles:latest`. Point
 `.env` at your host paths:
 
 ```ini
@@ -101,8 +101,10 @@ Open `http://<host>:5005`. The first visit runs a setup wizard:
 docker compose pull && docker compose up -d
 ```
 
-To pin a version, set `IMAGE=hyprlab/homepage-gui:1.2.0` in `.env`. Existing
+To pin a version, set `IMAGE=hyprlab/tiles:2.0.0` in `.env`. Existing
 installs keep their settings; the wizard only runs when there's no account yet.
+
+From Homepage GUI, see [Coming from Homepage GUI](docs/DOCUMENTATION.md#coming-from-homepage-gui).
 
 ## Documentation
 
@@ -113,7 +115,7 @@ installs keep their settings; the wizard only runs when there's no account yet.
 
 ## AI notice
 
-Homepage GUI is built by a human maintainer working with generative AI as a
+Tiles is built by a human maintainer working with generative AI as a
 development tool:
 
 - **Code:** the large majority of the Python and JavaScript in this repository
@@ -122,7 +124,7 @@ development tool:
   results, tests every release, and signs off on everything that ships.
 - **Text:** documentation, release notes, and in-app copy are largely
   AI-drafted and human-edited.
-- **The app itself contains no AI.** Homepage GUI has no AI features and makes
+- **The app itself contains no AI.** Tiles has no AI features and makes
   no requests to AI services; it only reads and writes the `services.yaml` on
   your own server. AI was used to build the app, not to run it.
 
@@ -132,7 +134,7 @@ alike; everything merged gets the same human review.
 ## License
 
 Licensed under the **GNU Affero General Public License v3.0**; see
-[LICENSE](LICENSE). Because Homepage GUI is network-served software, AGPL §13
+[LICENSE](LICENSE). Because Tiles is network-served software, AGPL §13
 requires that people who use a modified version over a network can get its
 source. The app's links to its source and `SOURCE_URL` exist for this: point them
 at your fork if you modify it.

@@ -1,4 +1,4 @@
-"""Homepage GUI — a drag-and-drop editor for Homepage's services.yaml."""
+"""Tiles — a drag-and-drop editor for Homepage's services.yaml."""
 
 import os
 import secrets
@@ -28,6 +28,7 @@ import setup_wizard
 import updates
 from dashboard import Dashboard
 from files_api import FileApi
+from former_name import kept
 from icon_cache import IconCache, RateLimited
 from icons import icon, icon_sprite
 from models import User, db
@@ -51,7 +52,7 @@ KEEP_BACKUP_DAYS = int(os.environ.get("KEEP_BACKUP_DAYS", "14"))
 APP_VERSION = "1.3.1"
 # Public source location (AGPL §13). Override if you run a modified version so
 # your network users can reach *your* corresponding source.
-SOURCE_URL = os.environ.get("SOURCE_URL", "https://github.com/hyprlab/homepage-gui")
+SOURCE_URL = os.environ.get("SOURCE_URL", "https://github.com/hyprlab/tiles")
 # The dashboard this edits, linked in setup; and who to credit, in About.
 UPSTREAM_URL = os.environ.get("UPSTREAM_URL", "https://gethomepage.dev")
 VENDOR_URL = os.environ.get("VENDOR_URL", "https://hyprlab.co")
@@ -70,7 +71,7 @@ os.makedirs(ICONS_DIR, exist_ok=True)
 # The account database and session key live here — a dot-folder inside the
 # mounted config dir, so they persist with no extra volume. Point DATA_DIR at a
 # dedicated volume if you'd rather keep them out of the Homepage config.
-DATA_DIR = os.environ.get("DATA_DIR", os.path.join(CONFIG_DIR, ".homepage-gui"))
+DATA_DIR = os.environ.get("DATA_DIR") or kept(os.path.join(CONFIG_DIR, ".tiles"), ".homepage-gui")
 os.makedirs(DATA_DIR, exist_ok=True)
 
 # Choices made in the app (which services.yaml, which Homepage container) live
@@ -99,7 +100,8 @@ def bookmarks_path():
 
 
 def backup_dir_for(path):
-    return BACKUP_DIR or os.path.join(os.path.dirname(path) or CONFIG_DIR, ".homepage-gui-backups")
+    beside = os.path.join(os.path.dirname(path) or CONFIG_DIR, ".tiles-backups")
+    return BACKUP_DIR or kept(beside, ".homepage-gui-backups")
 
 
 _store_cache = {}
@@ -166,7 +168,7 @@ app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
 app.config.update(
     SECRET_KEY=_secret_key(),
     SQLALCHEMY_DATABASE_URI=os.environ.get(
-        "DATABASE_URL", "sqlite:///%s" % os.path.join(DATA_DIR, "homepage-gui.db")
+        "DATABASE_URL", "sqlite:///%s" % kept(os.path.join(DATA_DIR, "tiles.db"), "homepage-gui.db")
     ),
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
     SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
@@ -611,7 +613,7 @@ def delete_icon(name):
 
 @app.route("/icons/<path:name>", methods=["GET"])
 def serve_icon(name):
-    # Serve uploaded icons so the GUI can preview them at the same /icons/<file>
+    # Serve uploaded icons so the page can preview them at the same /icons/<file>
     # path Homepage uses.
     safe = secure_filename(os.path.basename(name))
     if not safe or not os.path.isfile(os.path.join(ICONS_DIR, safe)):

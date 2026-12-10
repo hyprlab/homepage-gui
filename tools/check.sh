@@ -65,7 +65,7 @@ browser() {
 
 image() {
     step "docker build"
-    docker build -q -t homepage-gui-check . >/dev/null && echo "built homepage-gui-check"
+    docker build -q -t tiles-check . >/dev/null && echo "built tiles-check"
 }
 
 stages=("$@")

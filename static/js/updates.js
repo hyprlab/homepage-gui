@@ -13,7 +13,7 @@ async function check() {
   let says;
   try {
     ({ newer } = await api("/api/updates"));
-    says = newer ? `Homepage GUI ${newer} is available.` : "Homepage GUI is up to date.";
+    says = newer ? `Tiles ${newer} is available.` : "Tiles is up to date.";
   } catch (err) {
     says = err.message;
   }

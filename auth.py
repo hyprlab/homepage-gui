@@ -1,4 +1,4 @@
-"""Sign-in for Homepage GUI.
+"""Sign-in for Tiles.
 
 One admin account, created by the first-run setup wizard (see setup_wizard.py).
 There is no registration route — this is a single-operator tool.

@@ -8,7 +8,7 @@ import requests
 
 import updates
 
-REPO = "https://github.com/hyprlab/homepage-gui"
+REPO = "https://github.com/hyprlab/tiles"
 
 
 @pytest.fixture
@@ -72,7 +72,7 @@ def test_the_pages_on_github(app, source, url, repo):
 def test_checking(app, client, github):
     asked = github(["v999.0.0"])
     assert client.get("/api/updates").get_json() == {"newer": "999.0.0"}
-    assert asked == ["https://api.github.com/repos/hyprlab/homepage-gui/releases"]
+    assert asked == ["https://api.github.com/repos/hyprlab/tiles/releases"]
     github([f"v{app.APP_VERSION}"])
     assert client.get("/api/updates").get_json() == {"newer": None}
 

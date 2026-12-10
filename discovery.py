@@ -1,6 +1,6 @@
 """Find the Homepage install and its services.yaml, without asking the user.
 
-The GUI runs in a container, so "where is services.yaml?" has two answers: the
+The app runs in a container, so "where is services.yaml?" has two answers: the
 path *inside this container* (the only one we can actually open) and the path
 *on the host* (the one the user typed into their compose file). We work both
 out from two independent sources:
@@ -261,8 +261,8 @@ def docker_survey(docker=None):
 
         ranked = []
         for c in docker.containers():
-            # This app's own container has "homepage" in its name; it is not
-            # the dashboard we're looking for.
+            # This app's own container mounts the same config and may have
+            # "homepage" in its name; it isn't the dashboard we're looking for.
             if me and (c.get("Id") or "").startswith(me[:12]):
                 continue
             score = _looks_like_homepage(c)

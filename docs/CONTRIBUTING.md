@@ -39,7 +39,7 @@ Docker; a stage can be run alone (`tools/check.sh static`).
 The pre-commit hook runs the `static` checks but the commit messages, in
 under a second or two.
 
-**The budgets** are in `pyproject.toml` under `[tool.homepage-gui.checks]`: no
+**The budgets** are in `pyproject.toml` under `[tool.tiles.checks]`: no
 file over 300 lines of Python, JavaScript, CSS or shell, or 200 of a template;
 no function over 50 lines or complexity 10; no block of 6 lines repeated in
 two places. A file near its budget is split by concern, not by line number. An
@@ -60,7 +60,7 @@ footer, no session line, in a commit, a tag message, a pull request body or a
 release body. The [AI notice](../README.md#ai-notice) declares how the project
 is built, once, for the whole repository. One stray trailer puts the tool on
 GitHub's Contributors panel, and removing it again means rewriting history
-(Homepage GUI's was rewritten for exactly this on 2026-09-25).
+(this one was rewritten for exactly this on 2026-09-25).
 
 A `Co-Authored-By:` trailer is still how a **person** is credited, with the
 GitHub noreply address that resolves to their profile (see

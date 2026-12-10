@@ -94,7 +94,7 @@ function draw() {
   keepLevel();
   setText($("#dash-title"), config.title || "Dashboard");
   $("#dash-title").hidden = !config.heading;
-  document.title = config.title || "Dashboard, Homepage GUI";
+  document.title = config.title || "Dashboard, Tiles";
   search.placeholder = config.engine ? `Find, or search ${config.engine.name}` : "Find";
   drawFound();
   drawStatus();

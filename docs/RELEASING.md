@@ -3,7 +3,7 @@
 How versions are numbered, when releases happen, and the exact steps. The
 policy is the one every Hyprlab app follows, settled in Hylki after a week of
 twenty stable releases left users tired of update prompts, with one
-difference: Homepage GUI has no beta channel. It has one channel, stable
+difference: Tiles has no beta channel. It has one channel, stable
 releases from `main`, plus urgent patches.
 
 ## Versions: strict SemVer
@@ -155,7 +155,7 @@ full sentences; the release page does not repeat them.
 
 ---
 
-**Full changelog:** [v1.3.1...v1.4.0](https://github.com/hyprlab/homepage-gui/compare/v1.3.1...v1.4.0)
+**Full changelog:** [v1.3.1...v1.4.0](https://github.com/hyprlab/tiles/compare/v1.3.1...v1.4.0)
 ```
 
 - Features start with a capital; fixes are lower case and name the bug that
@@ -179,6 +179,10 @@ deleted: someone may have pinned one.
 
 `tools/publish-image.sh` builds from the tag with `git archive`, not from the
 working tree, so the image is exactly what was released. It pushes
-`linux/amd64` and `linux/arm64` to `hyprlab/homepage-gui` on a
-`docker-container` buildx builder (`hpgui-builder`), creating it and the arm64
+`linux/amd64` and `linux/arm64` to `hyprlab/tiles` on a
+`docker-container` buildx builder (`tiles-builder`), creating it and the arm64
 emulation on first use.
+
+The same image also goes to `hyprlab/homepage-gui`, the name until 2.0.0, so
+installs that still pull it keep getting updates. `FORMER_IMAGE=` in
+front of the command leaves it out.

@@ -1,10 +1,10 @@
 # Changelog
 
-All notable changes to **Homepage GUI** are documented here.
+All notable changes to **Tiles** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-The [releases on GitHub](https://github.com/hyprlab/homepage-gui/releases) are shorter versions
+The [releases on GitHub](https://github.com/hyprlab/tiles/releases) are shorter versions
 of these sections.
 
 ## Unreleased
@@ -44,6 +44,11 @@ of these sections.
   is a button to report an issue there too.
 
 ### Changed
+- **Homepage GUI is now called Tiles**, and its image is `hyprlab/tiles`. Your account,
+  settings and backups stay where they are. If you cloned the repository, update once with
+  `docker compose up -d --remove-orphans`, since the container's name changed too. The
+  steps are in the [documentation](docs/DOCUMENTATION.md#coming-from-homepage-gui). Releases
+  still go to `hyprlab/homepage-gui` as well.
 - **A new interface.** Each section is a column, in the order your dashboard shows it, with
   up to four side by side. Click one to edit it in a panel beside the list, where changes show as you
   type. There is no Apply any more, only Save.
@@ -298,13 +303,13 @@ Initial public release.
 - Self-hosted **Inter** font, cache-busted static assets, and an in-app **Source** link
   (AGPL §13).
 
-[Unreleased]: https://github.com/hyprlab/homepage-gui/compare/v0.4.1...HEAD
-[0.4.1]: https://github.com/hyprlab/homepage-gui/compare/v0.4.0...v0.4.1
-[0.4.0]: https://github.com/hyprlab/homepage-gui/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/hyprlab/homepage-gui/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/hyprlab/homepage-gui/compare/v0.1.3...v0.2.0
-[0.1.3]: https://github.com/hyprlab/homepage-gui/compare/v1.1.2...v0.1.3
-[1.1.2]: https://github.com/hyprlab/homepage-gui/compare/v1.1.1...v1.1.2
-[1.1.1]: https://github.com/hyprlab/homepage-gui/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/hyprlab/homepage-gui/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/hyprlab/homepage-gui/releases/tag/v1.0.0
+[Unreleased]: https://github.com/hyprlab/tiles/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/hyprlab/tiles/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/hyprlab/tiles/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/hyprlab/tiles/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/hyprlab/tiles/compare/v0.1.3...v0.2.0
+[0.1.3]: https://github.com/hyprlab/tiles/compare/v1.1.2...v0.1.3
+[1.1.2]: https://github.com/hyprlab/tiles/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/hyprlab/tiles/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/hyprlab/tiles/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/hyprlab/tiles/releases/tag/v1.0.0

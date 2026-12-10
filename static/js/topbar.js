@@ -39,7 +39,7 @@ function draw(why) {
   if (search.value.trim() !== app.filter) search.value = app.filter;
   $("#search-clear").hidden = !app.filter;
   $(".search kbd").hidden = !!app.filter;
-  if (!app.dashboard) document.title = `${count ? "• " : ""}${d.kind === "bookmarks" ? "Bookmarks" : "Services"}, Homepage GUI`;
+  if (!app.dashboard) document.title = `${count ? "• " : ""}${d.kind === "bookmarks" ? "Bookmarks" : "Services"}, Tiles`;
 }
 
 search.addEventListener("input", () => setFilter(search.value));

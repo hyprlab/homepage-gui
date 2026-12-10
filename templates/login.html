@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Sign in to Homepage GUI{% endblock %}
+{% block title %}Sign in to Tiles{% endblock %}
 {% block body %}
   <main class="page">
     <div class="page-col">
       <img class="page-mark" src="{{ static_url('img/logo.png') }}" alt="">
-      <h1>Homepage GUI</h1>
+      <h1>Tiles</h1>
       <p class="lead">Sign in to edit your dashboard.</p>
       {% for category, message in get_flashed_messages(with_categories=true) %}
         <p class="flash" role="alert">{{ message }}</p>

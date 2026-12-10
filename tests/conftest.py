@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(tempfile.mkdtemp(prefix="homepage-gui-tests-"))
+ROOT = Path(tempfile.mkdtemp(prefix="tiles-tests-"))
 CONFIG = ROOT / "config"
 for name in ("SERVICES_PATH", "BOOKMARKS_PATH", "BACKUP_DIR", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"):
     os.environ.pop(name, None)

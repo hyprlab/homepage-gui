@@ -1,6 +1,6 @@
 # Documentation
 
-Configuring and running Homepage GUI. Installing is in the
+Configuring and running Tiles. Installing is in the
 [README](../README.md#install-with-docker-compose).
 
 ## Finding your `services.yaml`
@@ -64,10 +64,10 @@ These are set in `compose.yaml`'s `environment:` (container side) and `.env`
 | `DOCKER_SOCK` | `/var/run/docker.sock` | Docker socket used for detection and the restart |
 | `SOURCE_URL` | this repository | Source link shown in the app, and where it looks for releases if it's on GitHub; set it to your fork if you modify it |
 | `PORT` | `5000` | Port inside the container (the host port is mapped in compose) |
-| `DATA_DIR` | `$HOMEPAGE_CONFIG_DIR/.homepage-gui` | Holds the account database, session key and `settings.json` |
+| `DATA_DIR` | `$HOMEPAGE_CONFIG_DIR/.tiles` | Holds the account database, session key and `settings.json` |
 | `SECRET_KEY` | generated in `DATA_DIR` | Session signing key |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | empty (off) | Cloudflare Turnstile on the sign-in; see [Turnstile](#cloudflare-turnstile) |
-| `DATABASE_URL` | `sqlite:///$DATA_DIR/homepage-gui.db` | Account database location |
+| `DATABASE_URL` | `sqlite:///$DATA_DIR/tiles.db` | Account database location |
 | `ICON_CACHE_DIR` | `$DATA_DIR/icon-cache` | Disk cache for Iconify icons, search results and the dashboard-icons index |
 | `ICON_CACHE_MAX` | `20000` | Cached icon bodies kept before the oldest are pruned (about 400 bytes each) |
 
@@ -79,7 +79,7 @@ These are set in `compose.yaml`'s `environment:` (container side) and `.env`
 | `HOST_ICONS_DIR` | `/srv/homepage/icons` | Host path mounted to `/icons` |
 | `HOST_PORT` | `5005` | Host port mapped to the container's `5000` |
 | `HOMEPAGE_CONTAINER` | `homepage` | Passed through for the restart |
-| `IMAGE` | `hyprlab/homepage-gui:1.2.0` | Pin an image tag |
+| `IMAGE` | `hyprlab/tiles:2.0.0` | Pin an image tag |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | `0x4AAA...` | Cloudflare Turnstile on the sign-in |
 | `SECRET_KEY` | `a1b2c3...` | Pin the session signing key |
 
@@ -89,13 +89,13 @@ different UID and GID.
 
 ## The sign-in
 
-Homepage GUI edits the file your dashboard runs on, so it has a sign-in. There
+Tiles edits the file your dashboard runs on, so it has a sign-in. There
 is one account, created by the setup wizard, and no registration page. Every
 page and every `/api/*` route needs a session. Sign out from the button at
 the foot of the sidebar.
 
 The account database and the session signing key sit in `DATA_DIR`, which
-defaults to `.homepage-gui/` inside the config directory you already mount, so
+defaults to `.tiles/` inside the config directory you already mount, so
 they survive container recreates with no extra volume. To keep them out of
 your Homepage config, point `DATA_DIR` at a named volume:
 
@@ -103,12 +103,12 @@ your Homepage config, point `DATA_DIR` at a named volume:
     environment:
       - DATA_DIR=/data
     volumes:
-      - homepage-gui-data:/data
+      - tiles-data:/data
 ```
 
 ### Cloudflare Turnstile
 
-If the GUI is reachable from the internet, you can put a Turnstile challenge on
+If Tiles is reachable from the internet, you can put a Turnstile challenge on
 the sign-in. Create a widget under Cloudflare dashboard > Turnstile, then put
 the pair in `.env`:
 
@@ -128,7 +128,7 @@ setup wizard again:
 
 ```bash
 docker compose down
-sudo rm /path/to/homepage/config/.homepage-gui/homepage-gui.db
+sudo rm /path/to/homepage/config/.tiles/tiles.db
 docker compose up -d
 ```
 
@@ -147,7 +147,7 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   cookie jar.
 - `/api/health` answers without a session for container health checks, and
   reports nothing beyond `{"ok": true}` until you sign in.
-- Beyond your LAN, put the GUI behind HTTPS: over plain HTTP the session cookie
+- Beyond your LAN, put Tiles behind HTTPS: over plain HTTP the session cookie
   travels in the clear.
 
 ## Using the app
@@ -280,10 +280,27 @@ it lets the setup wizard identify your Homepage container and its config
 directory. Without it everything else still works, but you restart Homepage
 yourself and the wizard can only search the folders you've mounted.
 
+## Coming from Homepage GUI
+
+Tiles is the same app under a new name, and your account, settings and backups
+stay where they are: `.homepage-gui/` and `.homepage-gui-backups/` go on being
+used wherever they exist. Only new installs get `.tiles/` and `.tiles-backups/`.
+
+If you cloned the repository, the container has a new name too, so take the old
+one away as you update, or it keeps the port:
+
+```bash
+git pull
+docker compose pull && docker compose up -d --remove-orphans
+```
+
+If you wrote your own compose file, change the image to `hyprlab/tiles`. Nothing
+else in it has to change.
+
 ## Backups
 
 Every save and restore first writes a timestamped copy to a
-`.homepage-gui-backups/` folder beside your `services.yaml` (Homepage ignores
+`.tiles-backups/` folder beside your `services.yaml` (Homepage ignores
 dot-folders). Set `BACKUP_DIR` to pin them to one place; otherwise they follow
 the file if you change it. Backups older than `KEEP_BACKUP_DAYS` are purged,
 with `KEEP_BACKUPS` as a hard cap. Purging runs on each save and whenever the

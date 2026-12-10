@@ -102,8 +102,8 @@ def test_about(page):
     page.click(".sidebar [data-settings]")
     page.click("#tab-about")
     version = page.locator(".about-version").inner_text().removeprefix("Version ")
-    expect(page.locator(".settings-version")).to_have_text(f"Homepage GUI {version}")
-    repo = "https://github.com/hyprlab/homepage-gui"
+    expect(page.locator(".settings-version")).to_have_text(f"Tiles {version}")
+    repo = "https://github.com/hyprlab/tiles"
     for name, href in {
         "GNU AGPL-3.0": "https://www.gnu.org/licenses/agpl-3.0.html",
         "Hyprlab": "https://hyprlab.co",
@@ -119,8 +119,8 @@ def test_about(page):
 @pytest.mark.parametrize(
     "status, body, says, how",
     [
-        (200, {"newer": None}, "Homepage GUI is up to date.", False),
-        (200, {"newer": "9.0.0"}, "Homepage GUI 9.0.0 is available.", True),
+        (200, {"newer": None}, "Tiles is up to date.", False),
+        (200, {"newer": "9.0.0"}, "Tiles 9.0.0 is available.", True),
         (502, {"error": "Couldn't get the list."}, "Couldn't get the list.", False),
     ],
 )
