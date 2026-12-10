@@ -1,37 +1,55 @@
 # Tiles
 
-A self-hosted, drag-and-drop editor for [Homepage](https://gethomepage.dev)'s
-services and bookmarks. Arrange them, edit every field, find their icons, and
-save straight to your live dashboard. It runs in one container, behind a
-sign-in you set up on first start. It was called Homepage GUI until version 2.
+A self-hosted dashboard for your services and bookmarks, and a drag-and-drop
+editor for them. It works on the same files as
+[Homepage](https://gethomepage.dev), so use it to edit the Homepage you have, or
+on its own in Homepage's place. It runs in one container, behind a sign-in you
+set up on first start.
+
+Tiles was called Homepage GUI until version 2. If you have that, see
+[Coming from Homepage GUI](docs/DOCUMENTATION.md#coming-from-homepage-gui).
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![Docker Image](https://img.shields.io/docker/v/hyprlab/tiles?label=docker%20hub&sort=semver)](https://hub.docker.com/r/hyprlab/tiles)
 [![Docker Pulls](https://img.shields.io/docker/pulls/hyprlab/tiles)](https://hub.docker.com/r/hyprlab/tiles)
 
-![Tiles screenshot](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/screenshot.png)
+![The dashboard, with services as cards](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/dashboard.png)
 
-![The dashboard](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/dashboard.png)
+![Customizing the dashboard, with the Glass look](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/dashboard-glass.jpg)
 
-![The dashboard with the Glass look](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/dashboard-glass.jpg)
+![Editing a service](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/screenshot.png)
 
 ## What it does
 
 Homepage's `services.yaml` and `bookmarks.yaml` are hand-edited YAML: lists of
 sections or categories, each with entries that carry fields like `icon`,
-`href`, `description` and, for services, `ping` and widgets. Tiles edits
-both files in the browser, on any device on your LAN, and writes back to
-the same files Homepage reads, with a backup before every save. Homepage
-reloads them by itself, so changes appear at once.
+`href`, `description` and, for services, `ping` and widgets. Tiles edits both
+files in the browser, on any device on your LAN, and writes back to the same
+files Homepage reads, with a backup before every save. Homepage reloads them by
+itself, so changes appear at once.
 
-## Features
+Tiles also shows those files as a dashboard of its own. It doesn't have everything
+Homepage has: live widgets on a single service, such as Plex's streams, are the
+main thing missing ([what is and isn't shown](docs/DOCUMENTATION.md#homepages-files)).
+
+## The dashboard
+
+- **Up or down at a glance:** services are checked by `ping`, `siteMonitor` or
+  `container`. The count of what is down is at the top; press it to see only those.
+- **The server and the day:** CPU, memory, disk, the time and the weather, each of
+  which can be turned off.
+- **Customize it while you look at it:** a list, cards or tiles, a card around each
+  section, 22 colors or your own, transparency, blur, shadows, a picture behind it,
+  fonts and your own CSS. Start from one of six looks.
+- **Brings Homepage's looks along:** the theme, color, background, layout and more
+  from `settings.yaml`, and your `custom.css`.
+- **Full screen,** with the sidebar out of the way. Nothing can be changed by
+  accident: editing is done in the editor.
+
+## The editor
 
 - **Laid out like your dashboard:** each section a column, in the order Homepage
   shows it. Or as a list, in light or dark, on a computer or a phone.
-- **A dashboard of its own,** full screen if you like, with what is up and what is
-  down. Use it beside Homepage or [instead of it](docs/DOCUMENTATION.md#the-dashboard).
-- **Cards, tiles, glass:** change the dashboard's layout, colors, transparency and
-  background while you look at it, or bring Homepage's settings and CSS along.
 - **Edit in place:** click a service and change it in a panel beside the list.
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
 - **Drag and drop** services within a section, between sections, or onto a section
@@ -41,7 +59,8 @@ reloads them by itself, so changes appear at once.
 - **Bookmarks too,** with the same tools.
 - **Icons:** search Dashboard Icons, Material Design Icons, Font Awesome and
   200,000 more at once, color the ones Homepage can recolor, or upload your own.
-  Logos that match a service's name are offered as you type it.
+  Logos that match a service's name are offered as you type it, and a reminder
+  restarts Homepage when it has to pick up an upload.
 - **Safe saves:** validated, atomic, and backed up first. Compare or restore any
   backup from the app. A change made to the file elsewhere is never overwritten
   without asking.
@@ -52,8 +71,9 @@ reloads them by itself, so changes appear at once.
 ## Requirements
 
 - Docker with Docker Compose v2.
-- A Homepage install on the same host. You don't need to know where its config
-  directory is; the setup wizard works that out.
+- To edit an existing Homepage, one on the same host. You don't need to know where
+  its config directory is; the setup wizard works that out. Without Homepage, the
+  wizard starts a new `services.yaml` for you.
 - Internet access in the browser for icon search and previews. Editing and
   saving work offline.
 
@@ -104,12 +124,11 @@ docker compose pull && docker compose up -d
 To pin a version, set `IMAGE=hyprlab/tiles:2.0.0` in `.env`. Existing
 installs keep their settings; the wizard only runs when there's no account yet.
 
-From Homepage GUI, see [Coming from Homepage GUI](docs/DOCUMENTATION.md#coming-from-homepage-gui).
-
 ## Documentation
 
 - [Documentation](docs/DOCUMENTATION.md): finding `services.yaml`,
-  configuration, the sign-in, backups, icons, and running from source.
+  configuration, the sign-in, the dashboard, backups, icons, and running from
+  source.
 - [Changelog](CHANGELOG.md), and the releases, linked in Settings > About.
 - [Contributing](docs/CONTRIBUTING.md) and [releasing](docs/RELEASING.md).
 
@@ -124,9 +143,8 @@ development tool:
   results, tests every release, and signs off on everything that ships.
 - **Text:** documentation, release notes, and in-app copy are largely
   AI-drafted and human-edited.
-- **The app itself contains no AI.** Tiles has no AI features and makes
-  no requests to AI services; it only reads and writes the `services.yaml` on
-  your own server. AI was used to build the app, not to run it.
+- **The app itself contains no AI.** Tiles has no AI features and makes no
+  requests to AI services. AI was used to build the app, not to run it.
 
 Bug reports and pull requests are welcome from humans and their AI tools
 alike; everything merged gets the same human review.
