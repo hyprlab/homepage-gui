@@ -24,9 +24,7 @@ from concurrent import futures
 import requests
 
 ICONIFY_API = "https://api.iconify.design"
-DASHBOARD_TREE_URL = (
-    "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/tree.json"
-)
+DASHBOARD_TREE_URL = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/tree.json"
 
 SVG_NS = "http://www.w3.org/2000/svg"
 XLINK_NS = "http://www.w3.org/1999/xlink"
@@ -41,32 +39,150 @@ SAFE_NAME = re.compile(r"^[a-z0-9][a-z0-9._-]{0,127}$")
 # Conservative allowlist for the SVG markup we inject into the page. Iconify's
 # bodies are plain drawing primitives; anything scriptable is dropped.
 ALLOWED_TAGS = {
-    "a", "animate", "animateMotion", "animateTransform", "circle", "clipPath",
-    "defs", "desc", "ellipse", "feBlend", "feColorMatrix", "feComposite",
-    "feDropShadow", "feFlood", "feGaussianBlur", "feMerge", "feMergeNode",
-    "feMorphology", "feOffset", "filter", "g", "line", "linearGradient", "marker",
-    "mask", "mpath", "path", "pattern", "polygon", "polyline", "radialGradient",
-    "rect", "set", "stop", "svg", "symbol", "text", "textPath", "title", "tspan",
+    "a",
+    "animate",
+    "animateMotion",
+    "animateTransform",
+    "circle",
+    "clipPath",
+    "defs",
+    "desc",
+    "ellipse",
+    "feBlend",
+    "feColorMatrix",
+    "feComposite",
+    "feDropShadow",
+    "feFlood",
+    "feGaussianBlur",
+    "feMerge",
+    "feMergeNode",
+    "feMorphology",
+    "feOffset",
+    "filter",
+    "g",
+    "line",
+    "linearGradient",
+    "marker",
+    "mask",
+    "mpath",
+    "path",
+    "pattern",
+    "polygon",
+    "polyline",
+    "radialGradient",
+    "rect",
+    "set",
+    "stop",
+    "svg",
+    "symbol",
+    "text",
+    "textPath",
+    "title",
+    "tspan",
     "use",
 }
 
 ALLOWED_ATTRS = {
-    "accumulate", "additive", "attributeName", "begin", "calcMode", "class",
-    "clip-path", "clip-rule", "clipPathUnits", "color", "cx", "cy", "d", "dur",
-    "dx", "dy", "fill", "fill-opacity", "fill-rule", "filter", "filterUnits",
-    "flood-color", "flood-opacity", "font-family", "font-size", "font-style",
-    "font-weight", "from", "gradientTransform", "gradientUnits", "height", "id",
-    "in", "in2", "k1", "k2", "k3", "k4", "keyPoints", "keySplines", "keyTimes",
-    "letter-spacing", "markerHeight", "markerWidth", "mask", "maskContentUnits",
-    "maskUnits", "mode", "offset", "opacity", "operator", "orient", "paint-order",
-    "path", "patternContentUnits", "patternTransform", "patternUnits", "points",
-    "preserveAspectRatio", "primitiveUnits", "r", "radius", "refX", "refY",
-    "repeatCount", "repeatDur", "restart", "result", "rotate", "rx", "ry",
-    "spreadMethod", "startOffset", "stdDeviation", "stop-color", "stop-opacity",
-    "stroke", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap",
-    "stroke-linejoin", "stroke-miterlimit", "stroke-opacity", "stroke-width",
-    "style", "text-anchor", "to", "transform", "type", "values", "vector-effect",
-    "viewBox", "width", "x", "x1", "x2", "xChannelSelector", "y", "y1", "y2",
+    "accumulate",
+    "additive",
+    "attributeName",
+    "begin",
+    "calcMode",
+    "class",
+    "clip-path",
+    "clip-rule",
+    "clipPathUnits",
+    "color",
+    "cx",
+    "cy",
+    "d",
+    "dur",
+    "dx",
+    "dy",
+    "fill",
+    "fill-opacity",
+    "fill-rule",
+    "filter",
+    "filterUnits",
+    "flood-color",
+    "flood-opacity",
+    "font-family",
+    "font-size",
+    "font-style",
+    "font-weight",
+    "from",
+    "gradientTransform",
+    "gradientUnits",
+    "height",
+    "id",
+    "in",
+    "in2",
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "keyPoints",
+    "keySplines",
+    "keyTimes",
+    "letter-spacing",
+    "markerHeight",
+    "markerWidth",
+    "mask",
+    "maskContentUnits",
+    "maskUnits",
+    "mode",
+    "offset",
+    "opacity",
+    "operator",
+    "orient",
+    "paint-order",
+    "path",
+    "patternContentUnits",
+    "patternTransform",
+    "patternUnits",
+    "points",
+    "preserveAspectRatio",
+    "primitiveUnits",
+    "r",
+    "radius",
+    "refX",
+    "refY",
+    "repeatCount",
+    "repeatDur",
+    "restart",
+    "result",
+    "rotate",
+    "rx",
+    "ry",
+    "spreadMethod",
+    "startOffset",
+    "stdDeviation",
+    "stop-color",
+    "stop-opacity",
+    "stroke",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "stroke-opacity",
+    "stroke-width",
+    "style",
+    "text-anchor",
+    "to",
+    "transform",
+    "type",
+    "values",
+    "vector-effect",
+    "viewBox",
+    "width",
+    "x",
+    "x1",
+    "x2",
+    "xChannelSelector",
+    "y",
+    "y1",
+    "y2",
     "yChannelSelector",
 }
 
@@ -172,8 +288,7 @@ def _resolve(prefix_data, name, depth=0):
 class IconCache:
     """Icon bodies, search results and the dashboard index, cached on disk."""
 
-    def __init__(self, cache_dir, search_ttl=3600, tree_ttl=86400, max_icons=20000,
-                 timeout=15):
+    def __init__(self, cache_dir, search_ttl=3600, tree_ttl=86400, max_icons=20000, timeout=15):
         self.dir = cache_dir
         self.icons_dir = os.path.join(cache_dir, "iconify")
         self.meta_dir = os.path.join(cache_dir, "meta")
@@ -215,7 +330,7 @@ class IconCache:
 
     def _read_icon(self, prefix, name):
         try:
-            with open(self._icon_path(prefix, name), "r", encoding="utf-8") as fh:
+            with open(self._icon_path(prefix, name), encoding="utf-8") as fh:
                 return json.load(fh)
         except (OSError, ValueError):
             return None
@@ -280,7 +395,7 @@ class IconCache:
         # can span forty prefixes, so they go out concurrently rather than in a
         # queue forty round-trips deep.
         tasks = [
-            (prefix, names[i:i + 100])
+            (prefix, names[i : i + 100])
             for prefix, names in wanted.items()
             for i in range(0, len(names), 100)
         ]
@@ -289,9 +404,7 @@ class IconCache:
         if tasks:
             workers = min(8, len(tasks))
             with futures.ThreadPoolExecutor(max_workers=workers) as pool:
-                for found, gone, limited, wait in pool.map(
-                    lambda t: self._fetch_prefix(*t), tasks
-                ):
+                for found, gone, limited, wait in pool.map(lambda t: self._fetch_prefix(*t), tasks):
                     icons.update(found)
                     missing.extend(gone)
                     rate_limited = rate_limited or limited
@@ -302,9 +415,7 @@ class IconCache:
     def _fetch_prefix(self, prefix, names):
         """Fetch one prefix's worth of icons and write them through to disk."""
         try:
-            data = self._get_json(
-                "%s/%s.json" % (ICONIFY_API, prefix), {"icons": ",".join(names)}
-            )
+            data = self._get_json("%s/%s.json" % (ICONIFY_API, prefix), {"icons": ",".join(names)})
         except RateLimited as exc:
             return {}, ["%s:%s" % (prefix, n) for n in names], True, exc.retry_after
         except (requests.RequestException, ValueError):
@@ -339,7 +450,7 @@ class IconCache:
     def _cached_json(self, key, ttl, fetch):
         path = os.path.join(self.meta_dir, key + ".json")
         try:
-            with open(path, "r", encoding="utf-8") as fh:
+            with open(path, encoding="utf-8") as fh:
                 blob = json.load(fh)
             if time.time() - blob.get("t", 0) < ttl:
                 return blob["data"], False
@@ -357,16 +468,13 @@ class IconCache:
         return data, False
 
     def search(self, query, prefix=None, limit=100):
-        key = hashlib.sha1(
-            ("%s|%s|%s" % (query, prefix or "", limit)).encode("utf-8")
-        ).hexdigest()
+        key = hashlib.sha1(("%s|%s|%s" % (query, prefix or "", limit)).encode("utf-8")).hexdigest()
         return self._cached_json(
             "search-" + key,
             self.search_ttl,
             lambda: self._get_json(
                 "%s/search" % ICONIFY_API,
-                {k: v for k, v in
-                 (("query", query), ("limit", limit), ("prefix", prefix)) if v},
+                {k: v for k, v in (("query", query), ("limit", limit), ("prefix", prefix)) if v},
             ),
         )
 

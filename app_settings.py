@@ -29,7 +29,7 @@ class Settings:
     def all(self) -> dict:
         if self._cache is None:
             try:
-                with open(self.path, "r", encoding="utf-8") as fh:
+                with open(self.path, encoding="utf-8") as fh:
                     loaded = json.load(fh)
                 self._cache = loaded if isinstance(loaded, dict) else {}
             except (OSError, ValueError):

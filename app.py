@@ -3,7 +3,7 @@
 import os
 import secrets
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from flask import (
     Flask,
@@ -26,15 +26,14 @@ import discovery
 import setup_wizard
 from icon_cache import IconCache, RateLimited
 from models import User, db
-from yaml_store import HEADER, BookmarksStore, ServicesStore, COMMON_FIELDS
+from yaml_model import COMMON_FIELDS, HEADER, serialize, serialize_bookmarks
+from yaml_store import BookmarksStore, ServicesStore
 
 CONFIG_DIR = os.environ.get("HOMEPAGE_CONFIG_DIR", "/config")
 # Where services.yaml lives when nothing has been detected or chosen yet. The
 # setup wizard finds the real file (see discovery.py) and records it, so a new
 # install never has to get this right in compose first — see services_path().
-DEFAULT_SERVICES_PATH = os.environ.get(
-    "SERVICES_PATH", os.path.join(CONFIG_DIR, "services.yaml")
-)
+DEFAULT_SERVICES_PATH = os.environ.get("SERVICES_PATH", os.path.join(CONFIG_DIR, "services.yaml"))
 # Pins bookmarks.yaml to one path; otherwise it's the one next to services.yaml,
 # where Homepage itself expects it — see bookmarks_path().
 BOOKMARKS_PATH = os.environ.get("BOOKMARKS_PATH")
@@ -97,15 +96,11 @@ def bookmarks_path():
     services.yaml is in use, so it follows the file chosen in the app, unless
     BOOKMARKS_PATH says otherwise.
     """
-    return BOOKMARKS_PATH or os.path.join(
-        os.path.dirname(services_path()) or CONFIG_DIR, "bookmarks.yaml"
-    )
+    return BOOKMARKS_PATH or os.path.join(os.path.dirname(services_path()) or CONFIG_DIR, "bookmarks.yaml")
 
 
 def backup_dir_for(path):
-    return BACKUP_DIR or os.path.join(
-        os.path.dirname(path) or CONFIG_DIR, ".homepage-gui-backups"
-    )
+    return BACKUP_DIR or os.path.join(os.path.dirname(path) or CONFIG_DIR, ".homepage-gui-backups")
 
 
 _store_cache = {}
@@ -116,9 +111,7 @@ def get_store():
     path = services_path()
     store = _store_cache.get("store")
     if store is None or store.path != path:
-        store = ServicesStore(
-            path, backup_dir_for(path), keep=KEEP_BACKUPS, keep_days=KEEP_BACKUP_DAYS
-        )
+        store = ServicesStore(path, backup_dir_for(path), keep=KEEP_BACKUPS, keep_days=KEEP_BACKUP_DAYS)
         _store_cache["store"] = store
     return store
 
@@ -128,9 +121,7 @@ def get_bookmarks_store():
     path = bookmarks_path()
     store = _store_cache.get("bookmarks_store")
     if store is None or store.path != path:
-        store = BookmarksStore(
-            path, backup_dir_for(path), keep=KEEP_BACKUPS, keep_days=KEEP_BACKUP_DAYS
-        )
+        store = BookmarksStore(path, backup_dir_for(path), keep=KEEP_BACKUPS, keep_days=KEEP_BACKUP_DAYS)
         _store_cache["bookmarks_store"] = store
     return store
 
@@ -155,7 +146,7 @@ def _secret_key():
         return env
     keyfile = os.path.join(DATA_DIR, ".secret_key")
     try:
-        with open(keyfile, "r", encoding="utf-8") as fh:
+        with open(keyfile, encoding="utf-8") as fh:
             key = fh.read().strip()
         if key:
             return key
@@ -246,8 +237,13 @@ def inject_static_version():
 # ---------------------------------------------------------------------------
 # Reachable without a session; everything else needs one.
 PUBLIC_ENDPOINTS = {
-    "auth.login", "auth.logout", "setup.wizard", "setup.submit", "setup.detect",
-    "static", "health",
+    "auth.login",
+    "auth.logout",
+    "setup.wizard",
+    "setup.submit",
+    "setup.detect",
+    "static",
+    "health",
 }
 
 
@@ -258,7 +254,9 @@ def steer_to_setup():
         return None
     if setup_wizard.needs_setup():
         if request.path.startswith("/api/"):
-            return jsonify({"error": "This instance isn't set up yet.", "setup": url_for("setup.wizard")}), 401
+            return jsonify(
+                {"error": "This instance isn't set up yet.", "setup": url_for("setup.wizard")}
+            ), 401
         return redirect(url_for("setup.wizard"))
     return None
 
@@ -310,7 +308,7 @@ def inject_globals():
         "vendor_name": VENDOR_NAME,
         # Evaluated per render, so a container that runs into January doesn't
         # keep claiming last year.
-        "current_year": datetime.now(timezone.utc).year,
+        "current_year": datetime.now(UTC).year,
     }
 
 
@@ -329,7 +327,7 @@ def index():
 @app.route("/api/changelog")
 def changelog():
     try:
-        with open(CHANGELOG_PATH, "r", encoding="utf-8") as fh:
+        with open(CHANGELOG_PATH, encoding="utf-8") as fh:
             text = fh.read()
     except OSError:
         text = "# Changelog\n\nRelease notes are unavailable."
@@ -380,8 +378,6 @@ def save_config():
 @app.route("/api/preview", methods=["POST"])
 def preview():
     """Render the model to YAML text without saving (for the preview pane)."""
-    from yaml_store import serialize
-
     payload = request.get_json(silent=True) or {}
     try:
         return jsonify({"yaml": serialize(payload)})
@@ -457,8 +453,6 @@ def save_bookmarks():
 @app.route("/api/bookmarks/preview", methods=["POST"])
 def preview_bookmarks():
     """Render the model to YAML text without saving (for the preview pane)."""
-    from yaml_store import serialize_bookmarks
-
     payload = request.get_json(silent=True) or {}
     try:
         return jsonify({"yaml": serialize_bookmarks(payload)})
@@ -561,9 +555,7 @@ class PathProblem(ValueError):
 def _resolve_target(raw, create):
     """Validate a user-supplied path, optionally creating an empty file."""
     if not raw.startswith("/"):
-        raise PathProblem(
-            "Use an absolute path as this container sees it, e.g. /config/services.yaml."
-        )
+        raise PathProblem("Use an absolute path as this container sees it, e.g. /config/services.yaml.")
     path = os.path.normpath(raw)
     if os.path.isdir(path):
         path = os.path.join(path, "services.yaml")
@@ -586,9 +578,7 @@ def _resolve_target(raw, create):
     if not create:
         raise PathProblem("There's no file at %s yet." % path, can_create=True)
     if not os.access(parent, os.W_OK):
-        raise PathProblem(
-            "%s is read-only for this container, so nothing can be created there." % parent
-        )
+        raise PathProblem("%s is read-only for this container, so nothing can be created there." % parent)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(HEADER)
     return path
@@ -666,9 +656,7 @@ def iconify_icons():
     if not refs:
         return jsonify({"icons": {}, "missing": []})
     found, missing, limited, retry = icons_cache.get_icons(refs)
-    return jsonify(
-        {"icons": found, "missing": missing, "rateLimited": limited, "retryAfter": retry}
-    )
+    return jsonify({"icons": found, "missing": missing, "rateLimited": limited, "retryAfter": retry})
 
 
 @app.route("/api/iconify/search", methods=["GET"])
@@ -684,8 +672,13 @@ def iconify_search():
     try:
         data, stale = icons_cache.search(query, prefix, limit)
     except RateLimited as exc:
-        return jsonify({"error": "Iconify is rate limiting this host.",
-                        "rateLimited": True, "retryAfter": exc.retry_after}), 503
+        return jsonify(
+            {
+                "error": "Iconify is rate limiting this host.",
+                "rateLimited": True,
+                "retryAfter": exc.retry_after,
+            }
+        ), 503
     except Exception as exc:  # noqa: BLE001 - surface upstream trouble to the UI
         return jsonify({"error": str(exc)}), 502
     data = dict(data or {})
@@ -720,9 +713,7 @@ def _list_icons():
         if not os.path.isfile(full):
             continue
         st = os.stat(full)
-        items.append(
-            {"name": name, "ref": "/icons/%s" % name, "size": st.st_size, "mtime": st.st_mtime}
-        )
+        items.append({"name": name, "ref": "/icons/%s" % name, "size": st.st_size, "mtime": st.st_mtime})
     items.sort(key=lambda x: x["mtime"], reverse=True)
     return items
 

@@ -851,37 +851,54 @@
     editing = null;
   }
 
+  // The category to move the bookmark to ("" to leave it), or null when a
+  // required field is empty, with the reason shown beside it. An unchanged
+  // category means "stay put", even if another one shares the name.
+  function checkBookmark() {
+    const category = $("#f_category").value.trim();
+    const moved = category !== (editing.group.name || "").trim();
+    const noCategory = moved && !category;
+    const noHref = !$("#f_href").value.trim();
+    $("#categoryError").textContent = noCategory ? "Category is required." : "";
+    $("#hrefError").textContent = noHref ? "URL is required." : "";
+    if (noCategory || noHref) return null;
+    return moved ? category : "";
+  }
+
+  // The advanced panel as a mapping, or null when it isn't one, with the
+  // reason shown beneath it.
+  function readAdvanced() {
+    const text = $("#f_advanced").value.trim();
+    if (!text) return {};
+    try {
+      const parsed = jsyaml.load(text);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+      $("#advError").textContent = "Advanced fields must be a YAML mapping (key: value).";
+    } catch (e) {
+      $("#advError").textContent = "YAML error: " + e.message;
+    }
+    return null;
+  }
+
+  function moveToCategory(item, from, name) {
+    let target = state.groups.find((g) => g.type !== "raw" && g.name === name);
+    if (!target) {
+      target = { id: uid("g"), name, type: CFG.itemsKey, items: [] };
+      groupById.set(target.id, target);
+      state.groups.push(target);
+    }
+    from.items = from.items.filter((x) => x !== item);
+    target.items.push(item);
+    render();
+  }
+
   function applyEditor() {
     if (!editing) return;
-    const item = editing.item;
-
-    // An unchanged category means "stay put", even if another one shares the name.
-    let moveTo = null;
-    if (VIEW === "bookmarks") {
-      const cat = $("#f_category").value.trim();
-      if (cat !== (editing.group.name || "").trim()) moveTo = cat;
-      $("#categoryError").textContent = moveTo === "" ? "Category is required." : "";
-      const href = $("#f_href").value.trim();
-      $("#hrefError").textContent = href ? "" : "URL is required.";
-      if (moveTo === "" || !href) return;
-    }
-
-    let extra = {};
-    const advText = $("#f_advanced").value.trim();
-    if (advText) {
-      try {
-        const parsed = jsyaml.load(advText);
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          extra = parsed;
-        } else {
-          $("#advError").textContent = "Advanced fields must be a YAML mapping (key: value).";
-          return;
-        }
-      } catch (e) {
-        $("#advError").textContent = "YAML error: " + e.message;
-        return;
-      }
-    }
+    const { item, group } = editing;
+    const moveTo = VIEW === "bookmarks" ? checkBookmark() : "";
+    if (moveTo === null) return;
+    const extra = readAdvanced();
+    if (!extra) return;
 
     const cfg = {};
     COMMON.forEach((k) => {
@@ -893,21 +910,7 @@
     item.name = $("#f_name").value.trim() || "Unnamed";
     item.config = cfg;
 
-    if (moveTo) {
-      let target = state.groups.find((g) => g.type !== "raw" && g.name === moveTo);
-      if (!target) {
-        target = { id: uid("g"), name: moveTo, type: CFG.itemsKey, items: [] };
-        groupById.set(target.id, target);
-        state.groups.push(target);
-      }
-      editing.group.items = editing.group.items.filter((x) => x !== item);
-      target.items.push(item);
-      render();
-      setDirty(true);
-      closeEditor();
-      return;
-    }
-
+    if (moveTo) moveToCategory(item, group, moveTo);
     const el = cardEl(item);
     if (el) refreshItemCard(el, item);
     setDirty(true);

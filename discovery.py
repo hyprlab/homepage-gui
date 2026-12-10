@@ -47,27 +47,66 @@ def _rank_markers(names):
     """Most telling markers first — settings.yaml says more than custom.css."""
     return sorted(names, key=lambda n: _MARKER_RANK.get(n, len(MARKER_FILES)))
 
+
 # Where Homepage keeps its config inside its own container.
 HOMEPAGE_CONFIG_DEST = "/app/config"
 
 # Filesystems that can't hold a user's config directory.
 PSEUDO_FS = {
-    "autofs", "binfmt_misc", "bpf", "cgroup", "cgroup2", "configfs", "debugfs",
-    "devpts", "devtmpfs", "efivarfs", "fusectl", "hugetlbfs", "mqueue", "nsfs",
-    "overlay", "proc", "pstore", "ramfs", "securityfs", "squashfs", "sysfs",
-    "tmpfs", "tracefs",
+    "autofs",
+    "binfmt_misc",
+    "bpf",
+    "cgroup",
+    "cgroup2",
+    "configfs",
+    "debugfs",
+    "devpts",
+    "devtmpfs",
+    "efivarfs",
+    "fusectl",
+    "hugetlbfs",
+    "mqueue",
+    "nsfs",
+    "overlay",
+    "proc",
+    "pstore",
+    "ramfs",
+    "securityfs",
+    "squashfs",
+    "sysfs",
+    "tmpfs",
+    "tracefs",
 }
 
 # Pruned wherever they turn up: huge, or guaranteed not to hold a config dir.
 NOISE_DIRS = {
-    ".cache", ".git", ".npm", ".yarn", "__pycache__", "lost+found",
-    "node_modules", "site-packages", "proc", "sys", "dev",
+    ".cache",
+    ".git",
+    ".npm",
+    ".yarn",
+    "__pycache__",
+    "lost+found",
+    "node_modules",
+    "site-packages",
+    "proc",
+    "sys",
+    "dev",
 }
 # Pruned only at the top level of a scan root that looks like a host root
 # filesystem (someone mounting `/` at `/host` shouldn't cost us a minute).
 SYSTEM_TOP_DIRS = {
-    "bin", "boot", "lib", "lib32", "lib64", "libx32", "proc", "run", "sbin",
-    "snap", "sys", "usr",
+    "bin",
+    "boot",
+    "lib",
+    "lib32",
+    "lib64",
+    "libx32",
+    "proc",
+    "run",
+    "sbin",
+    "snap",
+    "sys",
+    "usr",
 }
 
 MAX_DEPTH = 6
@@ -128,8 +167,7 @@ class Docker:
         status, body = self.request("GET", path)
         if status != 200:
             raise DockerError(
-                "Docker API returned %s for %s: %s"
-                % (status, path, body.decode("utf-8", "replace")[:200])
+                "Docker API returned %s for %s: %s" % (status, path, body.decode("utf-8", "replace")[:200])
             )
         try:
             return json.loads(body.decode("utf-8", "replace"))
@@ -147,9 +185,7 @@ class Docker:
         if status == 404:
             raise DockerError("Container '%s' not found." % name)
         if status != 204:
-            raise DockerError(
-                "Docker API returned %s: %s" % (status, body.decode("utf-8", "replace"))
-            )
+            raise DockerError("Docker API returned %s: %s" % (status, body.decode("utf-8", "replace")))
 
 
 def self_container_id():
@@ -160,7 +196,7 @@ def self_container_id():
     # Fall back to the id embedded in the container's own mount/cgroup paths.
     for source in ("/proc/self/mountinfo", "/proc/self/cgroup"):
         try:
-            with open(source, "r", encoding="utf-8") as fh:
+            with open(source, encoding="utf-8") as fh:
                 text = fh.read()
         except OSError:
             continue
@@ -301,7 +337,7 @@ def _real_mount_points():
     """Directories in this container backed by a real filesystem (bind mounts)."""
     points = []
     try:
-        with open("/proc/self/mountinfo", "r", encoding="utf-8") as fh:
+        with open("/proc/self/mountinfo", encoding="utf-8") as fh:
             lines = fh.readlines()
     except OSError:
         return points
@@ -495,7 +531,6 @@ def detect(current_path=None, default_path=None, exclude_dirs=(), docker=None):
         entry["markers"].update(markers)
         if source:
             entry["sources"].add(source)
-
 
     # 1. What Docker says Homepage is using, translated into our namespace.
     homepage = survey["homepage"]
