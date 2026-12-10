@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.0.0] - 2026-12-10
+
 ### Added
 - **A dashboard**, which can stand in for Homepage. It shows your services and bookmarks as
   links, what is up or down (`ping`, `siteMonitor`, `container`), and the time, the weather
