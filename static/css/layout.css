@@ -7,11 +7,11 @@
 /* ————— Sidebar ————— */
 .sidebar {
   z-index: 50; background: var(--panel); border-right: 1px solid var(--line);
+  transition: transform .28s var(--ease), visibility 0s;
 }
 .brand { display: flex; align-items: center; gap: 10px; height: var(--topbar-h); flex: none; padding: 0 12px 0 18px; }
 .brand img { width: 28px; height: 28px; }
 .brand strong { flex: 1; font-size: 16px; font-weight: 750; letter-spacing: -.025em; }
-.sidebar-close { display: none; }
 
 .navlist { flex: none; padding: 4px var(--gutter) 0; }
 .navrow {
@@ -76,7 +76,6 @@ html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { displ
   background: var(--bg);        /* solid: a blur is drawn again for every frame that moves under it */
   border-bottom: 1px solid var(--line);
 }
-.topbar-menu { display: none; }
 .search { position: relative; flex: 0 1 320px; min-width: 0; display: flex; align-items: center; }
 .search > .i { position: absolute; left: 10px; width: 16px; height: 16px; color: var(--faint); pointer-events: none; }
 .search input {
@@ -104,17 +103,18 @@ html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { displ
 .save { min-width: 84px; }
 
 /* ————— Smaller screens ————— */
-@media (max-width: 1000px) {
-  .shell { grid-template-columns: minmax(0, 1fr) auto; }
-  .sidebar {
-    position: fixed; inset: 0 auto 0 0; width: min(296px, 86vw);
-    transform: translateX(-102%); visibility: hidden;
-    transition: transform .24s var(--ease), visibility 0s .24s;
-  }
-  .sidebar.is-open { transform: none; visibility: visible; box-shadow: var(--shadow-2); transition-delay: 0s; }
-  .sidebar-close, .topbar-menu { display: inline-grid; }
-  .topbar-menu { margin-left: -6px; }
+/* A drawer in a narrow window, and beside the dashboard unless it is asked to
+   stay (views.js). Going from one to the other, it slides. */
+.has-drawer .shell { grid-template-columns: minmax(0, 1fr) auto; }
+.has-drawer .sidebar {
+  position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w);
+  transform: translateX(-102%); visibility: hidden; transition-delay: 0s, .28s;
 }
+.has-drawer .sidebar.is-open { transform: none; visibility: visible; box-shadow: var(--shadow-2); transition-delay: 0s; }
+.sidebar-close, .topbar-menu { display: none; }
+.has-drawer :is(.sidebar-close, .topbar-menu) { display: inline-grid; }
+.topbar-menu { margin-left: -6px; }
+@media (max-width: 1000px) { .has-drawer .sidebar { width: min(296px, 86vw); } }
 /* By the room the bar has, not the window: the panel may be open beside it.
    What goes still has its key, and the layout is in Settings. */
 @container main (max-width: 780px) {

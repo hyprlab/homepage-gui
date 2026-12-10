@@ -14,7 +14,7 @@ sidebar, one settings window) with this app's own two colors.
 - **Two colors, two meanings.** Both come from the app's mark. Blue is what is
   selected, and the one main action. Yellow is what has changed and isn't saved,
   shown on the very tile, section and file it belongs to. Nothing else is
-  colored, except red for what destroys.
+  colored, except red for what destroys and what is down.
 - **An edit is an edit.** Every keystroke in the panel is already the change:
   there is no Apply. Undo goes back through all of it, and one Save writes it.
 - **Undo instead of "Are you sure?"** A question is kept for what can't be taken
@@ -27,6 +27,9 @@ sidebar, one settings window) with this app's own two colors.
   width or a margin beside the board.
 - **Nothing is written that wasn't shown.** The review compares with the file on
   disk, so a dropped comment shows up there before it is saved.
+- **The dashboard is for looking.** It shows what is saved and changes nothing:
+  no menus, no dragging, no Save. What is fine stays quiet, so what is down is
+  the only thing that stands out.
 - **Errors say what happened and what to do.** Success is mostly silent: the
   result is on the screen.
 - **Plain words.** Sentence case, no all-capitals labels, no jargon the
@@ -59,6 +62,7 @@ before it.
 | `base` | The reset, icons, buttons, fields, switches, the yellow square |
 | `layout` | The shell, the sidebar, the bar, and how they fold up |
 | `board` | Sections, tiles, the list layout, plates, dragging, empty states |
+| `dashboard` | The dashboard: its top, its links, and how the bar behaves over it |
 | `inspector` | The panel |
 | `overlays` | Windows, the review, menus, messages |
 | `chooser`, `settings`, `pages` | The icon chooser; settings and the file finder; sign-in and setup |
@@ -74,6 +78,8 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `doc`, `compare` | One file being edited: its history, and what has changed |
 | `store`, `actions` | The page's state, and everything that can be done to it |
 | `board`, `drag`, `glide`, `sidebar`, `group-menu` | The arrangement, and moving between two of them |
+| `views` | The dashboard or the editor, the sidebar as a drawer, full screen |
+| `dashboard`, `live`, `dashboard-settings` | The dashboard, what moves on it by itself, and its options |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
 | `topbar`, `save`, `review`, `diff` | Finding, saving and seeing the changes |
@@ -86,6 +92,7 @@ typed is always text. Every call to the server goes through `api()`.
 ## Keyboard and phones
 
 Every action has a key, listed in Settings > Shortcuts; add a new one there too.
-Focus is always visible. Under 1000px the sidebar folds into a drawer, and under
+Focus is always visible. Under 1000px the sidebar folds into a drawer, as it does beside the
+dashboard at any width unless it is asked to stay (`has-drawer`, `views.js`). Under
 760px the panel takes the whole screen. The bar drops controls by the room it
 has, not by the window's width, since the panel may be open beside it.

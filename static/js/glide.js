@@ -9,7 +9,7 @@ const main = $("#main");
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 const TIMING = { duration: 280, easing: "cubic-bezier(.2, .8, .3, 1)" };
 
-const parts = () => [$("#inspector"), ...$(".topbar").children, ...$$(".group", main)];
+const parts = () => [$("#inspector"), ...$(".topbar").children, ...$$(".group, .dash-head, .dash-group", main)];
 const inView = (box) => box.width > 0 && box.bottom > 0 && box.top < window.innerHeight;
 
 // Where each part that can move is drawn now.

@@ -25,6 +25,7 @@ import auth
 import discovery
 import setup_wizard
 import updates
+from dashboard import Dashboard
 from files_api import FileApi
 from icon_cache import IconCache, RateLimited
 from icons import icon, icon_sprite
@@ -311,8 +312,7 @@ def inject_globals():
 
 @app.route("/")
 def index():
-    view = "bookmarks" if request.args.get("view") == "bookmarks" else "services"
-    return render_template("index.html", view=view)
+    return render_template("index.html")
 
 
 @app.route("/api/health")
@@ -328,6 +328,7 @@ services_api = FileApi("services", get_store, serialize, KEEP_BACKUP_DAYS)
 bookmarks_api = FileApi("bookmarks", get_bookmarks_store, serialize_bookmarks, KEEP_BACKUP_DAYS)
 app.config.update(APP_VERSION=APP_VERSION, SOURCE_URL=SOURCE_URL)
 app.register_blueprint(updates.bp)
+app.register_blueprint(Dashboard(services_path, settings).blueprint())
 app.register_blueprint(services_api.blueprint("/api/config", "/api"))
 app.register_blueprint(bookmarks_api.blueprint("/api/bookmarks", "/api/bookmarks"))
 

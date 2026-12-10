@@ -86,6 +86,9 @@ export async function save() {
 
 export const isSaving = () => saving;
 
+// The dashboard is there to follow the file; it needs no telling.
+const tellOf = (d) => app.dashboard || toast(`${d.cfg.file} changed on disk. This is the new version.`);
+
 // Someone may edit the file by hand while this page is open in another
 // window. Coming back, take the new version unless there is work to lose;
 // then Save will say so.
@@ -97,6 +100,6 @@ export async function catchUp() {
     await d.load();
     if (d.kind === app.kind) app.selected = null;
     changed("load");
-    toast(`${d.cfg.file} changed on disk. This is the new version.`);
+    tellOf(d);
   }
 }

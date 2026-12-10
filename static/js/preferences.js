@@ -1,5 +1,7 @@
 /* Theme and layout: kept in this browser, set from the page or Settings. */
 import { $, $$, keep, recall } from "./dom.js";
+import { glide } from "./glide.js";
+import { drawViews, fitSidebar } from "./views.js";
 
 const root = document.documentElement;
 const dark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -9,8 +11,9 @@ const APPLY = {
   theme: (value) => { root.dataset.theme = value === "system" ? (dark.matches ? "dark" : "light") : value; },
   layout: (value) => {
     $("#board").dataset.layout = value;
-    $$(".topbar [data-layout]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layout === value)));
+    drawViews();
   },
+  sidebar: () => glide(fitSidebar),
 };
 
 export function setPreference(name, value) {
@@ -22,6 +25,8 @@ export function setPreference(name, value) {
 
 $$('input[name="theme"], input[name="layout"]').forEach((radio) =>
   radio.addEventListener("change", () => setPreference(radio.name, radio.value)));
+$("#sidebar-always").addEventListener("change", (e) => setPreference("sidebar", e.target.checked ? "always" : "auto"));
+$("#sidebar-always").checked = recall("hg-sidebar") === "always";
 $("#theme-toggle").addEventListener("click", () => setPreference("theme", root.dataset.theme === "dark" ? "light" : "dark"));
 dark.addEventListener("change", () => { if (theme() === "system") APPLY.theme("system"); });
 setPreference("theme", theme());

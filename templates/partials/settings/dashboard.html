@@ -1,0 +1,40 @@
+{% from "partials/settings/choice.html" import choice %}
+<div class="setting">
+  <h4>Sidebar</h4>
+  <p class="text">It slides away on the dashboard, and the button at the top left brings it back. This is kept in this browser.</p>
+  <label class="check setting-control"><input type="checkbox" id="sidebar-always"> Always show the sidebar</label>
+</div>
+<div class="setting">
+  <label class="field">
+    <span class="label">Title</span>
+    <input class="input" id="dash-set-title" autocomplete="off" maxlength="80" placeholder="Dashboard">
+  </label>
+</div>
+<div class="setting">
+  <h4>At the top</h4>
+  <label class="check setting-control"><input type="checkbox" id="dash-set-clock"> Time and date</label>
+  <label class="check setting-control"><input type="checkbox" id="dash-set-resources"> This server's CPU, memory and disk</label>
+</div>
+<div class="setting">
+  <h4>Weather</h4>
+  <p class="text">From Open-Meteo, which is asked only once you choose a place.</p>
+  <div class="setting-control" id="dash-set-find">
+    <div class="with-button">
+      <input class="input" id="dash-set-town" autocomplete="off" aria-label="Town or city" placeholder="Town or city">
+      <button type="button" class="btn" id="dash-set-look">Find</button>
+    </div>
+    <div class="setting-found" id="dash-set-towns"></div>
+  </div>
+  <div class="setting-row setting-control" id="dash-set-place" hidden>
+    <strong id="dash-set-place-name"></strong>
+    {{ choice("units", (("metric", "°C"), ("imperial", "°F"))) }}
+    <button type="button" class="btn btn--small" id="dash-set-forget">Remove</button>
+  </div>
+</div>
+<div class="setting">
+  <label class="field">
+    <span class="label">Web search</span>
+    <select class="input" id="dash-set-search"></select>
+    <span class="hint">When nothing on the dashboard matches what you type, Enter looks there instead.</span>
+  </label>
+</div>

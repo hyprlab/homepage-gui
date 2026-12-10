@@ -55,7 +55,7 @@ document.addEventListener("click", (e) => {
 }, true);
 
 export function sortable(list, { onStart, onEnd, ...options }) {
-  window.Sortable.create(list, {
+  return window.Sortable.create(list, {
     ...FEEL, ...options,
     onStart: (e) => {
       dragging = true;

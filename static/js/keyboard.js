@@ -5,6 +5,7 @@ import { $, $$ } from "./dom.js";
 import { save } from "./save.js";
 import { app, redo, select, undo } from "./store.js";
 import { setFilter } from "./topbar.js";
+import { toggleFullScreen } from "./views.js";
 
 const typing = (el) => el.matches("input, textarea, select") || el.isContentEditable;
 const focusTile = (id) => { const tile = tileOf(id); if (tile) tile.focus(); };
@@ -17,7 +18,7 @@ function neighbor(from, key) {
   const here = from.getBoundingClientRect();
   const down = along === "top";
   const far = ({ box }) => Math.abs(box[along] - here[along]) * (down ? 1 : 10) + Math.abs(box[aside] - here[aside]) * (down ? 10 : 1);
-  const boxes = $$("#board .tile").filter((tile) => tile.offsetParent)
+  const boxes = $$("#board .tile, #dashboard .dash-tile").filter((tile) => tile.offsetParent)
     .map((tile) => ({ tile, box: tile.getBoundingClientRect() }))
     .filter(({ box }) => (box[along] - here[along]) * way > 4);
   return boxes.length ? boxes.reduce((a, b) => (far(b) < far(a) ? b : a)).tile : null;
@@ -70,8 +71,26 @@ function plainKey(e) {
   return false;
 }
 
+// Nothing on the dashboard changes anything: find, move about, full screen.
+function moveKey(e) {
+  const tile = document.activeElement.closest(".dash-tile");
+  const next = tile && e.key.startsWith("Arrow") && neighbor(tile, e.key);
+  if (next) next.focus();
+  return !!next;
+}
+function dashboardKey(e) {
+  if (e.ctrlKey || e.metaKey) return "sk".includes(e.key.toLowerCase()) && commandKey(e);
+  if (e.key === "Escape") return escape();
+  if (moveKey(e)) return true;
+  if (typing(e.target) || e.altKey || !"fF/".includes(e.key)) return false;
+  if (e.key === "/") return plainKey(e);
+  toggleFullScreen();
+  return true;
+}
+
 // Whether the key was this page's to use.
 function onKey(e) {
+  if (app.dashboard) return dashboardKey(e);
   if (e.ctrlKey || e.metaKey) return commandKey(e);
   if (e.key === "Escape") return escape();
   const tile = document.activeElement.closest(".tile");

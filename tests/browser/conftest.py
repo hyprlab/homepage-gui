@@ -56,6 +56,8 @@ BOOKMARKS = """---
 """
 # What the board shows for SERVICES.
 START = [["Media", ["Plex", "Sonarr"]], ["Network", ["Router", "Printer"]]]
+# What the dashboard is told about the one service that asks to be pinged.
+STATUS = {"ping": {"10.0.0.1": {"up": True, "text": "3 ms"}}, "site": {}, "container": {}}
 LOGOS = ["home-assistant.svg", "home-assistant-alt.svg", "plex.svg", "plexamp.svg", "sonarr.svg"]
 SQUARE = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="#c50"/></svg>'
@@ -118,7 +120,7 @@ def server(tmp_path_factory):
 
 
 def answer_icons(context):
-    """Stand in for jsDelivr and Iconify."""
+    """Stand in for jsDelivr, Iconify and the network the services are on."""
     svg = {"content_type": "image/svg+xml", "headers": {"Access-Control-Allow-Origin": "*"}, "body": SQUARE}
     context.route(re.compile(r"^https://"), lambda route: route.fulfill(**svg))
     context.route("**/api/dashboard/tree", lambda route: route.fulfill(json={"svg": LOGOS}))
@@ -129,6 +131,7 @@ def answer_icons(context):
         route.fulfill(json={"icons": {n: {"body": body, "width": 24, "height": 24} for n in names}})
 
     context.route("**/api/iconify/icons?**", glyphs)
+    context.route("**/api/dashboard/status", lambda route: route.fulfill(json=STATUS))
     context.route(
         "**/api/iconify/search?**",
         lambda route: route.fulfill(json={"icons": ["mdi:plex", "fa6-solid:film"]}),
@@ -165,7 +168,7 @@ class Site:
         page.set_default_timeout(5000)
         page.on("pageerror", lambda err: self.errors.append(str(err)))
         page.goto(self.url + path)
-        page.wait_for_selector(".tile, .blank, .settings[open]")
+        page.wait_for_selector(".tile:visible, .dash-tile:visible, .blank:visible, .settings[open]")
         return page
 
 

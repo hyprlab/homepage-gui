@@ -10,6 +10,13 @@ of these sections.
 ## Unreleased
 
 ### Added
+- **A dashboard**, which can stand in for Homepage. It shows your services and bookmarks as
+  links, what is up or down (`ping`, `siteMonitor`, `container`), and the time, the weather
+  and how busy the server is. It takes its title, layout and widgets from your Homepage
+  files. Widgets on a single service, such as Plex's counts, aren't shown.
+- The dashboard goes full screen with a button or `F`, and the bar hides until you move the
+  mouse. The sidebar slides away there; a button brings it back, or keep it with Settings >
+  Dashboard > **Always show the sidebar**.
 - **Edit your bookmarks too**, with the same tools as services: drag and drop, sorting,
   duplicating, the icon chooser and backups. By Marc Palkowitsch (@MarcFJPA). The app uses
   the `bookmarks.yaml` beside your `services.yaml`, and creates it on the first save if

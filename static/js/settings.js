@@ -1,15 +1,16 @@
 /* The settings window: its rail, and one pane at a time. On a phone the rail
  * is a screen of its own, and Escape goes back to it. */
 import { drawBackups } from "./backups.js";
+import { drawDashboardSettings } from "./dashboard-settings.js";
 import { $, $$, markTab, railKeys, setText } from "./dom.js";
 import { drawHomepage } from "./homepage.js";
-import { setSidebar } from "./sidebar.js";
 import "./updates.js";
+import { setSidebar } from "./views.js";
 
 const dialog = $("#settings");
 const rail = $(".settings-rail");
 const narrow = window.matchMedia("(max-width: 700px)");
-const DRAW = { homepage: drawHomepage, backups: drawBackups };
+const DRAW = { homepage: drawHomepage, dashboard: drawDashboardSettings, backups: drawBackups };
 let last = "homepage";
 
 function showPane(id) {

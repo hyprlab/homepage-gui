@@ -4,10 +4,10 @@
     <strong>Homepage GUI</strong>
     <button class="iconbtn sidebar-close" id="sidebar-close" aria-label="Close the menu">{{ icon("close") }}</button>
   </div>
-  <nav class="navlist" aria-label="Files">
-    {% for kind, label in (("services", "Services"), ("bookmarks", "Bookmarks")) %}
+  <nav class="navlist" aria-label="Views">
+    {% for kind, label in (("dashboard", "Dashboard"), ("services", "Services"), ("bookmarks", "Bookmarks")) %}
     <a class="navrow" data-kind="{{ kind }}" style="text-decoration: none"
-       href="{{ url_for('index') if kind == 'services' else url_for('index', view='bookmarks') }}">
+       href="{{ url_for('index', view=kind) }}">
       {{ icon(kind) }}
       <span class="navrow-name">{{ label }}</span>
       <span class="fresh" title="Has unsaved changes" hidden></span>

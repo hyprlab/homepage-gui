@@ -1,16 +1,30 @@
 {% extends "base.html" %}
 {% block head %}
+  <script>
+    // Before first paint, or the sidebar shows and then leaves. views.js keeps
+    // this up to date afterwards.
+    (function () {
+      var place = new URLSearchParams(location.search).get("view"), always = null;
+      try {
+        place = place || localStorage.getItem("hg-place");
+        always = localStorage.getItem("hg-sidebar");
+      } catch (e) { /* private mode */ }
+      var drawer = window.matchMedia("(max-width: 1000px)").matches || (place === "dashboard" && always !== "always");
+      document.documentElement.classList.toggle("has-drawer", drawer);
+    })();
+  </script>
   <script src="{{ static_url('vendor/sortable.min.js') }}" defer></script>
   <script src="{{ static_url('vendor/js-yaml.min.js') }}" defer></script>
   <script src="{{ static_url('js/app.js') }}" type="module"></script>
 {% endblock %}
 {% block body %}
-  <div class="shell" id="shell" data-kind="{{ view }}">
+  <div class="shell" id="shell">
     {% include "partials/sidebar.html" %}
     <div class="scrim" id="scrim" hidden></div>
     <main class="main" id="main">
       {% include "partials/topbar.html" %}
       <div class="board" id="board" data-layout="tiles"></div>
+      {% include "partials/dashboard.html" %}
     </main>
     {% include "partials/inspector.html" %}
   </div>

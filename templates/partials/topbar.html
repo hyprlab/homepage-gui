@@ -10,14 +10,18 @@
   <button class="unsaved" id="unsaved" title="See what will change" hidden>
     <span class="fresh"></span><span><span id="unsaved-count"></span><span class="unsaved-word"> unsaved</span></span>
   </button>
-  <button class="iconbtn" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>{{ icon("undo") }}</button>
-  <button class="iconbtn wide-only" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>{{ icon("redo") }}</button>
-  <span class="topbar-sep"></span>
-  <button class="iconbtn wide-only" id="show-yaml" aria-label="See the YAML" title="See the YAML">{{ icon("code") }}</button>
-  <div class="seg seg--icons" role="group" aria-label="Layout">
+  <button class="iconbtn edit-only" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>{{ icon("undo") }}</button>
+  <button class="iconbtn wide-only edit-only" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>{{ icon("redo") }}</button>
+  <span class="topbar-sep edit-only"></span>
+  <button class="iconbtn wide-only edit-only" id="show-yaml" aria-label="See the YAML" title="See the YAML">{{ icon("code") }}</button>
+  <div class="seg seg--icons" role="group" aria-label="View">
+    <button data-layout="dashboard" aria-label="Dashboard" title="Dashboard">{{ icon("dashboard") }}</button>
     <button data-layout="tiles" aria-label="Tiles" title="Tiles">{{ icon("tiles") }}</button>
     <button data-layout="list" aria-label="List" title="List">{{ icon("list") }}</button>
   </div>
-  <button class="btn" id="add-item">{{ icon("plus") }}<span class="wide-only">Add</span></button>
-  <button class="btn btn--main save" id="save" title="Save (Ctrl+S)" disabled>Save</button>
+  <button class="iconbtn dash-only" id="fullscreen" aria-label="Full screen" title="Full screen (F)">
+    {{ icon("expand", "when-window") }}{{ icon("shrink", "when-full") }}
+  </button>
+  <button class="btn edit-only" id="add-item">{{ icon("plus") }}<span class="wide-only">Add</span></button>
+  <button class="btn btn--main save edit-only" id="save" title="Save (Ctrl+S)" disabled>Save</button>
 </header>

@@ -1,0 +1,8 @@
+{# One of a few, side by side. #}
+{% macro choice(name, options) %}
+<div class="seg setting-control" role="radiogroup" aria-label="{{ name|capitalize }}">
+  {% for value, label in options %}
+  <label><input type="radio" name="{{ name }}" value="{{ value }}"><span>{{ label }}</span></label>
+  {% endfor %}
+</div>
+{% endmacro %}

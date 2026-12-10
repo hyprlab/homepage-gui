@@ -1,5 +1,6 @@
 /* Homepage GUI: where the page starts. Each module looks after its own part
  * of it, and redraws when the store says something changed. */
+import "./views.js";
 import "./preferences.js";
 import "./windows.js";
 import "./board.js";
@@ -7,13 +8,20 @@ import "./sidebar.js";
 import "./inspector.js";
 import "./topbar.js";
 import "./keyboard.js";
-import { $, h } from "./dom.js";
+import "./dashboard.js";
+import "./live.js";
+import { $, h, recall } from "./dom.js";
 import { findFile } from "./homepage.js";
 import { catchUp } from "./save.js";
 import { openSettings } from "./settings.js";
 import { app, changed, doc, show, unsaved } from "./store.js";
 
-const atBookmarks = () => new URLSearchParams(location.search).get("view") === "bookmarks";
+// The address says, or it's the dashboard if that was the last thing open.
+function placeNow() {
+  const asked = new URLSearchParams(location.search).get("view");
+  if (["dashboard", "services", "bookmarks"].includes(asked)) return asked;
+  return recall("hg-place") === "dashboard" ? "dashboard" : "services";
+}
 
 function cantRead(err) {
   $("#board").replaceChildren(h("div", { class: "blank" },
@@ -24,7 +32,10 @@ function cantRead(err) {
 }
 
 async function start() {
-  app.kind = atBookmarks() ? "bookmarks" : "services";
+  const place = placeNow();
+  history.replaceState({ place }, "");
+  app.dashboard = place === "dashboard";
+  app.kind = place === "bookmarks" ? "bookmarks" : "services";
   const other = app.docs[app.kind === "services" ? "bookmarks" : "services"];
   try {
     await doc().load();
@@ -40,7 +51,7 @@ async function start() {
   }
 }
 
-window.addEventListener("popstate", () => show(atBookmarks() ? "bookmarks" : "services", { push: false }));
+window.addEventListener("popstate", (e) => show((e.state && e.state.place) || placeNow(), { push: false }));
 window.addEventListener("beforeunload", (e) => { if (unsaved().length) e.preventDefault(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) catchUp(); });
 start();

@@ -21,6 +21,8 @@
 .setting-row { display: flex; align-items: center; gap: 16px; }
 .setting-row > :first-child { flex: 1; min-width: 0; }
 .setting-control { margin-top: 12px; }
+.setting-row .seg { flex: none; margin: 0; }
+.setting-found { margin: 8px 0 0 -10px; }
 .path { display: block; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
 
 /* Rows of things with an action: backups. */

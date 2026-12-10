@@ -177,9 +177,51 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   Homepage, backups, light or dark, the keyboard shortcuts, and checking for
   updates. GitHub is asked only when you press the button.
 
+The dashboard has a section of its own, below.
+
 If something else changes a file while you have it open, the page loads the new
 version when you come back to it. If you have unsaved changes it keeps them, and
 asks before replacing the other version.
+
+## The dashboard
+
+Open it at the top of the sidebar, or with the first button of the three at the
+top right. It shows what is saved and can't change anything; go to Services or
+Bookmarks for that. The address `/?view=dashboard` opens it directly, and the app
+opens on it again if it was the last thing you looked at.
+
+- **Find:** press `/` and type. `Enter` opens the first match. With a search
+  engine chosen in Settings > Dashboard, `Enter` searches the web when nothing
+  matches.
+- **Full screen:** the button at the top right, or `F`. After three seconds
+  without the mouse or the keyboard, the bar and the pointer go away.
+- **Sidebar:** it slides out of the way, and the button at the top left brings it
+  back. To keep it, turn on Settings > Dashboard > **Always show the sidebar**.
+  That choice is kept in your browser.
+- **On a wall:** tick **Remember me** when you sign in there. The dashboard
+  follows changes to the files by itself.
+
+What it takes from Homepage's files, which it only reads:
+
+| File | What is used |
+| --- | --- |
+| `services.yaml` | Everything the editor shows, groups inside groups, `target`, and the checks `ping`, `siteMonitor`, and `container` with `server` |
+| `bookmarks.yaml` | All of it |
+| `settings.yaml` | `title`, `target`, `maxGroupColumns`, `fiveColumns`, and from `layout` the order of the groups, `style: row`, `columns` and `header` |
+| `widgets.yaml` | `resources` (CPU, memory, disks), `datetime`, `search`, and the place in `openmeteo`, `openweathermap` or `weatherapi` |
+| `docker.yaml` | Where the containers are, by `socket` or `host` |
+
+What you choose in Settings > Dashboard is kept in this app and wins over those
+files. The weather comes from Open-Meteo, whichever service `widgets.yaml` names.
+
+Not shown: the `widget` of a single service (Plex's streams, Pi-hole's counts and
+so on), container statistics, Kubernetes and Proxmox, services found through
+Docker labels, tabs, and Homepage's themes, backgrounds and custom CSS. Those
+settings stay in your files untouched.
+
+**Without Homepage:** nothing here needs it. Leave `HOST_CONFIG_DIR` at its
+default, let the setup wizard start a new `services.yaml`, and add your services.
+The dashboard is behind the same sign-in as the editor.
 
 ## Custom icon uploads
 

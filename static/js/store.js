@@ -1,11 +1,14 @@
 /* What the page is showing: both files, which one is in front, and the item
  * being edited. Modules change it here and redraw when told it changed. */
 import { Doc } from "./doc.js";
+import { keep } from "./dom.js";
+import { glide } from "./glide.js";
 import { dropUndo } from "./toast.js";
 
 export const app = {
   docs: { services: new Doc("services"), bookmarks: new Doc("bookmarks") },
   kind: "services",
+  dashboard: false,   // looking, not editing; kind is what to go back to
   selected: null,
   filter: "",
   here: null,      // the group at the top of the window
@@ -58,12 +61,20 @@ function leave() {
   }
 }
 
-export function show(kind, { push = true } = {}) {
-  if (kind === app.kind) return;
+// place: "dashboard", "services" or "bookmarks".
+export function show(place, { push = true } = {}) {
+  const dashboard = place === "dashboard";
+  const kind = dashboard ? app.kind : place;
+  if (kind === app.kind && dashboard === app.dashboard) return;
+  const swaps = dashboard !== app.dashboard;
   leave();
   dropUndo();
-  Object.assign(app, { kind, selected: null, filter: "", here: null });
-  if (push) history.pushState({}, "", kind === "bookmarks" ? "/?view=bookmarks" : "/");
-  document.getElementById("main").scrollTo(0, 0);
-  changed("load");
+  Object.assign(app, { kind, dashboard, selected: null, filter: "", here: null });
+  if (push) history.pushState({ place }, "", `/?view=${place}`);
+  keep("hg-place", place);
+  const draw = () => {
+    document.getElementById("main").scrollTo(0, 0);
+    changed("load");
+  };
+  if (swaps) glide(draw); else draw();
 }
