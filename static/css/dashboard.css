@@ -106,11 +106,13 @@ button.stat:disabled { cursor: default; }
 .dashboard:is(:not([data-items="tiles"]), [data-status="dot"]) :is(.dash-cell:hover .dash-state, .dash-tile:focus-visible .dash-state) { opacity: 0; }
 html.is-idle .dash-edit { opacity: 0 !important; }
 @media (hover: none) { .dash-edit { display: none; } }
+/* An icon keeps its own colors whatever the look. One that couldn't be made out on
+   the page without its plate keeps that too. */
 .dashboard:not(.has-plates) .plate { background: none; }
-/* With nothing behind it, a black logo on a dark page turns white, and the other
-   way round; the second filter gives its other colors back. */
-[data-tone="dark"] .dashboard:not(.has-plates) .plate[data-art="dark"] > *, [data-tone="light"] .dashboard:not(.has-plates) .plate[data-art="pale"] > * { filter: invert(1) hue-rotate(180deg); }
 .dashboard:not(.has-plates) .plate > :is(img, svg) { width: 84%; height: 84%; }
+.main[data-tone="dark"] .dashboard .plate[data-lost][data-art="dark"] { background: var(--plate-dark); }
+.main[data-tone="light"] .dashboard .plate[data-lost][data-art="pale"] { background: var(--plate-pale); }
+:is(.main[data-tone="dark"] .dashboard .plate[data-art="dark"], .main[data-tone="light"] .dashboard .plate[data-art="pale"])[data-lost] > img { width: 66%; height: 66%; }
 /* Nothing is cut short: what doesn't fit goes on to the next line, and a description
    has the whole width, under the name and the state. */
 .dash-words { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; line-height: 1.4; overflow-wrap: anywhere; }

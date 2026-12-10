@@ -9,6 +9,11 @@ of these sections.
 
 ## Unreleased
 
+### Fixed
+- **Icons keep their own colors on the dashboard.** In looks without a backing behind the
+  icons, such as Homepage, dark logos came out in other shades. One that couldn't be seen on
+  the page, such as a black logo on a dark one, has a backing behind it instead.
+
 ## [2.1.0] - 2026-12-10
 
 ### Added

@@ -221,3 +221,19 @@ def test_from_settings_and_on_a_phone(site):
     page.tap("#styler-close")
     expect(page.locator("#dashboard")).to_have_attribute("data-items", "tiles")
     assert page.evaluate("document.querySelector('#main').scrollWidth") == PHONE["width"]
+
+
+@pytest.mark.parametrize(
+    ("color", "theme", "backed"),
+    [("#000", "dark", True), ("#000", "light", False), ("#fff", "light", True), ("#60c", "dark", False)],
+)
+def test_icons_keep_their_colors_without_a_backing(site, color, theme, backed):
+    art = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path fill="{color}" d="M0 0h9v9H0z"/></svg>'
+    (site.config.parent / "icons" / "mine.svg").write_text(art)
+    site.write("services", "- Media:\n  - Mine: {icon: /icons/mine.svg}\n")
+    page = dressed(site, {"items": "cards", "plates": False, "theme": theme})
+    icon = page.locator("[data-kind=services] .plate img")
+    expect(icon).to_be_visible()
+    assert icon.evaluate("(el) => getComputedStyle(el).filter") == "none"
+    behind = style_of(page, "[data-kind=services] .plate", "backgroundColor")
+    assert (behind != "rgba(0, 0, 0, 0)") == backed
