@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.2.0] - 2026-12-10
+
 ### Changed
 - **Everything is saved by itself.** Any change, deleting and undoing included, is written a
   moment after you make it, in the editor and from the dashboard. The Save button is gone,
