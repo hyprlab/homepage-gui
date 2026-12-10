@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.1.1] - 2026-12-10
+
 ### Fixed
 - **Icons keep their own colors on the dashboard.** In looks without a backing behind the
   icons, such as Homepage, dark logos came out in other shades. One that couldn't be seen on
