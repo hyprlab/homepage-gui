@@ -1,7 +1,8 @@
 /* The shell: the sidebar, the bar over the page, and how they fold up. */
 
-/* Three columns at most, each scrolling on its own. */
-.shell { display: grid; grid-template: 100dvh / var(--sidebar-w) minmax(0, 1fr); }
+/* Three columns, each scrolling on its own. The last is the panel's, which
+   waits outside the window, taking no room, until something is selected. */
+.shell { display: grid; grid-template: 100dvh / var(--sidebar-w) minmax(0, 1fr) auto; overflow: clip; }
 
 /* ————— Sidebar ————— */
 .sidebar {
@@ -12,7 +13,7 @@
 .brand strong { flex: 1; font-size: 16px; font-weight: 750; letter-spacing: -.025em; }
 .sidebar-close { display: none; }
 
-.navlist { flex: none; padding: 4px 12px 0; }
+.navlist { flex: none; padding: 4px var(--gutter) 0; }
 .navrow {
   position: relative;
   display: flex; align-items: center; gap: 10px; width: 100%;
@@ -22,16 +23,17 @@
 }
 .navrow:hover { background: var(--hover); color: var(--ink); }
 .navrow.is-active { background: var(--pressed); color: var(--ink); font-weight: 650; }
-/* The house marker for the chosen row: a short bar just outside its edge. */
+/* The house marker for the chosen row: a short bar halfway between the row and
+   the edge of the sidebar or window. */
 .navrow.is-active::before {
-  content: ""; position: absolute; left: -4px; top: 9px; bottom: 9px;
-  width: 3px; border-radius: 9px; background: var(--accent);
+  content: ""; position: absolute; left: calc((var(--gutter) + 4px) / -2); top: 20%; bottom: 20%;
+  width: 4px; border-radius: 9px; background: var(--accent);
 }
 .navrow-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .navrow-count { font-size: 12px; font-weight: 500; color: var(--faint); font-variant-numeric: tabular-nums; }
 
 .sections-head { display: flex; align-items: center; justify-content: space-between; flex: none; padding: 18px 12px 4px 22px; }
-.sections { padding: 0 12px 12px; }
+.sections { padding: 0 var(--gutter) 12px; }
 .sections .navrow { height: 31px; font-size: 13.5px; }
 .sections .navrow.is-active { font-weight: 600; background: none; }
 .sections .navrow.is-active:hover { background: var(--hover); }
@@ -45,12 +47,21 @@
 html.is-dropping .is-lifted { opacity: 0 !important; }
 .sections .sortable-ghost { opacity: .35; }
 
-.sidebar-foot {
-  display: flex; align-items: center; gap: 2px; flex: none;
-  margin: 0 12px; padding: 10px 0 12px; border-top: 1px solid var(--line);
+/* Who is signed in, and what is theirs to set. */
+.account {
+  display: flex; align-items: center; flex: none;
+  margin: 8px; padding: 8px 6px 8px 9px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--bg);
 }
-.sidebar-foot form { display: contents; }
-.who { flex: 1; min-width: 0; padding-left: 10px; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account form { display: contents; }
+.account .iconbtn { width: 30px; height: 32px; }
+.avatar {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px;
+  font-size: 16px; font-weight: 700; color: var(--ink); background: var(--plate);
+}
+.who { flex: 1; min-width: 0; padding: 0 4px 0 9px; line-height: 1.3; }
+.who > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who strong { font-weight: 700; letter-spacing: -.01em; }
 html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { display: none; }
 
 .scrim { position: fixed; inset: 0; z-index: 45; background: var(--scrim); }
@@ -94,7 +105,7 @@ html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { displ
 
 /* ————— Smaller screens ————— */
 @media (max-width: 1000px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
+  .shell { grid-template-columns: minmax(0, 1fr) auto; }
   .sidebar {
     position: fixed; inset: 0 auto 0 0; width: min(296px, 86vw);
     transform: translateX(-102%); visibility: hidden;

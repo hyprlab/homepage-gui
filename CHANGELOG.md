@@ -26,8 +26,8 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
 - Keyboard shortcuts for everything, listed under Settings > Shortcuts.
 
 ### Changed
-- **A new interface.** Services fill the page in their sections, the way they do on your
-  dashboard. Click one to edit it in a panel beside the list, where changes show as you
+- **A new interface.** Each section is a column, in the order your dashboard shows it, with
+  up to four side by side. Click one to edit it in a panel beside the list, where changes show as you
   type. There is no Apply any more, only Save.
 - Yellow squares mark what isn't saved yet, on each service, section and file.
 - One Save writes both files if both have changes.

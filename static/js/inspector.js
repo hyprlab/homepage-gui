@@ -144,15 +144,31 @@ function setWords() {
 
 // ————— Opening and closing —————
 
-// The board narrows as the panel opens and its tiles reflow: keep the one
-// that was clicked where the pointer is.
-function setOpen(open) {
-  if (panel.hidden === !open) return;
-  const tile = open && tileOf(app.selected);
-  const before = tile && tile.getBoundingClientRect().top;
-  panel.hidden = !open;
+// The board changes width as the panel slides, and its sections reflow: keep
+// the tile that was clicked where the pointer is, all the way.
+const main = $("#main");
+let held = null;
+function hold(what) {
+  held = what;
+  main.style.overflowAnchor = what ? "none" : "";   // the browser's own try would double it
+}
+const topOf = (tile) => tile.getBoundingClientRect().top;
+function keepHeld() {
+  if (held) main.scrollBy(0, topOf(held.tile) - held.top);
+}
+new ResizeObserver(keepHeld).observe($("#board"));
+
+function setOpen(id) {
+  const open = !!id;
+  if (panel.inert === !open) return;
+  const tile = tileOf(id || shown);
+  const top = tile ? topOf(tile) : -1;
+  const now = top > 0 && top < window.innerHeight ? { tile, top } : null;
+  hold(now);
+  panel.inert = !open;
   shell.classList.toggle("has-inspector", open);
-  if (tile) $("#main").scrollBy(0, tile.getBoundingClientRect().top - before);
+  keepHeld();
+  Promise.allSettled(panel.getAnimations().map((slide) => slide.finished)).then(() => { if (held === now) hold(null); });
 }
 
 function putAway() {
@@ -162,8 +178,9 @@ function putAway() {
 
 function draw(why, { focus }) {
   const at = selected();
-  if (shown && shown !== (at && at.item.id)) putAway();
-  setOpen(!!at);
+  const id = at && at.item.id;
+  setOpen(id);
+  if (shown && shown !== id) putAway();
   if (!at) return;
   if (!shown) {
     setWords();

@@ -9,16 +9,17 @@ import { setFilter } from "./topbar.js";
 const typing = (el) => el.matches("input, textarea, select") || el.isContentEditable;
 const focusTile = (id) => { const tile = tileOf(id); if (tile) tile.focus(); };
 
-// The nearest tile in a direction, by where they are drawn: rows differ in
-// length from one section to the next.
+// The nearest tile in a direction, by where they are drawn: straight ahead
+// first, so down stays in its column and across goes to the next one.
+const AHEAD = { ArrowUp: ["top", "left", -1], ArrowDown: ["top", "left", 1], ArrowLeft: ["left", "top", -1], ArrowRight: ["left", "top", 1] };
 function neighbor(from, key) {
+  const [along, aside, way] = AHEAD[key];
   const here = from.getBoundingClientRect();
-  const all = $$("#board .tile").filter((tile) => tile.offsetParent);
-  if (key === "ArrowLeft" || key === "ArrowRight") return all[all.indexOf(from) + (key === "ArrowLeft" ? -1 : 1)];
-  const down = key === "ArrowDown";
-  const boxes = all.map((tile) => ({ tile, box: tile.getBoundingClientRect() }))
-    .filter(({ box }) => (down ? box.top > here.top + 4 : box.top < here.top - 4));
-  const far = ({ box }) => Math.abs(box.top - here.top) * 10 + Math.abs(box.left - here.left);
+  const down = along === "top";
+  const far = ({ box }) => Math.abs(box[along] - here[along]) * (down ? 1 : 10) + Math.abs(box[aside] - here[aside]) * (down ? 10 : 1);
+  const boxes = $$("#board .tile").filter((tile) => tile.offsetParent)
+    .map((tile) => ({ tile, box: tile.getBoundingClientRect() }))
+    .filter(({ box }) => (box[along] - here[along]) * way > 4);
   return boxes.length ? boxes.reduce((a, b) => (far(b) < far(a) ? b : a)).tile : null;
 }
 

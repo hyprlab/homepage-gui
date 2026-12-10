@@ -155,7 +155,8 @@ class Site:
         return yaml.safe_load(self.text(kind))
 
     def open(self, path="/", viewport=DESKTOP, **options):
-        context = self.browser.new_context(viewport=viewport, reduced_motion="reduce", **options)
+        options = {"viewport": viewport, "reduced_motion": "reduce", **options}
+        context = self.browser.new_context(**options)
         context.add_cookies([{"name": "session", "value": self.session, "url": self.url}])
         answer_icons(context)
         page = context.new_page()
@@ -206,7 +207,7 @@ def drag(page, source, target, below=False):
     page.mouse.move(a["x"] + 20, a["y"] + 20)
     page.mouse.down()
     page.mouse.move(a["x"] + 32, a["y"] + 28, steps=4)
-    x, y = b["x"] + b["width"] * (0.9 if below else 0.5), b["y"] + b["height"] * 0.5
+    x, y = b["x"] + b["width"] * 0.5, b["y"] + b["height"] * (0.9 if below else 0.5)
     page.mouse.move(x, y, steps=14)
     page.mouse.move(x + 1, y + 1, steps=2)
     page.wait_for_timeout(120)

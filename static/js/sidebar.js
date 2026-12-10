@@ -6,20 +6,26 @@ import { $, $$, h, setChildren, setText } from "./dom.js";
 import { groupMenu } from "./group-menu.js";
 import { capital } from "./kinds.js";
 import { openMenu } from "./menu.js";
-import { app, changed, doc, onChange, show } from "./store.js";
+import { app, changed, doc, onChange, selected, show } from "./store.js";
 
 const sidebar = $("#sidebar");
 const list = $("#sections");
 const rows = new Map();
+let aimed = null;   // the group last gone to, or last worked in
 
 export function setSidebar(open) {
   sidebar.classList.toggle("is-open", open);
   $("#scrim").hidden = !open;
 }
 
+// The section may be on the screen already, among others: point it out.
 function goTo(id) {
   setSidebar(false);
-  $(`#group-${id}`).scrollIntoView({ behavior: "smooth", block: "start" });
+  const section = $(`#group-${id}`);
+  section.scrollIntoView({ behavior: "smooth", block: "start" });
+  $(".group-name", section).animate([{ background: "var(--pressed)", offset: 0.5 }], { duration: 1100, easing: "ease-out" });
+  aimed = id;
+  findHere();
 }
 
 function makeRow(id) {
@@ -66,13 +72,15 @@ function draw() {
   for (const id of rows.keys()) if (!d.group(id)) rows.delete(id);
 }
 
-// Mark the group being looked at as the page scrolls. At the very bottom that
-// is the last one, however short.
+// Mark the group being looked at as the page scrolls. Several stand side by
+// side: that is the one last used while it is in view, or the row's first.
 function findHere() {
   const line = 140;
-  const shown = $$(".group:not([hidden])");
-  const passed = shown.filter((el) => el.getBoundingClientRect().top <= line);
-  const here = passed.at(-1) || shown[0];
+  const shown = $$(".group:not([hidden])").map((el) => ({ el, box: el.getBoundingClientRect() }));
+  const inView = ({ el, box }) => el.dataset.gid === aimed && box.bottom > line && box.top < window.innerHeight - line;
+  const passed = shown.filter(({ box }) => box.top <= line).at(-1);
+  const first = passed && shown.find(({ box }) => Math.abs(box.top - passed.box.top) < 2);
+  const { el: here } = shown.find(inView) || first || shown[0] || {};
   const id = here ? here.dataset.gid : null;
   if (id === app.here) return;
   app.here = id;
@@ -106,6 +114,8 @@ window.Sortable.create(list, {
 $("#main").addEventListener("scroll", () => requestAnimationFrame(findHere), { passive: true });
 onChange((why) => {
   if (why !== "here") draw();
-  if (why !== "select") findHere();
+  const at = selected();
+  if (at) aimed = at.group.id;
+  findHere();
   markHere();
 });

@@ -1,5 +1,6 @@
 """Arranging things: the board, the sidebar, the panel, undo and the keyboard."""
 
+import yaml
 from playwright.sync_api import expect
 
 from .conftest import drag, names, save, tile
@@ -41,6 +42,44 @@ def test_the_panel_opens_without_moving_what_was_clicked(page):
     tile(page, "Printer").click()
     expect(page.locator("#inspector")).to_be_visible()
     assert abs(tile(page, "Printer").bounding_box()["y"] - before) < 2
+
+
+# Reads each frame last, as it will be painted: the panel's edge, where the tile
+# is, and how many columns there are.
+SLIDE = """async (button) => {
+  const board = document.querySelector("#board"), panel = document.querySelector("#inspector");
+  const tile = document.querySelector("[data-test-tile]"), seen = [];
+  const watch = new ResizeObserver(() => seen.push([
+    panel.getBoundingClientRect().left, tile.getBoundingClientRect().top,
+    getComputedStyle(board).gridTemplateColumns.split(" ").length]));
+  watch.observe(board);
+  document.querySelector(button).click();
+  await new Promise((done) => setTimeout(done, 600));
+  watch.disconnect();
+  return seen;
+}"""
+
+
+def test_the_panel_slides_and_the_clicked_one_holds_still(site):
+    groups = [{f"Section {g}": [{f"Service {g}-{n}": {"ping": "x"}} for n in range(9)]} for g in range(12)]
+    site.write("services", yaml.safe_dump(groups))
+    page = site.open(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    clicked = tile(page, "Service 6-4")
+    clicked.evaluate("(el) => { el.dataset.testTile = ''; el.scrollIntoView({ block: 'center' }); }")
+    top = clicked.bounding_box()["y"]
+    for button, end in (("[data-test-tile]", 1280 - 372), ("#inspector-close", 1280)):
+        seen = page.evaluate(SLIDE, button)
+        assert len({x for x, _, _ in seen if 1280 - 371 < x < 1279}) > 2
+        assert len({columns for _, _, columns in seen}) > 1
+        assert all(abs(y - top) < 2 for _, y, _ in seen)
+        assert seen[-1][0] == end
+    expect(page.locator("#inspector")).to_be_hidden()
+
+
+def test_sections_stand_side_by_side_and_read_downwards(page):
+    plex, sonarr, router = (tile(page, name).bounding_box() for name in ("Plex", "Sonarr", "Router"))
+    assert plex["x"] == sonarr["x"] and plex["y"] < sonarr["y"]
+    assert plex["y"] == router["y"] and plex["x"] < router["x"]
 
 
 def test_add_one_and_leave_it_blank(page):
@@ -97,6 +136,23 @@ def test_drag_to_another_section(page):
     assert board[0][1] == ["Sonarr"] and "Plex" in board[1][1]
 
 
+def test_drop_below_a_short_section(page):
+    for name in ("Plex", "Sonarr"):
+        drag(page, tile(page, name), tile(page, "Printer"), below=True)
+    assert [len(items) for _, items in names(page)] == [0, 4]
+    page.click("#undo")
+    box = tile(page, names(page)[1][1][2]).bounding_box()
+    last = page.locator(".group").first.locator(".tiles").bounding_box()
+    assert last["y"] + last["height"] >= box["y"] + box["height"] - 1
+
+
+def test_add_goes_to_the_section_last_used(page):
+    page.locator("#sections .navrow").nth(1).click()
+    page.click("#add-item")
+    page.keyboard.type("Switch")
+    assert names(page)[1][1] == ["Router", "Printer", "Switch"]
+
+
 def test_drop_on_a_section_in_the_sidebar(page):
     drag(page, tile(page, "Plex"), page.locator("#sections .navrow").nth(1))
     assert names(page) == [["Media", ["Sonarr"]], ["Network", ["Router", "Printer", "Plex"]]]
@@ -149,10 +205,13 @@ def test_find_nothing_and_add_it(page):
 def test_the_keyboard_alone(page):
     page.locator(".tile").first.focus()
     page.keyboard.press("ArrowRight")
+    expect(tile(page, "Router")).to_be_focused()
+    page.keyboard.press("ArrowLeft")
+    page.keyboard.press("ArrowDown")
     expect(tile(page, "Sonarr")).to_be_focused()
-    page.keyboard.press("Alt+ArrowLeft")
+    page.keyboard.press("Alt+ArrowUp")
     assert names(page)[0][1] == ["Sonarr", "Plex"]
-    page.keyboard.press("Alt+ArrowDown")
+    page.keyboard.press("Alt+ArrowRight")
     assert names(page)[1][1] == ["Sonarr", "Router", "Printer"]
     page.keyboard.press("Enter")
     expect(page.locator("#f-name")).to_be_focused()

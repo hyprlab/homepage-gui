@@ -22,8 +22,8 @@ reloads them by itself, so changes appear at once.
 
 ## Features
 
-- **Laid out like your dashboard:** services in their sections, as tiles or a
-  list, in light or dark, on a computer or a phone.
+- **Laid out like your dashboard:** each section a column, in the order Homepage
+  shows it. Or as a list, in light or dark, on a computer or a phone.
 - **Edit in place:** click a service and change it in a panel beside the list.
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
 - **Drag and drop** within a section, between sections, or onto a section in the

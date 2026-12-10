@@ -66,14 +66,14 @@ export function moveItem(id, gid, index = Infinity) {
 export function nudgeItem(way) {
   const at = selected();
   if (!at) return;
-  if (way === "ArrowLeft" || way === "ArrowRight") {
-    const to = at.index + (way === "ArrowLeft" ? -1 : 1);
+  if (way === "ArrowUp" || way === "ArrowDown") {
+    const to = at.index + (way === "ArrowUp" ? -1 : 1);
     if (to >= 0 && to < at.group.items.length) moveItem(at.item.id, at.group.id, to);
     return;
   }
   const homes = doc().homes();
-  const next = homes[homes.indexOf(at.group) + (way === "ArrowUp" ? -1 : 1)];
-  if (next) moveItem(at.item.id, next.id, way === "ArrowUp" ? Infinity : 0);
+  const next = homes[homes.indexOf(at.group) + (way === "ArrowLeft" ? -1 : 1)];
+  if (next) moveItem(at.item.id, next.id, at.index);
 }
 
 // ————— Groups —————

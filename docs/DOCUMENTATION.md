@@ -159,6 +159,9 @@ Your `services.yaml`, backups and uploaded icons are untouched.
 - **Add:** the **Add** button puts one in the section you're looking at; the `+`
   by a section's name puts it there. As you type its name, matching app logos
   are offered.
+- **Order:** each section is a column, and reads from the top down as it does on
+  the dashboard. If your `settings.yaml` has a `layout`, Homepage takes the order
+  and shape of the sections from there instead.
 - **Move:** drag a service to a new place, or onto a section in the sidebar. The
   panel's **Section** field does the same.
 - **Sections:** type over a name to rename it, drag them in the sidebar to put

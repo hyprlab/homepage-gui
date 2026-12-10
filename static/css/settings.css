@@ -3,7 +3,7 @@
 
 @media (min-width: 701px) { .settings { width: min(860px, calc(100vw - 32px)); height: min(640px, calc(100dvh - 48px)); } }
 .settings[open] { display: grid; grid-template-columns: 212px minmax(0, 1fr); overflow: hidden; }
-.settings-rail { padding: 0 12px 12px; background: var(--panel); border-right: 1px solid var(--line); }
+.settings-rail { padding: 0 var(--gutter) 12px; background: var(--panel); border-right: 1px solid var(--line); }
 .settings-rail h2 { display: flex; align-items: center; justify-content: space-between; height: 62px; flex: none; padding-left: 10px; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
 .settings-rail h2 .iconbtn, .settings-back { display: none; }
 .settings-rail .navrow { flex: none; margin-bottom: 2px; }

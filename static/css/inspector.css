@@ -1,10 +1,13 @@
 /* The panel a service is edited in. It stands beside the board, never over
    it, so what is being changed stays in view, and Save within reach. */
 
+/* It slides in from the right edge, and the board gives way as it comes. */
 .inspector {
-  z-index: 35; background: var(--surface); border-left: 1px solid var(--line);
+  z-index: 35; width: var(--inspector-w); margin-right: calc(var(--inspector-w) * -1);
+  background: var(--surface); border-left: 1px solid var(--line); visibility: hidden;
+  transition: margin-right .28s var(--ease), transform .28s var(--ease), visibility 0s .28s;
 }
-.shell.has-inspector { grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--inspector-w); }
+.has-inspector .inspector { margin-right: 0; visibility: visible; transition-delay: 0s; }
 
 .inspector-bar { display: flex; align-items: center; gap: 2px; flex: none; height: var(--topbar-h); padding: 0 12px 0 20px; }
 .inspector-bar h2 { flex: 1; }
@@ -52,11 +55,11 @@
 .more textarea { margin-top: 10px; min-height: 168px; white-space: pre; overflow-x: auto; }
 .aside { padding: 10px 12px; border-radius: var(--r-sm); background: var(--hover); font-size: 12.5px; color: var(--muted); }
 
-/* The sidebar has folded away by here, which leaves room for both. */
-@media (max-width: 1000px) { .shell.has-inspector { grid-template-columns: minmax(0, 1fr) var(--inspector-w); } }
-/* A phone has room for one thing at a time. */
+/* A phone has room for one thing at a time, so there it covers the board. */
 @media (max-width: 760px) {
-  .shell.has-inspector { grid-template-columns: minmax(0, 1fr); }
-  .inspector { position: fixed; inset: 0; border-left: 0; padding-bottom: env(safe-area-inset-bottom); animation: from-right .22s var(--ease) both; }
+  .inspector {
+    position: fixed; inset: 0; width: auto; margin-right: 0; border-left: 0;
+    padding-bottom: env(safe-area-inset-bottom); transform: translateX(100%);
+  }
+  .has-inspector .inspector { transform: none; }
 }
-@keyframes from-right { from { transform: translateX(100%); } }

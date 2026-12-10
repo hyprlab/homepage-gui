@@ -8,8 +8,9 @@ sidebar, one settings window) with this app's own two colors.
 
 ## Principles
 
-- **The services are the page.** They flow across it in their sections, as they
-  do on the dashboard, with no boxes around them. Icons carry the look.
+- **The services are the page.** Each section is a column read from the top
+  down, with up to four side by side, which is how Homepage sets them out: the
+  order here is the order there. No boxes around them. Icons carry the look.
 - **Two colors, two meanings.** Both come from the app's mark. Blue is what is
   selected, and the one main action. Yellow is what has changed and isn't saved,
   shown on the very tile, section and file it belongs to. Nothing else is
@@ -19,7 +20,8 @@ sidebar, one settings window) with this app's own two colors.
 - **Undo instead of "Are you sure?"** A question is kept for what can't be taken
   back: replacing a file on disk, deleting an upload.
 - **The panel stands beside the board, never over it.** What is being edited
-  stays in view and Save stays in reach at every width but a phone's.
+  stays in view and Save stays in reach at every width but a phone's. It slides
+  in and out, and the tile that was clicked doesn't move while it does.
 - **Nothing is written that wasn't shown.** The review compares with the file on
   disk, so a dropped comment shows up there before it is saved.
 - **Errors say what happened and what to do.** Success is mostly silent: the
@@ -40,6 +42,7 @@ In `static/css/tokens.css`, per theme on `html[data-theme]`.
 | `--line`, `--line-strong` | Rules, and the borders of controls |
 | `--hover`, `--pressed`, `--raised` | A row under the pointer, the chosen row, the chosen side of a switch |
 | `--plate`, `--plate-flip` | Behind an icon, and behind a logo that would vanish on the usual plate |
+| `--gutter` | From a rail's edge to its rows; the blue bar of the chosen one sits halfway |
 | `--r-lg`, `--r-md`, `--r-sm` | Corners: windows, tiles and menus, controls |
 
 ## Stylesheets
