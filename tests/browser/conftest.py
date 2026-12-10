@@ -85,7 +85,16 @@ def start_server(config: Path):
         "DOCKER_SOCK": str(config.parent / "no-docker.sock"),
         "SECRET_KEY": "browser-tests",
     }
-    command = [sys.executable, "-m", "gunicorn", "-b", f"127.0.0.1:{port}", "--threads", "4", "app:app"]
+    command = [
+        sys.executable,
+        "-m",
+        "gunicorn",
+        "-b",
+        f"127.0.0.1:{port}",
+        "--threads",
+        "4",
+        "tests.browser.served:app",
+    ]
     process = subprocess.Popen(command, cwd=ROOT, env=env, stderr=subprocess.DEVNULL)
     url = f"http://127.0.0.1:{port}"
     for _ in range(200):
