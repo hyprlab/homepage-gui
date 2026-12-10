@@ -9,6 +9,18 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
 
 ## Unreleased
 
+### Added
+- **Edit your bookmarks too.** The **Bookmarks** tab in the header opens
+  `bookmarks.yaml` with the same tools as services: drag and drop, sorting, duplicating,
+  the icon chooser, the YAML preview and backups. The bookmark editor also has an
+  abbreviation and a category, which can be a new one. By Marc Palkowitsch (@MarcFJPA).
+- The app uses the `bookmarks.yaml` beside your `services.yaml` and creates it on the
+  first save if there isn't one. Set `BOOKMARKS_PATH` if yours is somewhere else.
+- Setup's last step also shows where `bookmarks.yaml` is and whether it can be written.
+
+### Fixed
+- The header wraps on narrow screens instead of running off the side.
+
 ## [1.3.1] - 2026-12-09
 
 ### Changed

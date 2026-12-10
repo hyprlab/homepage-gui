@@ -8,7 +8,8 @@ what each person did. When outside work lands, add both
 
 ## Code
 
-No outside contributions yet.
+- Marc Palkowitsch ([@MarcFJPA](https://github.com/MarcFJPA)): the
+  `bookmarks.yaml` editor.
 
 ## Third-party work
 
@@ -19,5 +20,5 @@ No outside contributions yet.
 - Icons are searched and previewed through [Iconify](https://iconify.design)
   and [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons); they
   belong to their projects.
-- [Homepage](https://gethomepage.dev), whose `services.yaml` this edits, is a
-  separate project and not affiliated.
+- [Homepage](https://gethomepage.dev), whose `services.yaml` and
+  `bookmarks.yaml` this edits, is a separate project and not affiliated.
