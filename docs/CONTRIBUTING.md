@@ -7,19 +7,48 @@ often as useful as a patch.
 ## Setting up
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 git config core.hooksPath tools/git-hooks     # once per clone or worktree
+tools/check.sh                                # everything CI checks
 ```
 
 Running the app from source is in
 [DOCUMENTATION.md](DOCUMENTATION.md#running-from-source).
 
-The hooks enforce the commit rules below and run the documentation check.
-Without `core.hooksPath` they silently do nothing, so set it in every clone
-and every worktree.
+The hooks enforce the commit rules below and run the quick checks before
+every commit. Without `core.hooksPath` they silently do nothing, so set it in
+every clone and every worktree.
 
 To try a change the way it will run in production, rebuild the container:
 `tools/redeploy.sh`.
+
+## Checks
+
+`tools/check.sh` runs what CI runs, in the same order, so passing locally and
+passing in CI mean the same thing. `--fast` leaves out Docker; a stage can be
+run alone (`tools/check.sh static`).
+
+| Stage | What it runs |
+| --- | --- |
+| `static` | `ruff check`, `ruff format --check`, `tools/check-code.py`, `tools/check-docs.py`, and the commit message hook over the commits not yet on `origin/main` |
+| `tests` | `pytest` |
+| `image` | `docker build` |
+
+The pre-commit hook runs the `static` checks but the commit messages, in
+under a second or two.
+
+**The budgets** are in `pyproject.toml` under `[tool.homepage-gui.checks]`: no
+file over 300 lines of Python, JavaScript, CSS or shell, or 200 of a template;
+no function over 50 lines or complexity 10; no block of 6 lines repeated in
+two places. A file near its budget is split by concern, not by line number. An
+exception is an entry in that table with its reason, and the checker refuses
+one without. Raising a budget also means changing `tests/test_check_code.py`,
+which pins them, so it can't happen in passing.
+
+`app.py`, `discovery.py`, `icon_cache.py`, `static/js/app.js`,
+`static/css/style.css` and two templates are older than the budgets and are
+listed as exceptions. Put new code in a new module where it can go, and remove
+an entry when its file is split.
 
 ## Commits
 
@@ -101,19 +130,25 @@ changelog, so a skipped section is a gap users see.
 
 ## Code
 
+- Reuse before writing: look for the helper before writing a second copy, and
+  extract one on the second use of a pattern.
 - Match what is there: Flask routes in `app.py`, the `{"error": "..."}` shape
   for JSON failures, and the wrapped `fetch` in `static/js/app.js` for every
   call, which adds the CSRF header and handles an expired session.
-- `services.yaml` is only ever written through `yaml_store`, which validates,
-  backs up and writes atomically. Never write it any other way.
-- Unknown keys in `services.yaml` survive a round trip. A change that drops or
-  rewrites something the user wrote by hand is a bug, however tidy.
+- `services.yaml` and `bookmarks.yaml` are only ever written through
+  `yaml_store`, which validates, backs up and writes atomically. Never write
+  them any other way.
+- Whatever the user wrote by hand in either file survives a round trip
+  (`tests/test_yaml_model.py`). A change that drops or rewrites it is a bug,
+  however tidy.
 - Anything the user typed is rendered with Jinja's escaping or `textContent`,
   never `|safe` or `innerHTML`.
 - A change an existing install can't take without help (a renamed environment
   variable, a moved `DATA_DIR` file, a changed port) is a MAJOR release.
 - User-facing failures say what happened and what to do, in a sentence.
-- Rebuild and run the app (`tools/redeploy.sh`) before saying something works.
+- `tools/check.sh --fast` before committing, the full `tools/check.sh` before
+  calling a change done, and rebuild and run the app (`tools/redeploy.sh`)
+  before saying something works.
 
 ## Credit
 

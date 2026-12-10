@@ -1,0 +1,69 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = [
+    # Flask-Login 0.6.3 calls datetime.utcnow(); not ours to fix.
+    "ignore:datetime.datetime.utcnow:DeprecationWarning:flask_login",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+extend-exclude = ["temp"]
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle, isort, bugbear, pyupgrade, simplify. Complexity is
+# tools/check-code.py's, which has the exceptions below.
+select = ["F", "E", "W", "I", "B", "UP", "SIM"]
+# UP031 and SIM105: this code formats with % and passes on except throughout,
+# from before these checks.
+ignore = ["SIM300", "UP031", "SIM105"]
+
+[tool.ruff.lint.pycodestyle]
+# The formatter writes to line-length; this leaves room for what it can't split.
+max-line-length = 120
+
+[tool.homepage-gui.checks]
+# What tools/check-code.py enforces, on every commit (tools/git-hooks/pre-commit),
+# in CI. Raising a budget or adding an
+# exception is an edit here, in the open; never a skip in the code.
+# Every tracked file of a type it reads, wherever it is.
+paths = ["."]
+max_function_lines = 50
+max_complexity = 10
+# A block this many normalized lines long, found twice, is duplication. CSS
+# counts declarations, one per line.
+duplicate_lines = 6
+
+[tool.homepage-gui.checks.max_lines]
+py = 300
+js = 300
+css = 300
+html = 200
+sh = 300
+
+[tool.homepage-gui.checks.exceptions]
+# "path" (over its line budget), "path:function" (over a function budget) or
+# "path:duplicates" (left out of the duplicate search) = "why". The files here
+# were over budget when the checks arrived. New code goes in a new module where
+# it can, and an entry goes away when its file is split.
+"app.py" = "Predates the budgets"
+"discovery.py" = "Predates the budgets"
+"discovery.py:docker_survey" = "Predates the budgets"
+"discovery.py:scan_for_services" = "Predates the budgets"
+"discovery.py:detect" = "Predates the budgets"
+"icon_cache.py" = "Predates the budgets"
+"static/css/style.css" = "Predates the budgets"
+"static/js/app.js" = "Predates the budgets"
+"static/js/app.js:resolveIcon" = "Predates the budgets"
+"static/js/app.js:init" = "Predates the budgets"
+"static/js/connection.js:renderList" = "Predates the budgets"
+"static/js/connection.js:renderSelectionNote" = "Predates the budgets"
+"static/js/connection.js:save" = "Predates the budgets"
+"templates/index.html" = "Predates the budgets"
+"templates/setup.html" = "Predates the budgets"
+"static/js/app.js:(arrow)" = "The whole file is one function, and predates the budgets"
+"static/js/connection.js:(arrow)" = "The whole file is one function, and predates the budgets"
+"templates/setup.html:(anonymous)" = "The wizard's script is one function, and predates the budgets"
+"templates/login.html:duplicates" = "Shares its <head> with the other pages; there is no base template"
+"templates/setup.html:duplicates" = "Shares its <head> with the other pages; there is no base template"

@@ -1,12 +1,14 @@
 name: CI
 
+# Each job runs one stage of tools/check.sh, so CI and a local run check the
+# same things the same way.
 on:
   push:
     branches: [main, "stable-*"]
   pull_request:
 
 jobs:
-  check:
+  static:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,21 +17,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Documentation
-        run: python tools/check-docs.py
-      - name: Commit messages
-        if: github.event_name == 'pull_request'
-        run: |
-          # Every commit in the pull request must pass the same hook the
-          # maintainer's clone runs.
-          status=0
-          for sha in $(git rev-list --no-merges ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}); do
-            git log -1 --format=%B "$sha" > /tmp/msg
-            if ! python tools/git-hooks/commit-msg /tmp/msg; then
-              echo "::error::$(git log -1 --format='%h %s' "$sha")"
-              status=1
-            fi
-          done
-          exit $status
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Ruff, code shape, documentation, commit messages
+        run: tools/check.sh static
+        env:
+          # A pull request's commits, or the commits a push brought: the hook
+          # can be skipped with --no-verify, this can't.
+          CHECK_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+  tests:
+    needs: static
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Tests
+        run: tools/check.sh tests
+
+  image:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: Image builds
-        run: docker build -t ci-check .
+        run: tools/check.sh image

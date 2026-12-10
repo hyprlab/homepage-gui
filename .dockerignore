@@ -14,6 +14,9 @@ temp/
 .github/
 LICENSE
 tools/
+tests/
+pyproject.toml
+requirements-dev.txt
 assets/
 data/
 docs/
