@@ -37,6 +37,8 @@ of these sections.
 - **A list layout**, beside the tiles, with descriptions and addresses in columns.
 - **Logos that match the name** are offered as you type it, for anything without an icon.
 - **Compare a backup** with the file as it is now before restoring it.
+- **A reminder to restart Homepage after uploading an icon**, at the foot of the sidebar. It
+  restarts Homepage for you, and goes away once Homepage has restarted.
 - Drop a service on a section in the sidebar to move it there.
 - Drag a whole section by its heading to change the order, as tiles or as a list.
 - Keyboard shortcuts for everything, listed under Settings > Shortcuts.

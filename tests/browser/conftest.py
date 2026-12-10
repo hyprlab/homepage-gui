@@ -175,7 +175,7 @@ class Site:
 
 @pytest.fixture
 def site(server, browser):
-    for old in server["config"].rglob("*.yaml"):
+    for old in [*server["config"].rglob("*.yaml"), *(server["config"].parent / "icons").glob("*.*")]:
         old.unlink()
     plain = {
         "title": "",
@@ -188,6 +188,7 @@ def site(server, browser):
         "replace": True,
     }
     assert server["http"].post(server["url"] + "/api/dashboard", json={**plain, "style": {}}).ok
+    assert server["http"].delete(server["url"] + "/api/homepage/waiting").ok
     site = Site(server, browser)
     yield site
     for context in browser.contexts:

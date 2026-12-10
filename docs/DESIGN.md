@@ -88,6 +88,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
 | `topbar`, `save`, `review`, `diff` | Finding, saving and seeing the changes |
+| `restart` | Restarting Homepage, and the tile that says when to |
 | `settings`, `homepage`, `backups`, `updates`, `finder` | The settings window |
 | `api`, `dom`, `toast`, `menu`, `windows`, `keyboard`, `preferences` | Shared parts |
 

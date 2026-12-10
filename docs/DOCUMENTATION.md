@@ -272,8 +272,10 @@ services:
 
 The icon chooser takes PNG and SVG files, from its **Upload** button or dropped
 anywhere on the results, and keeps them under **Your uploads**. Homepage only
-reads `public/icons` at startup, so a new upload needs a Homepage restart: the
-message after an upload offers one, and so does Settings > Homepage.
+reads `public/icons` at startup, so a new upload needs a Homepage restart. A tile
+at the foot of the sidebar offers one for as long as there are icons waiting for
+it, and goes away once Homepage has restarted, from here or any other way. You
+can also restart it in Settings > Homepage.
 
 The Docker socket mount does two jobs: it lets the app restart Homepage, and
 it lets the setup wizard identify your Homepage container and its config

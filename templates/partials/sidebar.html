@@ -20,6 +20,15 @@
     <button class="iconbtn iconbtn--small" id="add-section">{{ icon("plus") }}</button>
   </div>
   <div class="sections scrolls" id="sections" role="group" aria-labelledby="sections-title"></div>
+  <div class="waiting" id="waiting" role="status" hidden>
+    <span class="plate" id="waiting-icon" aria-hidden="true"></span>
+    <div class="waiting-words">
+      <strong id="waiting-title"></strong>
+      <span class="note" id="waiting-note"></span>
+    </div>
+    <button class="iconbtn iconbtn--small" id="waiting-close" aria-label="Dismiss" title="Dismiss">{{ icon("close") }}</button>
+    <button class="btn btn--small" id="waiting-restart">{{ icon("refresh") }}Restart Homepage</button>
+  </div>
   <div class="account">
     <span class="avatar" aria-hidden="true">{{ current_user.display_name[0]|upper }}</span>
     <div class="who" title="Signed in as {{ current_user.username }}">

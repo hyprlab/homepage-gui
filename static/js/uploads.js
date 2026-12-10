@@ -1,7 +1,7 @@
 /* A person's own icon files: listing, adding and deleting them. */
 import { api } from "./api.js";
 import { $, plural } from "./dom.js";
-import { restartHomepage } from "./restart.js";
+import { lookForWaiting, restartHomepage } from "./restart.js";
 import { toast, toastError } from "./toast.js";
 import { ask } from "./windows.js";
 
@@ -24,7 +24,8 @@ export async function deleteUpload(name) {
     title: `Delete ${name}?`, text: "Anything on your dashboard that uses it will lose its icon.", action: "Delete", danger: true,
   });
   if (!sure) return false;
-  return api(`/api/icons/${encodeURIComponent(name)}`, { method: "DELETE" }).then(() => true, (err) => { toastError(err); return false; });
+  return api(`/api/icons/${encodeURIComponent(name)}`, { method: "DELETE" })
+    .then(() => { lookForWaiting(); return true; }, (err) => { toastError(err); return false; });
 }
 
 // Files from the button, or dropped anywhere on the chooser.
@@ -32,7 +33,7 @@ export function watchUploads(done) {
   const main = $("#chooser-main");
   const zone = $("#dropzone");
   const input = $("#upload-input");
-  const send = (files) => upload(files).then(done).catch(toastError);
+  const send = (files) => upload(files).then(done).catch(toastError).finally(lookForWaiting);
   const hasFiles = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes("Files");
 
   $("#upload-button").addEventListener("click", () => input.click());

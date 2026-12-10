@@ -183,7 +183,9 @@ class Docker:
     def restart(self, name, timeout=5):
         status, body = self.request("POST", "/containers/%s/restart?t=%d" % (name, timeout))
         if status == 404:
-            raise DockerError("Container '%s' not found." % name)
+            raise DockerError(
+                "There is no container called '%s'. Set Homepage's in Settings > Homepage." % name
+            )
         if status != 204:
             raise DockerError("Docker API returned %s: %s" % (status, body.decode("utf-8", "replace")))
 

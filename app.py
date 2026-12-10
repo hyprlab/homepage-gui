@@ -29,6 +29,7 @@ import updates
 from dashboard import Dashboard
 from files_api import FileApi
 from former_name import kept
+from homepage_restart import HomepageRestart
 from icon_cache import IconCache, RateLimited
 from icons import icon, icon_sprite
 from models import User, db
@@ -213,11 +214,6 @@ icons_cache = IconCache(ICON_CACHE_DIR, max_icons=ICON_CACHE_MAX)
 docker = discovery.Docker(DOCKER_SOCK)
 
 
-def restart_homepage():
-    """Restart the Homepage container via the Docker Engine API."""
-    docker.restart(homepage_container())
-
-
 @app.context_processor
 def inject_static_version():
     """Append a ?v=<mtime> query to static URLs so browsers re-fetch on change."""
@@ -333,6 +329,8 @@ app.config.update(APP_VERSION=APP_VERSION, SOURCE_URL=SOURCE_URL)
 app.register_blueprint(updates.bp)
 dashboard = Dashboard(services_path, settings)
 app.register_blueprint(dashboard.blueprint())
+homepage_restart = HomepageRestart(docker, homepage_container, settings, ICONS_DIR)
+app.register_blueprint(homepage_restart.blueprint())
 app.register_blueprint(dashboard_style.blueprint(dashboard.folder, DATA_DIR))
 app.register_blueprint(services_api.blueprint("/api/config", "/api"))
 app.register_blueprint(bookmarks_api.blueprint("/api/bookmarks", "/api/bookmarks"))
@@ -598,6 +596,7 @@ def upload_icon():
 
     name = _unique_icon_name(cleaned)
     f.save(os.path.join(ICONS_DIR, name))
+    homepage_restart.added(name)
     return jsonify({"ok": True, "name": name, "ref": "/icons/%s" % name})
 
 
@@ -619,15 +618,6 @@ def serve_icon(name):
     if not safe or not os.path.isfile(os.path.join(ICONS_DIR, safe)):
         abort(404)
     return send_from_directory(ICONS_DIR, safe)
-
-
-@app.route("/api/homepage/restart", methods=["POST"])
-def homepage_restart():
-    try:
-        restart_homepage()
-        return jsonify({"ok": True})
-    except RuntimeError as exc:
-        return jsonify({"error": str(exc)}), 503
 
 
 @app.route("/api/download", methods=["GET"])
