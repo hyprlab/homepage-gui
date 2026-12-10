@@ -38,11 +38,11 @@ version lives in one place, `APP_VERSION` in `app.py`, and the newest
 ### The 1.x and 0.x numbers
 
 The first releases were numbered 1.0.0 to 1.1.2 (June 2026). The line then
-restarted at 0.1.3 and ran to 0.4.1. Their tags, releases and images all
-exist, so the next release is **1.2.0**, above every number already used, and
-numbering carries on from there. `tools/next-version.sh` bumps from the
-highest released version, so it gets this right by itself. `check-docs.py`
-leaves the 1.x changelog sections where they fall in time.
+restarted at 0.1.3 and ran to 0.4.1. Their tags, releases and images all exist,
+so numbering carried on from 1.2.0, above every number already used.
+`tools/next-version.sh` bumps from the highest released version, so it gets
+this right by itself. `check-docs.py` leaves the 1.x changelog sections where
+they fall in time.
 
 Commits before 1.2.0 predate these rules and are not Conventional Commits;
 the tools only read commits since the last tag, so that doesn't matter.
@@ -69,8 +69,8 @@ the tools only read commits since the last tag, so that doesn't matter.
 ## Before any release
 
 - `python3 tools/check-docs.py` passes. A release does not go out while it fails.
-- The test suite passes, once there is one (`prepare-release.sh` runs it when
-  `tests/` exists).
+- `tools/check.sh` passes (`prepare-release.sh` runs the docs check, and the
+  tests on the release as it will be tagged).
 - The changelog entries are written in the project's prose style
   ([CONTRIBUTING.md](CONTRIBUTING.md#prose-style)): what changed, from the
   user's side, factual, no marketing and no emoji.
@@ -88,7 +88,7 @@ tools/prepare-release.sh               # version from next-version.sh
 ```
 
 That runs the docs check, turns `## Unreleased` into a dated `## [X.Y.Z]`
-section, sets `APP_VERSION`, commits `chore(release): X.Y.Z`, tags it, and
+section, sets `APP_VERSION`, runs the tests, commits `chore(release): X.Y.Z`, tags it, and
 stops. Nothing is pushed.
 
 ## Publish
@@ -99,13 +99,14 @@ Shipping is two separate steps: GitHub (commit, tag, release) and Docker Hub
 ```sh
 git push origin main vX.Y.Z
 tools/release-notes.sh X.Y.Z > /tmp/notes-X.Y.Z.md
+# shorten every line in the notes file now: see "Release notes"
 gh release create vX.Y.Z --title "vX.Y.Z" --notes-file /tmp/notes-X.Y.Z.md
 tools/publish-image.sh X.Y.Z
 docker compose pull && docker compose up -d     # the maintainer's own instance
 ```
 
 The release title is the version and nothing else: no name, no tagline. The
-body is that version's changelog section plus the generated list of commits;
+body is short lists and a compare link, as in [Release notes](#release-notes);
 never hand `CHANGELOG.md` itself to `gh release create`. There is no separate
 release-notes file: the changelog is the single record.
 
@@ -126,6 +127,44 @@ that can't ship yet.
 4. Publish as above, pushing `stable-X.Y` instead of `main`.
 5. Merge `stable-X.Y` back into `main`, so the changelog entry survives.
 6. Never delete a `stable-X.Y` branch: patch commits may exist only there.
+
+## Release notes
+
+`tools/release-notes.sh` prints a draft: the version's changelog section under
+the release headings, and a compare link. Before `gh release create`, shorten
+every line in the file to a few words and its issue. The changelog keeps its
+full sentences; the release page does not repeat them.
+
+```
+### New features:
+
+- Editor for bookmarks - (#12)
+- Duplicate button on service cards - (#15)
+
+### Changes:
+
+- Icon sources in a sidebar
+
+### Fixes:
+
+- header running off narrow screens - (#18)
+
+### Translations:
+
+- Polish by [Name](https://github.com/login)
+
+---
+
+**Full changelog:** [v1.3.1...v1.4.0](https://github.com/hyprlab/homepage-gui/compare/v1.3.1...v1.4.0)
+```
+
+- Features start with a capital; fixes are lower case and name the bug that
+  is gone. The issue, if any, ends the line as ` - (#N)`.
+- Drop a heading with nothing under it. No introduction, no closing line, and
+  no bold except the `Full changelog:` label.
+- No list of commits: the compare link shows them.
+- An `@` only for people whose code, art or translation is in the release;
+  translators are credited by a link on their name.
 
 ## The Releases page
 

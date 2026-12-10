@@ -34,13 +34,19 @@ if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
     exit 1
 fi
 
-echo "==> docs and tests"
+echo "==> docs"
 python3 tools/check-docs.py
-if [ -d tests ]; then
-    if [ -x .venv/bin/python ]; then .venv/bin/python -m pytest -q; else python3 -m pytest -q; fi
-fi
 
 tools/bump-version.sh "$VERSION"
+
+# The tests run on the release as it will be tagged, changelog section and all.
+echo "==> tests, on the release as it will ship"
+if [ -x .venv/bin/python ]; then py=.venv/bin/python; else py=python3; fi
+if ! "$py" -m pytest -q; then
+    echo "Tests failed on v$VERSION as it would ship; nothing is committed." >&2
+    echo "Back out with: git checkout -- CHANGELOG.md $INIT" >&2
+    exit 1
+fi
 
 git add CHANGELOG.md "$INIT"
 git commit -q -m "chore(release): $VERSION"
