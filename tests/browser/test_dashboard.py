@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import PHONE, START, drag, held, names, saved, tile
+from .conftest import PHONE, START, drag, held, keep, names, saved, tile
 
 NESTED = """---
 - Media:
@@ -64,9 +64,10 @@ def test_what_cannot_be_saved_is_marked(page):
     expect(page.locator(".dash-tile .fresh:visible")).to_have_count(1)
     page.click("#save-state")
     expect(page.locator("#dashboard")).to_be_visible()
+    page.click("#draft-save")
     expect(page.locator("#name-error")).to_have_text("Give this service a name.")
     page.fill("#f-name", "Plex 2")
-    saved(page)
+    keep(page)
     expect(page.locator(".dash-tile .fresh:visible")).to_have_count(0)
 
 

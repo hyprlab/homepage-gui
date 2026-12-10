@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import PHONE, answer_icons, names, saved, start_server, tile
+from .conftest import PHONE, answer_icons, keep, names, saved, start_server, tile
 
 PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360f8cf50"
@@ -26,7 +26,7 @@ def test_choose_an_icon(site, page):
     results.first.click()
     expect(page.locator("#chooser")).to_be_hidden()
     expect(page.locator("#f-icon")).to_have_value("plex.svg")
-    saved(page)
+    keep(page)
     assert site.read()[0]["Media"][0]["Plex"]["icon"] == "plex.svg"
 
 
@@ -68,7 +68,7 @@ def test_upload_use_and_delete_an_icon(site, page):
 def test_compare_and_restore_a_backup(site, page):
     tile(page, "Plex").click()
     page.fill("#f-name", "Plex Media Server")
-    saved(page)
+    keep(page)
     page.click(".sidebar [data-settings]")
     page.click("#tab-backups")
     page.locator("#backups-list").get_by_text("Compare").first.click()
@@ -154,8 +154,9 @@ def test_on_a_phone(site):
     tile(page, "Router").tap()
     assert page.locator("#inspector").bounding_box()["width"] == PHONE["width"]
     page.fill("#f-description", "Hall cupboard")
-    page.tap("#inspector-close")
+    page.tap("#draft-save")
     saved(page)
+    page.tap("#inspector-close")
     assert "Hall cupboard" in site.text()
     page.tap("#menu-open")
     page.tap(".sidebar [data-settings]")

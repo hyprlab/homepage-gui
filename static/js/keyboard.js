@@ -1,8 +1,9 @@
 /* Keys that work from anywhere, and moving about the board without a mouse. */
 import { addItem, deleteItem, duplicateItem, nudgeItem } from "./actions.js";
 import { tileOf } from "./board.js";
+import { arranged } from "./drafts.js";
 import { $, $$ } from "./dom.js";
-import { save } from "./save.js";
+import { keepDraft } from "./save.js";
 import { app, redo, select, undo, unsaved } from "./store.js";
 import { closeStyler } from "./styler.js";
 import { setFilter } from "./topbar.js";
@@ -30,6 +31,7 @@ function tileKey(e, tile) {
   if (e.key.startsWith("Arrow")) {
     if (e.altKey) {
       select(id);
+      arranged(id);
       nudgeItem(e.key);
       focusTile(id);
       tileOf(id).scrollIntoView({ block: "nearest" });
@@ -49,7 +51,7 @@ function tileKey(e, tile) {
 
 function commandKey(e) {
   const key = e.key.toLowerCase();
-  if (key === "s") { save(); return true; }
+  if (key === "s") { keepDraft(); return true; }
   // Over a field the browser's own undo would only know that field.
   if (key === "z") { (e.shiftKey ? redo : undo)(); return true; }
   if (key === "y") { redo(); return true; }

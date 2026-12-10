@@ -2,22 +2,58 @@
 
 from playwright.sync_api import expect
 
-from .conftest import held, names, saved, tile
+from .conftest import START, drag, held, keep, names, saved, tile
 
 
-def test_a_change_is_saved_by_itself_and_changes_only_that(site, page):
-    expect(page.get_by_role("button", name="Save", exact=True)).to_have_count(0)
+def test_what_the_panel_changes_waits_for_its_save(site, page):
+    before = site.text()
     tile(page, "Printer").click()
+    expect(page.locator("#draft-bar")).to_be_hidden()
     page.fill("#f-description", "Upstairs")
-    expect(page.locator("#save-state")).to_have_text("Saved")
+    page.fill("#f-href", "http://printer.home")
+    expect(tile(page, "Printer")).to_contain_text("Upstairs")
+    expect(page.locator("#draft-bar")).to_be_visible()
+    page.wait_for_timeout(900)
+    assert site.text() == before
+    keep(page)
+    expect(page.locator("#draft-bar")).to_be_hidden()
     assert site.read()[1]["Network"][1] == {
-        "Printer": {"href": "http://printer.lan", "description": "Upstairs"}
+        "Printer": {"href": "http://printer.home", "description": "Upstairs"}
     }
     assert site.read()[0]["Media"][0]["Plex"]["widget"] == {"type": "plex", "key": "abc"}
-    expect(page.locator("#save-state")).to_be_hidden()
 
 
-def test_deleting_moving_and_undoing_are_saved_too(site, page):
+def test_discard_puts_it_back_and_can_be_undone(site, page):
+    tile(page, "Sonarr").click()
+    page.fill("#f-name", "Sonarr 4")
+    page.select_option("#f-section", label="Network")
+    assert names(page)[1][1] == ["Router", "Printer", "Sonarr 4"]
+    page.click("#draft-discard")
+    assert names(page) == START
+    expect(page.locator("#f-name")).to_have_value("Sonarr")
+    page.click("#undo")
+    assert names(page)[1][1] == ["Router", "Printer", "Sonarr 4"]
+    keep(page)
+    assert list(site.read()[1]["Network"][2]) == ["Sonarr 4"]
+
+
+def test_arranging_saves_itself_and_leaves_a_draft_alone(site, page):
+    tile(page, "Plex").click()
+    page.fill("#f-description", "Not yet")
+    drag(page, tile(page, "Printer"), tile(page, "Router"))
+    saved(page)
+    assert [list(s)[0] for s in site.read()[1]["Network"]] == ["Printer", "Router"]
+    assert "Not yet" not in site.text()
+    # The draft itself, dragged: its place is saved, what was typed isn't.
+    drag(page, tile(page, "Plex"), tile(page, "Sonarr"), below=True)
+    saved(page)
+    assert [list(s)[0] for s in site.read()[0]["Media"]] == ["Sonarr", "Plex"]
+    assert "Not yet" not in site.text()
+    keep(page)
+    assert site.read()[0]["Media"][1]["Plex"]["description"] == "Not yet"
+
+
+def test_deleting_duplicating_and_undoing_save_themselves(site, page):
     tile(page, "Sonarr").click()
     page.click("#item-delete")
     saved(page)
@@ -25,68 +61,82 @@ def test_deleting_moving_and_undoing_are_saved_too(site, page):
     page.click(".toast button")
     saved(page)
     assert "Sonarr" in site.text()
-    tile(page, "Sonarr").click()
-    page.select_option("#f-section", label="Network")
+    tile(page, "Plex").click()
+    page.click("#item-duplicate")
     saved(page)
-    assert list(site.read()[1]["Network"][2]) == ["Sonarr"]
-    page.keyboard.press("Control+z")
-    saved(page)
-    assert list(site.read()[0]["Media"][1]) == ["Sonarr"]
+    assert "Plex (copy)" in site.text()
+
+
+def test_a_draft_left_behind_is_marked(site, page):
+    tile(page, "Printer").click()
+    page.fill("#f-description", "Upstairs")
+    expect(tile(page, "Printer").locator(".fresh")).to_be_visible()
+    page.keyboard.press("Escape")
+    held(page)
+    page.click("#save-state")
+    expect(page.locator("#f-description")).to_have_value("Upstairs")
+    expect(page.locator(".toast")).to_contain_text("Press Save in the panel")
+    keep(page)
+    expect(tile(page, "Printer").locator(".fresh")).to_be_hidden()
+    assert "Upstairs" in site.text()
 
 
 def test_both_files(site, page):
     tile(page, "Printer").click()
     page.fill("#f-description", "Upstairs")
+    keep(page)
     page.click(".navlist [data-kind=bookmarks]")
     tile(page, "GitHub").click()
     page.fill("#f-description", "Code")
+    page.keyboard.press("Control+s")
     saved(page)
     assert "Upstairs" in site.text() and "Code" in site.text("bookmarks")
 
 
 def test_leaving_at_once_loses_nothing(site, page):
     tile(page, "Printer").click()
-    page.fill("#f-description", "Upstairs")
+    page.click("#item-delete")
     page.reload()
-    expect(tile(page, "Printer")).to_contain_text("Upstairs")
-    assert "Upstairs" in site.text()
+    expect(tile(page, "Router")).to_be_visible()
+    assert "Printer" not in site.text()
 
 
 def test_typing_on_while_it_saves(site, page):
-    page.route("**/api/config", lambda route: (page.wait_for_timeout(300), route.continue_()))
     tile(page, "Printer").click()
-    page.locator("#f-description").press_sequentially("Upstairs, by the window, on the left", delay=60)
+    page.fill("#f-description", "Upstairs")
+    page.click("#draft-save")
+    page.locator("#f-description").press_sequentially(", by the window", delay=60)
     saved(page)
-    expect(page.locator("#f-description")).to_have_value("Upstairs, by the window, on the left")
-    assert site.read()[1]["Network"][1]["Printer"]["description"] == "Upstairs, by the window, on the left"
+    assert site.read()[1]["Network"][1]["Printer"]["description"] == "Upstairs"
+    expect(page.locator("#draft-bar")).to_be_visible()
+    keep(page)
+    assert site.read()[1]["Network"][1]["Printer"]["description"] == "Upstairs, by the window"
 
 
 def test_it_tries_again_when_the_server_is_back(site, page):
     page.route("**/api/config", lambda route: route.abort())
     tile(page, "Printer").click()
-    page.fill("#f-description", "Upstairs")
+    page.click("#item-delete")
     held(page)
     expect(page.locator(".toast")).to_contain_text("Can't reach the server")
-    expect(tile(page, "Printer").locator(".fresh")).to_be_visible()
     page.unroute("**/api/config")
     page.click("#save-state")
     saved(page)
-    expect(tile(page, "Printer").locator(".fresh")).to_be_hidden()
-    assert "Upstairs" in site.text()
+    assert "Printer" not in site.text()
 
 
 def test_nothing_is_drawn_again_under_a_drag(site, page):
-    tile(page, "Plex").click()
-    page.fill("#f-description", "Films")
+    tile(page, "Sonarr").click()
+    page.click("#item-delete")
     box = tile(page, "Router").bounding_box()
     page.mouse.move(box["x"] + 20, box["y"] + 20)
     page.mouse.down()
     page.mouse.move(box["x"] + 40, box["y"] + 40, steps=5)
     page.wait_for_timeout(900)
-    assert "description: Films\n" not in site.text()
+    assert "Sonarr" in site.text()
     page.mouse.up()
     saved(page)
-    assert "description: Films\n" in site.text()
+    assert "Sonarr" not in site.text()
 
 
 def test_a_round_of_changes_makes_one_backup(site, page):
@@ -96,7 +146,7 @@ def test_a_round_of_changes_makes_one_backup(site, page):
     tile(page, "Plex").click()
     for text in ("One", "Two", "Three"):
         page.fill("#f-description", text)
-        saved(page)
+        keep(page)
     assert count() == before + 1
     newest = max(folder.glob("services-*"), key=lambda path: path.name)
     assert "Films and series" in newest.read_text()
@@ -106,6 +156,7 @@ def test_a_change_on_disk_is_never_overwritten_quietly(site, page):
     site.write("services", site.text().replace("Printer", "Plotter"))
     tile(page, "Plex").click()
     page.fill("#f-description", "Mine")
+    page.click("#draft-save")
     expect(page.locator("#ask-title")).to_contain_text("changed by something else")
     page.click("#ask-no")
     expect(tile(page, "Plotter")).to_be_visible()
@@ -121,6 +172,7 @@ def test_or_it_is_replaced_and_kept_in_the_backups(site, page):
     site.write("services", site.text().replace("Printer", "Plotter"))
     tile(page, "Plex").click()
     page.fill("#f-description", "Mine")
+    page.click("#draft-save")
     page.click("#ask-yes")
     saved(page)
     assert "Mine" in site.text() and "Plotter" not in site.text()
@@ -132,7 +184,7 @@ def test_losing_comments_is_said(site):
     site.write("services", "# Mine, by hand\n" + site.text())
     page = site.open()
     tile(page, "Plex").click()
-    page.fill("#f-description", "Films")
+    page.click("#item-duplicate")
     expect(page.locator(".toast")).to_contain_text("Comments in services.yaml can't be kept")
 
 
@@ -146,12 +198,12 @@ def test_a_bookmark_needs_an_address(site):
     page = site.open("/?view=bookmarks")
     page.click("#add-item")
     page.keyboard.type("Nowhere")
-    held(page)
-    page.click("#save-state")
+    page.click("#draft-save")
     expect(page.locator("#href-error")).to_have_text("A bookmark needs an address.")
+    saved(page)
     assert "Nowhere" not in site.text("bookmarks")
     page.fill("#f-href", "https://example.com")
-    saved(page)
+    keep(page)
     assert site.read("bookmarks")[0]["Developer"][1] == {"Nowhere": [{"href": "https://example.com"}]}
 
 
@@ -163,10 +215,10 @@ def test_other_settings_are_yaml_and_checked(site, page):
     page.fill("#f-more", "href: http://elsewhere")
     expect(page.locator("#more-error")).to_contain_text("has its own field")
     page.fill("#f-description", "Films")
-    saved(page)
+    keep(page)
     assert site.read()[0]["Media"][0]["Plex"]["widget"] == {"type": "plex", "key": "abc"}
     page.fill("#f-more", "server: docker\ncontainer: plex")
-    saved(page)
+    keep(page)
     assert site.read()[0]["Media"][0]["Plex"] == {
         "href": "http://plex.lan:32400",
         "description": "Films",
@@ -190,7 +242,7 @@ def test_hand_written_oddities_survive(site):
     expect(page.locator("#f-href")).to_be_hidden()
     tile(page, "Empty").click()
     page.fill("#f-name", "Full")
-    saved(page)
+    keep(page)
     before[2]["Two"] = [{"Full": before[2]["Two"][0]["Empty"]}]
     assert site.read() == before
 
@@ -203,7 +255,7 @@ def test_a_missing_file_is_started(site):
     page.get_by_label("Add a bookmark here").click()
     page.keyboard.type("News")
     page.fill("#f-href", "https://news.example")
-    saved(page)
+    keep(page)
     assert site.read("bookmarks") == [{"Reading": [{"News": [{"href": "https://news.example"}]}]}]
 
 
@@ -219,6 +271,7 @@ def test_signing_out_elsewhere_loses_nothing(site, page):
     tile(page, "Plex").click()
     page.context.clear_cookies()
     page.fill("#f-description", "Kept")
+    page.click("#draft-save")
     expect(page.locator(".toast")).to_contain_text("Your changes are still here")
     with page.context.expect_page() as opened:
         page.click(".toast button")

@@ -231,6 +231,12 @@ def saved(page):
     page.wait_for_selector("html[data-work=saved]")
 
 
+def keep(page):
+    """Save in the panel, and wait until it is written."""
+    page.click("#draft-save")
+    saved(page)
+
+
 def held(page):
     """Something is in the way of writing it."""
     page.wait_for_selector("html[data-work=held]")

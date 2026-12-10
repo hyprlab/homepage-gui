@@ -9,6 +9,12 @@ of these sections.
 
 ## Unreleased
 
+### Changed
+- **What you change in a service's panel waits for Save.** It shows on the page as you
+  type, and Save at the foot of the panel writes it, or Discard puts it back. Arranging,
+  deleting, duplicating and undoing still save themselves. If you leave the panel with
+  changes in it, they are kept and marked until you save or discard them.
+
 ## [2.2.1] - 2026-12-10
 
 ### Fixed

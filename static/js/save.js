@@ -1,10 +1,13 @@
-/* Writing to disk. There is no Save: every change is written by itself, a moment
- * after the last one. What can't be written yet is held, and the bar says so. */
+/* Writing to disk. Arranging, deleting and undoing are written by themselves, a
+ * moment after the last change; what the panel changed waits for its Save
+ * (drafts.js). What can't be written yet is held, and the bar says so. */
 import { api } from "./api.js";
 import { tileOf } from "./board.js";
+import { compare } from "./compare.js";
 import { $ } from "./dom.js";
+import { commitDraft, draftIds, forWrite, isDraft } from "./drafts.js";
 import { problemWith, showProblem } from "./inspector.js";
-import { app, changed, editItem, onChange, show, unsaved } from "./store.js";
+import { app, changed, doc, editItem, onChange, selected, show } from "./store.js";
 import { toast, toastError } from "./toast.js";
 import { ask } from "./windows.js";
 
@@ -19,13 +22,19 @@ let held = null;         // { text } of what is in the way, with { d, id } or { 
 
 export const isHeld = () => !!held;
 
+// Whether a file has something to write: what it would be differs from what it is.
+const writable = (d) => d.loaded && compare(d.saved, forWrite(d)).count > 0;
+const withWork = () => Object.values(app.docs).filter(writable);
+export const hasWork = () => withWork().length > 0;
+
 // ————— What can't be written —————
 
 // The first thing Homepage would choke on, among what is about to be written
 // anew. What was already in the file isn't ours to refuse.
 function problemIn(d) {
-  const marks = d.changes();
-  for (const group of d.groups) {
+  const groups = forWrite(d);
+  const marks = compare(d.saved, groups);
+  for (const group of groups) {
     if (marks.groups.has(group.id) && !group.name.trim()) return { d, text: `A ${d.cfg.group} needs a name.`, gid: group.id };
     const item = group.items.find((x) => marks.items.has(x.id) && problemWith(x, d.cfg));
     if (item) return { d, id: item.id, text: problemWith(item, d.cfg).text };
@@ -58,14 +67,13 @@ export function resolve() {
 const comments = (text) => (text.match(/^\s*#/gm) || []).length;
 
 async function write(d, { keepalive, force = false }) {
-  const version = d.version;
-  const sent = structuredClone(d.groups);
+  const sent = forWrite(d);
   const had = comments(d.text);
   try {
-    const result = await api(d.cfg.url, { body: { ...d.payload(), mtime: force ? null : d.mtime }, keepalive });
+    const result = await api(d.cfg.url, { body: { ...d.payload(sent), mtime: force ? null : d.mtime }, keepalive });
     d.stamp(result);
-    // Typing went on while it saved: that part is still unsaved.
-    if (version !== d.version - 1) d.saved = sent;
+    // What is on the page beyond that, typed meanwhile or in the panel, is still to come.
+    d.saved = sent;
     d.touch();
     if (had > comments(d.text)) toast(`Comments in ${d.cfg.file} can't be kept here. The version with them is in Settings > Backups.`);
   } catch (err) {
@@ -98,9 +106,16 @@ async function handsFree() {
   while (root.matches(".is-dragging, [data-sorting]")) await new Promise((done) => setTimeout(done, 150));
 }
 
+// A draft is held once its panel has been left.
+function waitingDraft() {
+  const id = draftIds().find((each) => each !== app.selected);
+  const d = id && Object.values(app.docs).find((each) => each.find(id));
+  return d ? { d, id, text: `${d.find(id).item.name || "This"} has changes that aren't saved. Press Save in the panel, or Discard.` } : null;
+}
+
 function hold(what) {
-  held = what;
-  root.classList.toggle("is-held", !!what);
+  held = what || waitingDraft();
+  root.classList.toggle("is-held", !!held || draftIds().length > 0);
 }
 
 // Resolves to what went wrong, if anything did.
@@ -124,14 +139,14 @@ function onFailure(err) {
 
 async function writeAll({ keepalive = false } = {}) {
   if (!keepalive) await handsFree();
-  const ready = unsaved().filter((d) => !problemIn(d));
+  const ready = withWork().filter((d) => !problemIn(d));
   const failed = await attempt(ready, keepalive);
   await handsFree();
   if (failed) {
     onFailure(failed);
   } else {
-    hold(unsaved().map(problemIn).find(Boolean) || null);
-    if (unsaved().some((d) => !problemIn(d))) soon();
+    hold(withWork().map(problemIn).find(Boolean) || null);
+    if (withWork().some((d) => !problemIn(d))) soon();
   }
   changed(ready.length && !failed ? "saved" : "held");
 }
@@ -147,9 +162,26 @@ export function save(options) {
 // Before something that replaces the file. Resolves to whether nothing is left.
 export async function saveAll() {
   if (running) await running;
-  if (unsaved().length) await save();
-  return !unsaved().length;
+  if (hasWork()) await save();
+  return !hasWork() && !draftIds().length;
 }
+
+// Save in the panel, or Ctrl+S.
+export function keepDraft() {
+  const at = selected();
+  if (at && isDraft(at.item.id)) {
+    const problem = problemWith(at.item, doc().cfg);
+    if (problem) {
+      showProblem();
+      toast(problem.text, { error: true });
+      return;
+    }
+    commitDraft(at.item.id);
+    changed("kept");
+  }
+  save();
+}
+$("#draft-save").addEventListener("click", keepDraft);
 
 function soon() {
   clearTimeout(timer);
@@ -158,18 +190,19 @@ function soon() {
 
 onChange((why) => {
   if (["saved", "held", "here", "filter"].includes(why)) return;
-  if (unsaved().length || held) soon();
+  if (hasWork() || held || draftIds().length) soon();
+  root.classList.toggle("is-held", !!held || draftIds().length > 0);
 });
 
 // ————— Leaving and coming back —————
 
-const size = () => unsaved().reduce((n, d) => n + JSON.stringify(d.payload()).length, 0);
+const size = () => withWork().reduce((n, d) => n + JSON.stringify(d.payload(forWrite(d))).length, 0);
 
-document.addEventListener("visibilitychange", () => { if (unsaved().length) save({ keepalive: document.hidden && size() < SMALL }); });
-window.addEventListener("online", () => { if (unsaved().length) save(); });
+document.addEventListener("visibilitychange", () => { if (hasWork()) save({ keepalive: document.hidden && size() < SMALL }); });
+window.addEventListener("online", () => { if (hasWork()) save(); });
 window.addEventListener("beforeunload", (e) => {
-  if (!unsaved().length) return;
-  if (held || running || size() > SMALL) e.preventDefault();
+  if (draftIds().length || held || running || size() > SMALL) e.preventDefault();
+  else if (!hasWork()) return;
   else save({ keepalive: true });
 });
 

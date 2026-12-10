@@ -55,8 +55,8 @@ main thing missing ([what is and isn't shown](docs/DOCUMENTATION.md#homepages-fi
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
 - **Drag and drop** services within a section, between sections, or onto a section
   in the sidebar. Drag whole sections by their headings.
-- **Nothing to save:** every change is written by itself a moment later, and
-  everything can be undone.
+- **Save what you edit, the rest saves itself:** a service's changes wait for Save in
+  its panel; dragging, deleting and undoing are written at once.
 - **Bookmarks too,** with the same tools.
 - **Icons:** search Dashboard Icons, Material Design Icons, Font Awesome and
   200,000 more at once, color the ones Homepage can recolor, or upload your own.

@@ -15,9 +15,10 @@ sidebar, one settings window) with this app's own two colors.
   selected, and the one main action. Yellow is what couldn't be saved,
   shown on the very tile, section and file it belongs to. Nothing else is
   colored, except red for what destroys and what is down.
-- **An edit is an edit.** Every keystroke in the panel is already the change:
-  there is no Apply and no Save. `save.js` writes it a moment later, and the bar
-  says "Saved". Undo goes back through all of it, and is written the same way.
+- **An edit is an edit.** Every keystroke in the panel is already the change,
+  shown on the page at once, and the panel's Save writes it (`drafts.js`).
+  Arranging, deleting and undoing need no Save: `save.js` writes them a moment
+  later, and the bar says "Saved".
 - **Undo instead of "Are you sure?"** A question is kept for what can't be taken
   back: replacing a file on disk, deleting an upload.
 - **The panel stands beside the board, never over it.** What is being edited

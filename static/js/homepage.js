@@ -50,7 +50,7 @@ export const findFile = () => setFinding(true);
 
 async function useFile() {
   if (!await saveAll()) {
-    const sure = await ask({ title: "Switch files?", text: "Some changes to the file you have open couldn't be saved, and will be lost.", action: "Switch", danger: true });
+    const sure = await ask({ title: "Switch files?", text: "Some changes to the file you have open aren't saved, and will be lost.", action: "Switch", danger: true });
     if (!sure) return;
   }
   const state = await finder.use();

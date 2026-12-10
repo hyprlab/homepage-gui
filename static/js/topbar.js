@@ -2,8 +2,8 @@
 import { addItem } from "./actions.js";
 import { $, $$, recall, setText } from "./dom.js";
 import { openYaml } from "./review.js";
-import { isHeld, resolve } from "./save.js";
-import { app, changed, doc, onChange, redo, show, undo, unsaved } from "./store.js";
+import { hasWork, isHeld, resolve } from "./save.js";
+import { app, changed, doc, onChange, redo, show, undo } from "./store.js";
 import { setPreference } from "./preferences.js";
 import { toastError } from "./toast.js";
 
@@ -22,7 +22,7 @@ export function setFilter(text) {
 function drawSaving(pending) {
   const justSaved = !pending && Date.now() - savedAt < SHOWN;
   document.documentElement.dataset.work = isHeld() ? "held" : pending ? "pending" : "saved";
-  const quiet = !pending && !justSaved;
+  const quiet = !isHeld() && !pending && !justSaved;
   state.toggleAttribute("data-quiet", quiet);
   state.disabled = !isHeld();
   state.title = isHeld() ? "See what is in the way" : "";
@@ -31,13 +31,13 @@ function drawSaving(pending) {
 
 function draw(why) {
   const d = doc();
-  const pending = unsaved().length > 0;
+  const pending = hasWork();
   if (why === "saved") {
     savedAt = Date.now();
     setTimeout(draw, SHOWN + 50);
   }
   drawSaving(pending);
-  $("#shell").classList.toggle("is-editing", pending || !!app.selected);
+  $("#shell").classList.toggle("is-editing", pending || isHeld() || !!app.selected);
   $("#undo").disabled = !d.past.length;
   $("#redo").disabled = !d.future.length;
   if (!app.dashboard) search.placeholder = `Find a ${d.cfg.item}`;

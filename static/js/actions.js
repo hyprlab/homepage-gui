@@ -2,6 +2,7 @@
  * "are you sure?": it can all be undone, and nothing is written until Save. */
 import { plural } from "./dom.js";
 import { newId } from "./doc.js";
+import { markDraft } from "./drafts.js";
 import { app, doc, edit, select, selected, undo } from "./store.js";
 import { toast } from "./toast.js";
 
@@ -18,6 +19,8 @@ export function addItem(gid = app.here, name = "") {
     if (home) home.items.push(item);
     else groups.push({ id: newId(), name: `My ${d.cfg.items}`, items: [item] });
   });
+  // What it is to be is written in the panel, and saved from there.
+  markDraft(item.id);
   select(item.id, { focus: true });
 }
 

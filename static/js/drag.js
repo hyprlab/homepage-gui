@@ -1,6 +1,7 @@
 /* Dragging an item within the board, or onto a section in the sidebar, which
  * saves carrying it down a long page. And dragging whole sections. */
 import { moveGroup, moveItem } from "./actions.js";
+import { arranged } from "./drafts.js";
 import { $, $$ } from "./dom.js";
 import { glide } from "./glide.js";
 import { app, changed } from "./store.js";
@@ -30,6 +31,7 @@ function end({ item, to }) {
   if (over) over.classList.remove("is-drop");
   over = null;
   const id = item.dataset.iid;
+  arranged(id);
   const moved = dropped
     ? moveItem(id, dropped.dataset.gid)
     : moveItem(id, to.dataset.gid, $$("[data-iid]", to).indexOf(item));

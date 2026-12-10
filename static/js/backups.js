@@ -30,7 +30,7 @@ async function see(d, backup) {
 }
 
 async function restore(d, backup) {
-  const lost = await saveAll() || !d.changes().count ? "" : " What couldn't be saved will be lost.";
+  const lost = await saveAll() || !d.changes().count ? "" : " What isn't saved will be lost.";
   const sure = await ask({
     title: `Go back to ${when(backup.mtime)}?`,
     text: `${d.cfg.file} is replaced with that version right away. The one there now is backed up first.${lost}`,

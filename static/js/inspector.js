@@ -1,12 +1,13 @@
-/* The panel beside the board. Every keystroke is already the edit: there is
- * nothing to apply and nothing to save, only Undo. */
+/* The panel beside the board. Every keystroke is already the edit, shown as it
+ * is typed; Save at the foot of the panel writes it (drafts.js). */
 import { deleteItem, duplicateItem, moveItem } from "./actions.js";
 import { tileOf } from "./board.js";
 import { $, $$, h, setText } from "./dom.js";
 import { drawIconField } from "./icon-field.js";
 import { capital, hostOf, isNested, isPlain } from "./kinds.js";
+import { discardDraft, editDraft, isDraft, moveDraft } from "./drafts.js";
 import { slidePanel } from "./panel.js";
-import { app, doc, edit, onChange, select, selected } from "./store.js";
+import { app, doc, onChange, select, selected } from "./store.js";
 import { toast } from "./toast.js";
 
 const panel = $("#inspector");
@@ -20,7 +21,7 @@ let shown = null;   // the id the fields were last filled from
 // An emptied field leaves the file altogether. Keys not touched keep their
 // place and their value, however they were written.
 export function setField(key, value) {
-  edit(`${app.selected}:${key}`, () => {
+  editDraft(`${app.selected}:${key}`, () => {
     const { item } = selected();
     if (value === "") delete item.config[key];
     else item.config = { ...item.config, [key]: value };
@@ -51,7 +52,7 @@ function onMore() {
     return;
   }
   setText($("#more-error"), "");
-  edit(`${app.selected}:more`, () => {
+  editDraft(`${app.selected}:more`, () => {
     const { item } = selected();
     const kept = Object.entries(item.config).filter(([key]) => doc().cfg.fields.includes(key));
     item.config = { ...Object.fromEntries(kept), ...parsed };
@@ -131,6 +132,7 @@ function drawDerived({ item, group }) {
     h("option", { value: g.id, selected: g === group }, g.name || `New ${cfg.group}`)));
   drawIconField(item);
   drawNotes(item);
+  $("#draft-bar").hidden = !isDraft(item.id);
 }
 
 function setWords() {
@@ -174,7 +176,7 @@ $$("[data-one-line]", panel).forEach((field) => {
   field.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); field.blur(); } });
   field.addEventListener("input", () => { if (field.value.includes("\n")) field.value = field.value.replace(/\s*\n\s*/g, " "); });
 });
-name.addEventListener("input", () => edit(`${app.selected}:name`, () => { selected().item.name = name.value; }));
+name.addEventListener("input", () => editDraft(`${app.selected}:name`, () => { selected().item.name = name.value; }));
 FIELDS.forEach((key) => {
   const input = $(`#f-${key}`);
   input.addEventListener("input", () => setField(key, input.value.trim()));
@@ -182,7 +184,7 @@ FIELDS.forEach((key) => {
 ["f-name", "f-href"].forEach((id) => $(`#${id}`).addEventListener("change", showProblem));
 more.addEventListener("input", onMore);
 $("#f-section").addEventListener("change", (e) => {
-  moveItem(app.selected, e.target.value);
+  moveDraft(() => moveItem(app.selected, e.target.value));
   tileOf(app.selected).scrollIntoView({ block: "center", behavior: "smooth" });
 });
 $("#ping-fill").addEventListener("click", (e) => {
@@ -194,5 +196,6 @@ $("#ping-fill").addEventListener("click", (e) => {
 $("#item-duplicate").addEventListener("click", () => duplicateItem());
 $("#item-delete").addEventListener("click", () => deleteItem());
 $("#inspector-close").addEventListener("click", () => select(null));
+$("#draft-discard").addEventListener("click", () => discardDraft(app.selected));
 
-onChange((why, detail) => { if (!["here", "filter", "saved", "held"].includes(why)) draw(why, detail); });
+onChange((why, detail) => { if (!["here", "filter"].includes(why)) draw(why, detail); });

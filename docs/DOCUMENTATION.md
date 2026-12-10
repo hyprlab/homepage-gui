@@ -169,10 +169,11 @@ Your `services.yaml`, backups and uploaded icons are untouched.
 - **Find:** press `/` and type part of a name, address or description.
 - **Undo:** everything, deleting included, with the arrow at the top or
   `Ctrl/Cmd+Z`.
-- **Saving** happens by itself: every change, deleting and undoing included, is
-  written to the file a moment after you make it, and the bar says **Saved**. If it
-  says **Not saved**, something is in the way, such as a missing name. Click it to go
-  there. Yellow squares mark what is waiting.
+- **Saving:** what you change in the panel shows as you type, and is written when
+  you press **Save** at the foot of the panel (or `Ctrl/Cmd+S`); **Discard** puts it
+  back. Everything else saves itself a moment later: dragging, sorting, deleting,
+  duplicating and undoing. Yellow squares mark what isn't saved yet, and the bar says
+  **Not saved** if the panel was left with changes in it. Click that to go back.
 - **Widgets and other settings:** at the foot of the panel, as YAML.
 - **Settings**, at the foot of the sidebar: which files are edited, restarting
   Homepage, backups, light or dark, the keyboard shortcuts, and checking for
@@ -195,7 +196,7 @@ opens on it again if it was the last thing you looked at.
   matches.
 - **Edit:** point at a service or bookmark and click the pencil in its corner, or
   press `E` when it has the focus. The panel opens beside the dashboard, which shows
-  the change as you make it, and it is saved by itself. To add and arrange things, go to
+  the change as you make it, until you press **Save** in the panel. To add and arrange things, go to
   Services or Bookmarks. What is in a group inside a group has no pencil: it can only be
   edited in the file.
 - **Full screen:** the button at the top right, or `F`. After three seconds

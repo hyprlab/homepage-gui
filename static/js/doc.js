@@ -51,9 +51,10 @@ export class Doc {
     this.touch();
   }
 
-  payload() {
+  // What a save would write; another arrangement of the groups may be given.
+  payload(groups = this.groups) {
     return {
-      groups: this.groups.map(({ id, items, type, ...rest }) =>
+      groups: groups.map(({ id, items, type, ...rest }) =>
         type === "raw"
           ? { ...rest, type }
           : { ...rest, type: this.cfg.items, [this.cfg.items]: items.map(({ id: _, ...item }) => item) }),

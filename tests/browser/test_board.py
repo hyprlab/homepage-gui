@@ -18,7 +18,6 @@ def test_editing_shows_as_it_is_typed_and_undoes_as_one(page):
     page.fill("#f-description", "")
     page.type("#f-description", "Everything to watch")
     expect(page.locator(".tile-sub").first).to_have_text("Everything to watch")
-    saved(page)
     page.click("#undo")
     expect(page.locator("#f-description")).to_have_value("Films and series")
     page.click("#redo")

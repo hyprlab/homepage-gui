@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import held, saved
+from .conftest import keep, saved
 
 
 @pytest.fixture
@@ -62,7 +62,7 @@ def test_it_opens_the_panel_beside_the_dashboard(dash, site):
     dash.fill("#f-description", "Films")
     plex = cell(dash, "Plex 2")
     expect(plex.locator(".dash-sub")).to_have_text("Films")
-    saved(dash)
+    keep(dash)
     assert list(site.read()[0]["Media"][0]) == ["Plex 2"]
     assert site.read()[0]["Media"][0]["Plex 2"]["widget"] == {"type": "plex", "key": "abc"}
     dash.keyboard.press("Escape")
@@ -76,12 +76,11 @@ def test_from_a_service_to_a_bookmark(dash, site):
     expect(dash.locator("#inspector-title")).to_have_text("Bookmark")
     expect(dash.locator("#f-abbr")).to_have_value("GH")
     dash.fill("#f-href", "")
-    held(dash)
-    dash.click("#save-state")
+    dash.click("#draft-save")
     expect(dash.locator("#href-error")).to_have_text("A bookmark needs an address.")
     expect(dash.locator("#dashboard")).to_be_visible()
     dash.fill("#f-href", "https://github.com/hyprlab")
-    saved(dash)
+    keep(dash)
     assert site.read("bookmarks")[0]["Developer"][0]["GitHub"][0]["href"] == "https://github.com/hyprlab"
 
 
