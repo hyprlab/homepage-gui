@@ -73,6 +73,7 @@ def test_a_long_heading_pushes_nothing_down(site, items, surround):
     heads = [groups.nth(n).locator(".dash-name").bounding_box() for n in range(3)]
     assert all(head["y"] + head["height"] <= top for head, top in zip(heads, tops, strict=True))
     assert heads[1]["height"] > heads[0]["height"] + 10
+    assert max(head["y"] for head in heads) - min(head["y"] for head in heads) < 1
 
 
 @pytest.mark.parametrize("items", ["list", "cards", "tiles"])
