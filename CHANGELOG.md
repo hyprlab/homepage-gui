@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.3.0] - 2026-12-10
+
 ### Changed
 - **What you change in a service's panel waits for Save.** It shows on the page as you
   type, and Save at the foot of the panel writes it, or Discard puts it back. Arranging,
