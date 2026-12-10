@@ -8,7 +8,7 @@
 .chooser-side { padding: 14px 12px 12px; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); }
 .chooser-find { flex: none; margin-bottom: 12px; }
 .chooser-find input { background: var(--field); border-color: var(--line-strong); }
-.chooser-rail { display: flex; flex-direction: column; flex: none; }
+.chooser-rail { display: flex; flex-direction: column; gap: 3px; flex: none; }
 .chooser-rail .navrow { flex: none; }
 .chooser-rail hr { width: calc(100% - 20px); margin: 8px 10px; border: 0; border-top: 1px solid var(--line); }
 .tint { margin-top: auto; padding: 14px 10px 4px; }
