@@ -1,0 +1,82 @@
+/* The settings window: a rail of sections, and the chosen one beside it. Its
+   size is fixed, so moving between sections never resizes it. */
+
+@media (min-width: 701px) { .settings { width: min(860px, calc(100vw - 32px)); height: min(640px, calc(100dvh - 48px)); } }
+.settings[open] { display: grid; grid-template-columns: 212px minmax(0, 1fr); overflow: hidden; }
+.settings-rail { padding: 0 12px 12px; background: var(--panel); border-right: 1px solid var(--line); }
+.settings-rail h2 { display: flex; align-items: center; justify-content: space-between; height: 62px; flex: none; padding-left: 10px; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+.settings-rail h2 .iconbtn, .settings-back { display: none; }
+.settings-rail .navrow { flex: none; margin-bottom: 2px; }
+.settings-rail .navrow .chev { display: none; }
+.settings-rail .at-foot { margin-top: auto; }
+.settings-head { display: flex; align-items: center; gap: 6px; flex: none; height: 62px; padding: 0 14px 0 26px; border-bottom: 1px solid var(--line); }
+.settings-head h3 { flex: 1; font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
+.pane { padding: 22px 26px 30px; }
+.pane:focus-visible { outline-offset: -3px; }
+
+.setting + .setting { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.setting h4 { margin: 0 0 4px; font-size: 14px; font-weight: 650; }
+.setting .text { font-size: 13.5px; }
+.setting-row { display: flex; align-items: center; gap: 16px; }
+.setting-row > :first-child { flex: 1; min-width: 0; }
+.setting-control { margin-top: 12px; }
+.path { display: block; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+
+/* Rows of things with an action: backups, releases. */
+.rows { margin-top: 14px; border-top: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.row > :first-child { flex: 1; min-width: 0; }
+.row strong { display: block; font-size: 13.5px; font-weight: 600; }
+
+.shortcuts { display: grid; grid-template-columns: 1fr auto; }
+.shortcuts > * { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.shortcuts dd { display: flex; gap: 4px; justify-content: flex-end; align-items: center; }
+
+/* ————— Where the file is (also in setup) ————— */
+.finder-status { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--muted); }
+.finder-status .i { width: 16px; height: 16px; }
+.finder-status.is-good .i { color: var(--accent); }
+.finder-list { margin: 12px 0; }
+.place { display: flex; gap: 11px; padding: 11px 13px; border: 1px solid var(--line-strong); border-radius: var(--r-md); cursor: pointer; transition: border-color .12s; }
+.place + .place { margin-top: 8px; }
+.place:hover { border-color: var(--faint); }
+.place:has(input[type="radio"]:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.place input[type="radio"] { width: 16px; height: 16px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.place > div { flex: 1; min-width: 0; }
+.place strong { font-weight: 600; }
+.place .path { font-weight: 600; }
+.place .input { margin-top: 9px; }
+.snippet { margin: 10px 0 0; padding: 11px 13px; border-radius: var(--r-sm); background: var(--hover); font-size: 12.5px; line-height: 1.6; overflow-x: auto; }
+
+/* ————— About ————— */
+.about-head { display: flex; align-items: center; gap: 16px; }
+.about-head img { width: 60px; height: 60px; }
+.about-head strong { font-size: 19px; font-weight: 750; letter-spacing: -.03em; }
+.about-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 13.5px; }
+.release summary { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; list-style: none; font-weight: 600; }
+.release summary::-webkit-details-marker { display: none; }
+.release summary .note { flex: 1; }
+.release summary .i { width: 14px; height: 14px; color: var(--faint); transition: transform .15s; }
+.release[open] summary .i { transform: rotate(90deg); }
+.release { border-bottom: 1px solid var(--line); }
+.release-notes { padding: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+.release-notes h5 { margin: 12px 0 4px; font-size: 13px; font-weight: 650; color: var(--ink); }
+.release-notes h5:first-child { margin-top: 0; }
+.release-notes li { position: relative; list-style: none; padding-left: 16px; margin: 5px 0; }
+.release-notes li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: var(--line-strong); }
+.release-notes strong { color: var(--ink); font-weight: 600; }
+
+/* On a phone: the list of sections first, then one at a time. */
+@media (max-width: 700px) {
+  .settings[open] { grid-template-columns: minmax(0, 1fr); }
+  .settings-rail { border: 0; }
+  .settings-rail h2 .iconbtn, .settings-back { display: inline-grid; }
+  .settings-rail .navrow { height: 46px; color: var(--ink); background: none; font-weight: 500; }
+  .settings-rail .navrow::before { display: none; }
+  .settings-rail .navrow .chev { display: block; width: 15px; color: var(--faint); }
+  .settings-main { display: none; }
+  .settings.is-showing-pane .settings-rail { display: none; }
+  .settings.is-showing-pane .settings-main { display: flex; }
+  .settings-head { padding-left: 10px; }
+  .pane { padding: 18px 18px 30px; }
+}

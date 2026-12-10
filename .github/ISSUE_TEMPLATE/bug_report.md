@@ -13,6 +13,6 @@ labels: bug
 1.
 2.
 
-**Version** (click the version in the sidebar footer)
+**Version** (Settings > About)
 
 **Logs**, if there are any: `docker compose logs --tail 100`

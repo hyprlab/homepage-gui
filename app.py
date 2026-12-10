@@ -24,9 +24,11 @@ import app_settings
 import auth
 import discovery
 import setup_wizard
+from files_api import FileApi
 from icon_cache import IconCache, RateLimited
+from icons import icon, icon_sprite
 from models import User, db
-from yaml_model import COMMON_FIELDS, HEADER, serialize, serialize_bookmarks
+from yaml_model import HEADER, serialize, serialize_bookmarks
 from yaml_store import BookmarksStore, ServicesStore
 
 CONFIG_DIR = os.environ.get("HOMEPAGE_CONFIG_DIR", "/config")
@@ -229,7 +231,7 @@ def inject_static_version():
             ver = 0
         return url_for("static", filename=filename, v=ver)
 
-    return {"static_url": static_url}
+    return {"static_url": static_url, "icon": icon, "icon_sprite": icon_sprite}
 
 
 # ---------------------------------------------------------------------------
@@ -315,13 +317,7 @@ def inject_globals():
 @app.route("/")
 def index():
     view = "bookmarks" if request.args.get("view") == "bookmarks" else "services"
-    return render_template(
-        "index.html",
-        common_fields=COMMON_FIELDS,
-        services_path=services_path(),
-        bookmarks_path=bookmarks_path(),
-        view=view,
-    )
+    return render_template("index.html", view=view)
 
 
 @app.route("/api/changelog")
@@ -343,151 +339,10 @@ def health():
     return jsonify(dict(connection_state(), ok=True))
 
 
-@app.route("/api/config", methods=["GET"])
-def get_config():
-    try:
-        return jsonify(get_store().load())
-    except FileNotFoundError:
-        # The UI turns this into "let's find your services.yaml" rather than a
-        # dead end, so say plainly that the path is the problem.
-        return jsonify(
-            {
-                "error": "No services.yaml at %s" % services_path(),
-                "missing_file": True,
-                "services_path": services_path(),
-            }
-        ), 404
-    except Exception as exc:  # noqa: BLE001 - surface parse errors to the UI
-        return jsonify({"error": str(exc)}), 500
-
-
-@app.route("/api/config", methods=["POST"])
-def save_config():
-    payload = request.get_json(silent=True)
-    if not payload or "groups" not in payload:
-        return jsonify({"error": "Expected JSON with a 'groups' array"}), 400
-    try:
-        backup = get_store().save(payload)
-        return jsonify({"ok": True, "backup": backup})
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
-    except Exception as exc:  # noqa: BLE001
-        return jsonify({"error": str(exc)}), 500
-
-
-@app.route("/api/preview", methods=["POST"])
-def preview():
-    """Render the model to YAML text without saving (for the preview pane)."""
-    payload = request.get_json(silent=True) or {}
-    try:
-        return jsonify({"yaml": serialize(payload)})
-    except Exception as exc:  # noqa: BLE001
-        return jsonify({"error": str(exc)}), 400
-
-
-@app.route("/api/backups", methods=["GET"])
-def list_backups():
-    store = get_store()
-    store.prune()  # purge expired backups when the list is opened
-    return jsonify({"backups": store.list_backups(), "keep_days": KEEP_BACKUP_DAYS})
-
-
-@app.route("/api/backups/<name>", methods=["GET"])
-def get_backup(name):
-    try:
-        return jsonify({"name": name, "yaml": get_store().backup_text(name)})
-    except FileNotFoundError:
-        return jsonify({"error": "Backup not found"}), 404
-
-
-@app.route("/api/backups/restore", methods=["POST"])
-def restore_backup():
-    payload = request.get_json(silent=True) or {}
-    name = payload.get("name")
-    if not name:
-        return jsonify({"error": "Expected 'name'"}), 400
-    try:
-        get_store().restore(name)
-        return jsonify({"ok": True})
-    except FileNotFoundError:
-        return jsonify({"error": "Backup not found"}), 404
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
-
-
-# ---------------------------------------------------------------------------
-# bookmarks.yaml — same shape of endpoints as services.yaml above, backed by
-# BookmarksStore instead of ServicesStore.
-# ---------------------------------------------------------------------------
-@app.route("/api/bookmarks", methods=["GET"])
-def get_bookmarks():
-    try:
-        return jsonify(get_bookmarks_store().load())
-    except FileNotFoundError:
-        # Not fatal: the UI shows a notice and creates the file on first save.
-        return jsonify(
-            {
-                "error": "No bookmarks.yaml at %s" % bookmarks_path(),
-                "missing_file": True,
-                "bookmarks_path": bookmarks_path(),
-            }
-        ), 404
-    except Exception as exc:  # noqa: BLE001 - surface parse errors to the UI
-        return jsonify({"error": str(exc)}), 500
-
-
-@app.route("/api/bookmarks", methods=["POST"])
-def save_bookmarks():
-    payload = request.get_json(silent=True)
-    if not payload or "groups" not in payload:
-        return jsonify({"error": "Expected JSON with a 'groups' array"}), 400
-    try:
-        backup = get_bookmarks_store().save(payload)
-        return jsonify({"ok": True, "backup": backup})
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
-    except Exception as exc:  # noqa: BLE001
-        return jsonify({"error": str(exc)}), 500
-
-
-@app.route("/api/bookmarks/preview", methods=["POST"])
-def preview_bookmarks():
-    """Render the model to YAML text without saving (for the preview pane)."""
-    payload = request.get_json(silent=True) or {}
-    try:
-        return jsonify({"yaml": serialize_bookmarks(payload)})
-    except Exception as exc:  # noqa: BLE001
-        return jsonify({"error": str(exc)}), 400
-
-
-@app.route("/api/bookmarks/backups", methods=["GET"])
-def list_bookmarks_backups():
-    store = get_bookmarks_store()
-    store.prune()  # purge expired backups when the list is opened
-    return jsonify({"backups": store.list_backups(), "keep_days": KEEP_BACKUP_DAYS})
-
-
-@app.route("/api/bookmarks/backups/<name>", methods=["GET"])
-def get_bookmarks_backup(name):
-    try:
-        return jsonify({"name": name, "yaml": get_bookmarks_store().backup_text(name)})
-    except FileNotFoundError:
-        return jsonify({"error": "Backup not found"}), 404
-
-
-@app.route("/api/bookmarks/backups/restore", methods=["POST"])
-def restore_bookmarks_backup():
-    payload = request.get_json(silent=True) or {}
-    name = payload.get("name")
-    if not name:
-        return jsonify({"error": "Expected 'name'"}), 400
-    try:
-        get_bookmarks_store().restore(name)
-        return jsonify({"ok": True})
-    except FileNotFoundError:
-        return jsonify({"error": "Backup not found"}), 404
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
+services_api = FileApi("services", get_store, serialize, KEEP_BACKUP_DAYS)
+bookmarks_api = FileApi("bookmarks", get_bookmarks_store, serialize_bookmarks, KEEP_BACKUP_DAYS)
+app.register_blueprint(services_api.blueprint("/api/config", "/api"))
+app.register_blueprint(bookmarks_api.blueprint("/api/bookmarks", "/api/bookmarks"))
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,62 @@
+/* The panel a service is edited in. It stands beside the board, never over
+   it, so what is being changed stays in view, and Save within reach. */
+
+.inspector {
+  z-index: 35; background: var(--surface); border-left: 1px solid var(--line);
+}
+.shell.has-inspector { grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--inspector-w); }
+
+.inspector-bar { display: flex; align-items: center; gap: 2px; flex: none; height: var(--topbar-h); padding: 0 12px 0 20px; }
+.inspector-bar h2 { flex: 1; }
+.inspector-body { padding: 4px 20px 32px; }
+.inspector-body > * + * { margin-top: 18px; }
+
+.identity { display: flex; align-items: center; gap: 14px; }
+.identity-icon { position: relative; border-radius: 16px; flex: none; }
+.identity-icon .plate { --size: 60px; transition: box-shadow .12s; }
+.identity-icon:hover .plate { box-shadow: 0 0 0 2px var(--line-strong); }
+.identity-icon::after {
+  content: "Change"; position: absolute; inset: auto 0 0; padding: 2px 0 3px;
+  font-size: 10.5px; font-weight: 650; text-align: center; color: #fff; background: rgb(0 0 0 / .62);
+  border-radius: 0 0 15px 15px; opacity: 0; transition: opacity .12s;
+}
+.identity-icon:hover::after, .identity-icon:focus-visible::after { opacity: 1; }
+.identity-name {
+  flex: 1; min-width: 0; field-sizing: content; resize: none; max-height: 82px; padding: 5px 8px; margin-left: -8px;
+  border: 1px solid transparent; border-radius: var(--r-sm); background: none;
+  font-size: 19px; line-height: 24px; font-weight: 750; letter-spacing: -.026em;
+  transition: background .12s, border-color .12s;
+}
+.identity-name::placeholder { color: var(--faint); opacity: .7; }
+.identity-name:hover { background: var(--hover); }
+.identity-name:focus { outline: none; background: var(--field); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+
+.suggest { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.suggest .note { width: 100%; }
+.suggest button { border-radius: 10px; }
+.suggest .plate { --size: 38px; transition: box-shadow .12s; }
+.suggest button:hover .plate { box-shadow: 0 0 0 2px var(--accent); }
+
+.with-button { display: flex; gap: 6px; }
+.with-button .input { flex: 1; }
+.with-button .btn { height: 38px; }
+.with-button .iconbtn { width: 38px; height: 38px; border: 1px solid var(--line-strong); }
+
+.more { border-top: 1px solid var(--line); padding-top: 14px; }
+.more summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary .i { width: 14px; height: 14px; color: var(--faint); transition: transform .15s; }
+.more[open] summary .i { transform: rotate(90deg); }
+.more summary .note { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more[open] summary .note { visibility: hidden; }
+.more textarea { margin-top: 10px; min-height: 168px; white-space: pre; overflow-x: auto; }
+.aside { padding: 10px 12px; border-radius: var(--r-sm); background: var(--hover); font-size: 12.5px; color: var(--muted); }
+
+/* The sidebar has folded away by here, which leaves room for both. */
+@media (max-width: 1000px) { .shell.has-inspector { grid-template-columns: minmax(0, 1fr) var(--inspector-w); } }
+/* A phone has room for one thing at a time. */
+@media (max-width: 760px) {
+  .shell.has-inspector { grid-template-columns: minmax(0, 1fr); }
+  .inspector { position: fixed; inset: 0; border-left: 0; padding-bottom: env(safe-area-inset-bottom); animation: from-right .22s var(--ease) both; }
+}
+@keyframes from-right { from { transform: translateX(100%); } }

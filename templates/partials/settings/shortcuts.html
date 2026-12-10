@@ -1,0 +1,18 @@
+<dl class="shortcuts">
+  {% for does, keys in (
+    ("Find", ("/",)),
+    ("Add a service or bookmark", ("N",)),
+    ("Save", ("Ctrl", "S")),
+    ("Undo", ("Ctrl", "Z")),
+    ("Redo", ("Ctrl", "Shift", "Z")),
+    ("Move between services", ("←", "↑", "↓", "→")),
+    ("Edit the selected one", ("Enter",)),
+    ("Duplicate it", ("Ctrl", "D")),
+    ("Move it along its section", ("Alt", "←", "→")),
+    ("Move it to the section above or below", ("Alt", "↑", "↓")),
+    ("Delete it", ("Delete",)),
+    ("Close the panel, or clear the search", ("Esc",)),
+  ) %}
+  <dt>{{ does }}</dt><dd>{% for key in keys %}<kbd>{{ key }}</kbd>{% endfor %}</dd>
+  {% endfor %}
+</dl>

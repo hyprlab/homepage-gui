@@ -1,10 +1,9 @@
 # Homepage GUI
 
 A self-hosted, drag-and-drop editor for [Homepage](https://gethomepage.dev)'s
-`services.yaml` and `bookmarks.yaml`. Organize sections and services or
-categories and bookmarks, edit every field, pick or upload icons, and save
-straight to your live dashboard. It runs in one container, behind a sign-in
-you set up on first start.
+services and bookmarks. Arrange them, edit every field, find their icons, and
+save straight to your live dashboard. It runs in one container, behind a
+sign-in you set up on first start.
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![Docker Image](https://img.shields.io/docker/v/hyprlab/homepage-gui?label=docker%20hub&sort=semver)](https://hub.docker.com/r/hyprlab/homepage-gui)
@@ -23,22 +22,23 @@ reloads them by itself, so changes appear at once.
 
 ## Features
 
-- **Services and bookmarks**, each behind its own tab, with the same editing
-  concept for both.
-- **Drag and drop:** reorder sections/categories and services/bookmarks, and
-  move entries between them.
-- **Full editing:** name, icon, URL, description and, for services, `ping` (or
-  for bookmarks, `abbr` and category) as fields, plus an **Advanced (YAML)**
-  panel that keeps widgets, `server`, `container` and any other keys intact.
-- **Icon chooser** searching Dashboard Icons, Material Design Icons, Font
-  Awesome and 200,000 Iconify SVGs at once, plus your own PNG and SVG uploads.
-- **Icon colors** for the sources Homepage can recolor, with a color picker.
-- **Safe saves:** the YAML is validated before writing, writes are atomic, and
-  a timestamped backup is taken first. Restore any backup from the app.
-- **Finds your config by itself:** the setup wizard scans every mounted folder
-  for `services.yaml` and asks Docker where Homepage keeps its config, so you
-  pick the file from a list instead of typing a path.
-- **One-click Homepage restart** so new icon uploads are served.
+- **Laid out like your dashboard:** services in their sections, as tiles or a
+  list, in light or dark, on a computer or a phone.
+- **Edit in place:** click a service and change it in a panel beside the list.
+  Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
+- **Drag and drop** within a section, between sections, or onto a section in the
+  sidebar.
+- **Undo everything,** and see exactly which lines of the file will change before
+  you save.
+- **Bookmarks too,** with the same tools.
+- **Icons:** search Dashboard Icons, Material Design Icons, Font Awesome and
+  200,000 more at once, color the ones Homepage can recolor, or upload your own.
+  Logos that match a service's name are offered as you type it.
+- **Safe saves:** validated, atomic, and backed up first. Compare or restore any
+  backup from the app. A change made to the file elsewhere is never overwritten
+  without asking.
+- **Finds your config by itself:** setup scans every mounted folder for
+  `services.yaml` and asks Docker where Homepage keeps its config.
 - **Sign-in** with one admin account and optional Cloudflare Turnstile.
 
 ## Requirements
@@ -80,13 +80,12 @@ docker compose up -d
 
 Open `http://<host>:5005`. The first visit runs a setup wizard:
 
-1. **Welcome:** a reminder that this edits an existing Homepage install.
-2. **Create the admin account:** username and password (8 characters or more).
-   This is the only account.
-3. **Connect to Homepage:** the files it found, each with why it turned up, its
+1. **Create your account:** username and password (8 characters or more). This
+   is the only account.
+2. **Find your dashboard:** the files it found, each with why it turned up, its
    path on the host, and whether it's writable. The likeliest one is selected.
-4. **You're all set:** confirms the file it will write to, so a bad mount shows
-   up here rather than on your first save.
+3. **Ready:** confirms the files it will write to, so a bad mount shows up here
+   rather than on your first save.
 
 ## Updating
 
@@ -101,8 +100,7 @@ installs keep their settings; the wizard only runs when there's no account yet.
 
 - [Documentation](docs/DOCUMENTATION.md): finding `services.yaml`,
   configuration, the sign-in, backups, icons, and running from source.
-- [Changelog](CHANGELOG.md), also shown in the app: click the version in the
-  sidebar footer.
+- [Changelog](CHANGELOG.md), also shown in the app under Settings > About.
 - [Contributing](docs/CONTRIBUTING.md) and [releasing](docs/RELEASING.md).
 
 ## AI notice
@@ -128,5 +126,5 @@ alike; everything merged gets the same human review.
 Licensed under the **GNU Affero General Public License v3.0**; see
 [LICENSE](LICENSE). Because Homepage GUI is network-served software, AGPL §13
 requires that people who use a modified version over a network can get its
-source. The in-app **Source** link and `SOURCE_URL` exist for this: point them
+source. The app's links to its source and `SOURCE_URL` exist for this: point them
 at your fork if you modify it.

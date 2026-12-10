@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <title>{% block title %}Homepage GUI{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ static_url('img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ static_url('img/apple-touch-icon.png') }}">
+  <script>
+    // Before first paint, or the page flashes the other theme.
+    (function () {
+      var pref = null;
+      try { pref = localStorage.getItem("hg-theme"); } catch (e) { /* private mode */ }
+      var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = pref === "light" || pref === "dark" ? pref : dark ? "dark" : "light";
+    })();
+  </script>
+  {# In this order: each file's rules may override the ones before it. #}
+  {% for sheet in ("tokens", "base", "layout", "board", "inspector", "overlays", "chooser", "settings", "pages") %}
+  <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
+  {% endfor %}
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {{ icon_sprite() }}
+  {% block body %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,27 @@
+<div class="setting">
+  <h4>Files</h4>
+  <p class="text">What you save is written here, and Homepage picks it up by itself.</p>
+  <div class="setting-control" id="files-now"></div>
+  <div class="setting-control"><button class="btn btn--small" id="files-change">Use a different file</button></div>
+  <div class="setting-control" id="files-finder" hidden>
+    <div id="finder"></div>
+    <button class="btn btn--main" id="files-use">Use this file</button>
+    <button class="btn btn--quiet" id="files-cancel">Cancel</button>
+  </div>
+</div>
+<div class="setting">
+  <div class="setting-row">
+    <div>
+      <h4>Restart Homepage</h4>
+      <p class="text">Only needed after uploading an icon: Homepage looks for new ones when it starts.</p>
+    </div>
+    <button class="btn" id="restart">{{ icon("refresh") }}Restart</button>
+  </div>
+  <label class="field setting-control">
+    <span class="label">Container <span class="note" id="container-note"></span></span>
+    <span class="with-button">
+      <input class="input" id="container" autocomplete="off" spellcheck="false" placeholder="homepage">
+      <button type="button" class="btn" id="container-save" disabled>Save</button>
+    </span>
+  </label>
+</div>

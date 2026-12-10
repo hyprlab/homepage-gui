@@ -1,0 +1,118 @@
+/* The shell: the sidebar, the bar over the page, and how they fold up. */
+
+/* Three columns at most, each scrolling on its own. */
+.shell { display: grid; grid-template: 100dvh / var(--sidebar-w) minmax(0, 1fr); }
+
+/* ————— Sidebar ————— */
+.sidebar {
+  z-index: 50; background: var(--panel); border-right: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; height: var(--topbar-h); flex: none; padding: 0 12px 0 18px; }
+.brand img { width: 28px; height: 28px; }
+.brand strong { flex: 1; font-size: 16px; font-weight: 750; letter-spacing: -.025em; }
+.sidebar-close { display: none; }
+
+.navlist { flex: none; padding: 4px 12px 0; }
+.navrow {
+  position: relative;
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 0 10px; height: 34px; border-radius: var(--r-sm);
+  font-weight: 500; color: var(--muted);
+  transition: background .12s, color .12s;
+}
+.navrow:hover { background: var(--hover); color: var(--ink); }
+.navrow.is-active { background: var(--pressed); color: var(--ink); font-weight: 650; }
+/* The house marker for the chosen row: a short bar just outside its edge. */
+.navrow.is-active::before {
+  content: ""; position: absolute; left: -4px; top: 9px; bottom: 9px;
+  width: 3px; border-radius: 9px; background: var(--accent);
+}
+.navrow-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navrow-count { font-size: 12px; font-weight: 500; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+.sections-head { display: flex; align-items: center; justify-content: space-between; flex: none; padding: 18px 12px 4px 22px; }
+.sections { padding: 0 12px 12px; }
+.sections .navrow { height: 31px; font-size: 13.5px; }
+.sections .navrow.is-active { font-weight: 600; background: none; }
+.sections .navrow.is-active:hover { background: var(--hover); }
+.sections .navrow::before { display: none; }
+.sections .navrow.is-empty-result { opacity: .4; }
+/* A service held over a section: let go and it moves there. */
+.sections .navrow.is-drop { background: var(--accent); color: var(--accent-ink); }
+.sections .navrow.is-drop .navrow-count { font-size: 0; }
+.sections .navrow.is-drop .navrow-count::after { content: "Move here"; font-size: 12px; font-weight: 600; color: var(--accent-ink); }
+/* The tile in hand would cover the name being aimed for. */
+html.is-dropping .is-lifted { opacity: 0 !important; }
+.sections .sortable-ghost { opacity: .35; }
+
+.sidebar-foot {
+  display: flex; align-items: center; gap: 2px; flex: none;
+  margin: 0 12px; padding: 10px 0 12px; border-top: 1px solid var(--line);
+}
+.sidebar-foot form { display: contents; }
+.who { flex: 1; min-width: 0; padding-left: 10px; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { display: none; }
+
+.scrim { position: fixed; inset: 0; z-index: 45; background: var(--scrim); }
+
+/* ————— The bar over the page ————— */
+.main { container: main / inline-size; min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 8px;
+  height: var(--topbar-h); padding: 0 clamp(14px, 2.4vw, 28px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-menu { display: none; }
+.search { position: relative; flex: 0 1 320px; min-width: 0; display: flex; align-items: center; }
+.search > .i { position: absolute; left: 10px; width: 16px; height: 16px; color: var(--faint); pointer-events: none; }
+.search input {
+  width: 100%; height: 36px; padding: 0 34px; border-radius: var(--r-sm);
+  border: 1px solid transparent; background: var(--hover);
+  transition: background .12s, border-color .12s, box-shadow .12s;
+}
+.search input::placeholder { color: var(--faint); text-overflow: ellipsis; }
+.search input:hover { background: var(--pressed); }
+.search input:focus { outline: none; background: var(--field); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.search kbd, .search .iconbtn { position: absolute; right: 8px; }
+.search .iconbtn { right: 4px; }
+.search input:focus ~ kbd { visibility: hidden; }
+.topbar-space { flex: 1; }
+.topbar-sep { width: 1px; height: 20px; margin: 0 4px; background: var(--line); }
+
+/* Appears in the empty middle of the bar, so nothing beside it moves. */
+.unsaved {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 30px; padding: 0 10px; border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--muted);
+  transition: background .12s, color .12s;
+}
+.unsaved:hover { background: var(--hover); color: var(--ink); }
+.save { min-width: 84px; }
+
+/* ————— Smaller screens ————— */
+@media (max-width: 1000px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; width: min(296px, 86vw);
+    transform: translateX(-102%); visibility: hidden;
+    transition: transform .24s var(--ease), visibility 0s .24s;
+  }
+  .sidebar.is-open { transform: none; visibility: visible; box-shadow: var(--shadow-2); transition-delay: 0s; }
+  .sidebar-close, .topbar-menu { display: inline-grid; }
+  .topbar-menu { margin-left: -6px; }
+}
+/* By the room the bar has, not the window: the panel may be open beside it.
+   What goes still has its key, and the layout is in Settings. */
+@container main (max-width: 780px) {
+  .search { flex: 1; }
+  .search input { padding-right: 8px; }
+  .search kbd, .topbar-space, .topbar-sep, .topbar .seg, .topbar .wide-only { display: none; }
+}
+@container main (max-width: 560px) {
+  .unsaved-word { display: none; }
+  .unsaved { padding: 0 8px; }
+  .save { min-width: 0; }
+}

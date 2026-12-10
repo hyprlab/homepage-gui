@@ -10,20 +10,43 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
 ## Unreleased
 
 ### Added
-- **Edit your bookmarks too.** The **Bookmarks** tab in the header opens
-  `bookmarks.yaml` with the same tools as services: drag and drop, sorting, duplicating,
-  the icon chooser, the YAML preview and backups. The bookmark editor also has an
-  abbreviation and a category, which can be a new one. By Marc Palkowitsch (@MarcFJPA).
-- The app uses the `bookmarks.yaml` beside your `services.yaml` and creates it on the
-  first save if there isn't one. Set `BOOKMARKS_PATH` if yours is somewhere else.
-- Setup's last step also shows where `bookmarks.yaml` is and whether it can be written.
+- **Edit your bookmarks too**, with the same tools as services: drag and drop, sorting,
+  duplicating, the icon chooser and backups. By Marc Palkowitsch (@MarcFJPA). The app uses
+  the `bookmarks.yaml` beside your `services.yaml`, and creates it on the first save if
+  there isn't one. Set `BOOKMARKS_PATH` if yours is somewhere else.
+- **Undo and redo** for everything, deleting a whole section included.
+- **See what a save will change.** Click the count of unsaved changes for the exact lines,
+  added and removed, against the file on disk. Discard them there too.
+- **Find a service** by part of its name, address, description or ping. Press `/`.
+- **A light theme.** The app follows your system until you choose one.
+- **A list layout**, beside the tiles, with descriptions and addresses in columns.
+- **Logos that match the name** are offered as you type it, for anything without an icon.
+- **Compare a backup** with the file as it is now before restoring it.
+- Drop a service on a section in the sidebar to move it there.
+- Keyboard shortcuts for everything, listed under Settings > Shortcuts.
+
+### Changed
+- **A new interface.** Services fill the page in their sections, the way they do on your
+  dashboard. Click one to edit it in a panel beside the list, where changes show as you
+  type. There is no Apply any more, only Save.
+- Yellow squares mark what isn't saved yet, on each service, section and file.
+- One Save writes both files if both have changes.
+- Choosing the file, restarting Homepage, backups and the release notes are together in
+  Settings, at the foot of the sidebar.
+- The whole app works on a phone, with sections and settings included.
+- Logos that were too dark or too pale to see get a plate they show up on.
+- Searching all icons shows app logos at once, while the rest load.
 
 ### Fixed
-- The header wraps on narrow screens instead of running off the side.
 - **Saving keeps entries with a missing dash or the wrong indentation.** Two services
   under one dash, or a service's settings indented too little, lost everything after the
-  first key when you saved. They now stay in the file as you wrote them. The editor shows
-  the first one, as Homepage does.
+  first key when you saved. They now stay in the file as you wrote them, and the editor
+  says they're there.
+- **A change made to the file outside the app is no longer overwritten.** The page picks it
+  up when you come back to it, and asks first if you have unsaved changes.
+- Opening a group inside a section for editing can no longer damage it.
+- If your session runs out, your unsaved changes stay on the page while you sign in again.
+- Editing and saving work without internet access, as they were meant to.
 
 ## [1.3.1] - 2026-12-09
 

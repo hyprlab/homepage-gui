@@ -1,0 +1,16 @@
+{% macro choice(name, options) %}
+<div class="seg setting-control" role="radiogroup" aria-label="{{ name|capitalize }}">
+  {% for value, label in options %}
+  <label><input type="radio" name="{{ name }}" value="{{ value }}"><span>{{ label }}</span></label>
+  {% endfor %}
+</div>
+{% endmacro %}
+<div class="setting">
+  <h4>Theme</h4>
+  {{ choice("theme", (("system", "Match the system"), ("light", "Light"), ("dark", "Dark"))) }}
+</div>
+<div class="setting">
+  <h4>Layout</h4>
+  <p class="text">How services and bookmarks are shown here. Your dashboard doesn't change.</p>
+  {{ choice("layout", (("tiles", "Tiles"), ("list", "List"))) }}
+</div>

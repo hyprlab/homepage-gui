@@ -1,0 +1,23 @@
+<header class="topbar">
+  <button class="iconbtn topbar-menu" id="menu-open" aria-label="Open the menu">{{ icon("menu") }}</button>
+  <div class="search">
+    {{ icon("search") }}
+    <input type="text" role="searchbox" id="search" autocomplete="off" spellcheck="false" aria-label="Find">
+    <kbd>/</kbd>
+    <button class="iconbtn iconbtn--small" id="search-clear" aria-label="Clear the search" hidden>{{ icon("close") }}</button>
+  </div>
+  <span class="topbar-space"></span>
+  <button class="unsaved" id="unsaved" title="See what will change" hidden>
+    <span class="fresh"></span><span><span id="unsaved-count"></span><span class="unsaved-word"> unsaved</span></span>
+  </button>
+  <button class="iconbtn" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>{{ icon("undo") }}</button>
+  <button class="iconbtn wide-only" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>{{ icon("redo") }}</button>
+  <span class="topbar-sep"></span>
+  <button class="iconbtn wide-only" id="show-yaml" aria-label="See the YAML" title="See the YAML">{{ icon("code") }}</button>
+  <div class="seg seg--icons" role="group" aria-label="Layout">
+    <button data-layout="tiles" aria-label="Tiles" title="Tiles">{{ icon("tiles") }}</button>
+    <button data-layout="list" aria-label="List" title="List">{{ icon("list") }}</button>
+  </div>
+  <button class="btn" id="add-item">{{ icon("plus") }}<span class="wide-only">Add</span></button>
+  <button class="btn btn--main save" id="save" title="Save (Ctrl+S)" disabled>Save</button>
+</header>

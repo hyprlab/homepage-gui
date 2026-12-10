@@ -1,0 +1,68 @@
+{# Edits the selected service or bookmark in place. data-only marks a field
+   that just one of the two has. #}
+<aside class="inspector column" id="inspector" aria-labelledby="inspector-title" hidden>
+  <div class="inspector-bar">
+    <h2 class="quiet-title" id="inspector-title"></h2>
+    <button class="iconbtn" id="item-duplicate" aria-label="Duplicate" title="Duplicate (Ctrl+D)">{{ icon("copy") }}</button>
+    <button class="iconbtn iconbtn--danger" id="item-delete" aria-label="Delete" title="Delete">{{ icon("delete") }}</button>
+    <button class="iconbtn" id="inspector-close" aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
+  </div>
+  <div class="inspector-body scrolls" id="inspector-body">
+    <div class="identity">
+      <button class="identity-icon" id="icon-open" aria-label="Choose an icon"><span class="plate" id="icon-plate"></span></button>
+      <textarea class="identity-name" id="f-name" rows="1" data-one-line aria-label="Name" autocomplete="off" spellcheck="false"></textarea>
+    </div>
+    <p class="error" id="name-error"></p>
+
+    <p class="aside" id="nested-note" hidden></p>
+
+    <div class="suggest" id="icon-suggest" data-plain hidden></div>
+
+    <label class="field" data-plain>
+      <span class="label">Address <a class="note textlink" id="href-open" target="_blank" rel="noopener" hidden>Open</a></span>
+      <input class="input" id="f-href" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://">
+      <span class="error" id="href-error"></span>
+    </label>
+
+    <label class="field" data-plain>
+      <span class="label">Description</span>
+      <textarea class="input grows" id="f-description" rows="1" data-one-line autocomplete="off"></textarea>
+    </label>
+
+    <label class="field">
+      <span class="label" id="section-label"></span>
+      <select class="input" id="f-section"></select>
+    </label>
+
+    <label class="field" data-plain data-only="services">
+      <span class="label">Ping <button type="button" class="note textlink" id="ping-fill" hidden></button></span>
+      <input class="input" id="f-ping" autocomplete="off" spellcheck="false" placeholder="Host or IP address">
+      <span class="hint">Homepage shows whether it answers, and how fast.</span>
+    </label>
+
+    <div class="field" data-plain>
+      <label class="label" for="f-icon">Icon <span class="note" id="icon-note"></span></label>
+      <div class="with-button">
+        <input class="input input--code" id="f-icon" autocomplete="off" spellcheck="false" placeholder="None">
+        <input type="color" class="swatch" id="icon-color" aria-label="Icon color" title="Icon color" hidden>
+        <button type="button" class="btn" id="icon-browse">Browse</button>
+      </div>
+      <button type="button" class="hint textlink" id="icon-color-reset" hidden>Use the dashboard's own color</button>
+    </div>
+
+    <label class="field" data-plain data-only="bookmarks">
+      <span class="label">Abbreviation</span>
+      <input class="input" id="f-abbr" autocomplete="off" maxlength="8" placeholder="GH">
+      <span class="hint">Two letters, shown when there is no icon.</span>
+    </label>
+
+    <details class="more" id="more" data-plain>
+      <summary>{{ icon("chevron") }}<span id="more-title"></span><span class="note" id="more-keys"></span></summary>
+      <textarea class="input input--code" id="f-more" spellcheck="false" aria-labelledby="more-title"></textarea>
+      <p class="error" id="more-error"></p>
+      <p class="hint" id="more-hint"></p>
+    </details>
+
+    <p class="aside" id="extra-note" hidden></p>
+  </div>
+</aside>

@@ -1,5 +1,7 @@
 """Reading, saving and backing up both files through the API."""
 
+import os
+
 import pytest
 import yaml
 
@@ -17,7 +19,9 @@ def model(kind, name="Plex"):
 def test_save_then_read(client, config, kind):
     url, _, entry = KINDS[kind]
     assert client.get(url).get_json()["missing_file"] is True
-    assert client.post(url, json=model(kind)).get_json() == {"ok": True, "backup": None}
+    saved = client.post(url, json=model(kind)).get_json()
+    assert saved["ok"] is True and saved["backup"] is None
+    assert saved["text"] == (config / f"{kind}.yaml").read_text()
     assert yaml.safe_load((config / f"{kind}.yaml").read_text()) == [{"Media": [entry]}]
     assert client.get(url).get_json()["groups"] == model(kind)["groups"]
 
@@ -34,6 +38,19 @@ def test_each_file_restores_its_own_backups(client, config, kind):
     assert "Plex" in (config / f"{kind}.yaml").read_text()
     other = "bookmarks" if kind == "services" else "services"
     assert client.get(f"{KINDS[other][1]}/{names[0]}").status_code == 404
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_change_made_outside_is_not_overwritten(client, config, kind):
+    url, _, _ = KINDS[kind]
+    opened = client.post(url, json=model(kind)).get_json()["mtime"]
+    path = config / f"{kind}.yaml"
+    path.write_text("---\n# by hand\n")
+    os.utime(path, (opened + 5, opened + 5))
+    refused = client.post(url, json={**model(kind), "mtime": opened})
+    assert refused.status_code == 409 and refused.get_json()["changed_on_disk"] is True
+    assert "by hand" in path.read_text()
+    assert client.post(url, json={**model(kind), "mtime": opened + 5}).status_code == 200
 
 
 def test_bookmarks_follow_the_services_file_chosen_in_the_app(app, client, config):

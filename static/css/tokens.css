@@ -1,0 +1,86 @@
+/* Homepage GUI. The structure is the Hyprlab design system's: Inter, true
+   neutral greys, and color that always means something.
+
+   Both colors come from the app's mark. Blue is the house: what is selected,
+   and the one main action. Yellow is its three tiles: what has changed and
+   isn't saved yet. Nothing else is colored.
+
+   The stylesheets load in this order, and it matters: tokens, base, layout,
+   board, inspector, overlays, chooser, settings, pages. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fresh: #FFC914;             /* changed, not saved */
+  --fresh-ink: #2A2000;
+  --r-lg: 16px;                 /* windows */
+  --r-md: 11px;                 /* tiles, menus */
+  --r-sm: 8px;                  /* controls */
+  --topbar-h: 60px;
+  --sidebar-w: 256px;
+  --inspector-w: 372px;
+  --ease: cubic-bezier(.2, .8, .3, 1);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --accent: #2263EB;
+  --accent-ink: #FFFFFF;
+  --accent-wash: rgb(34 99 235 / .09);
+  --bg: #F7F7F7;
+  --panel: #EFEFEF;
+  --raised: #FFFFFF;            /* the chosen side of a switch */
+  --surface: #FFFFFF;
+  --field: #FFFFFF;
+  --ink: #191919;
+  --muted: #555555;
+  --faint: #6B6B6B;
+  --line: #E2E2E2;
+  --line-strong: #CFCFCF;
+  --hover: rgb(0 0 0 / .045);
+  --pressed: rgb(0 0 0 / .08);
+  --plate: #E9E9E9;
+  --plate-flip: #2C2C2C;        /* behind a logo too pale for the usual plate */
+  --danger: #B3362D;
+  --danger-wash: rgb(179 54 45 / .09);
+  --added: rgb(34 99 235 / .10);
+  --removed: rgb(179 54 45 / .09);
+  --scrim: rgb(25 25 25 / .34);
+  --shadow-1: 0 1px 2px rgb(20 20 20 / .06);
+  --shadow-2: 0 2px 6px rgb(20 20 20 / .07), 0 16px 40px rgb(20 20 20 / .13);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: #6AA3FF;
+  --accent-ink: #08152E;
+  --accent-wash: rgb(106 163 255 / .13);
+  --bg: #202020;
+  --panel: #1A1A1A;
+  --raised: #505050;
+  --surface: #2A2A2A;
+  --field: #232323;
+  --ink: #ECECEC;
+  --muted: #B3B3B3;
+  --faint: #9A9A9A;
+  --line: #353535;
+  --line-strong: #4A4A4A;
+  --hover: rgb(255 255 255 / .055);
+  --pressed: rgb(255 255 255 / .10);
+  --plate: #363636;
+  --plate-flip: #E4E4E4;        /* behind a logo too dark for the usual plate */
+  --danger: #F08A80;
+  --danger-wash: rgb(240 138 128 / .13);
+  --added: rgb(106 163 255 / .14);
+  --removed: rgb(240 138 128 / .13);
+  --scrim: rgb(0 0 0 / .5);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .3);
+  --shadow-2: 0 2px 8px rgb(0 0 0 / .4), 0 18px 44px rgb(0 0 0 / .45);
+}

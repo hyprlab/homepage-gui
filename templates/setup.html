@@ -1,244 +1,59 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="csrf" content="{{ csrf_token() }}" />
-  <title>Set up Homepage GUI</title>
-  <link rel="icon" type="image/png" href="{{ static_url('img/favicon.png') }}" />
-  <link rel="apple-touch-icon" href="{{ static_url('img/apple-touch-icon.png') }}" />
-  <link rel="stylesheet" href="{{ static_url('css/style.css') }}" />
-  <script src="{{ static_url('js/connection.js') }}"></script>
-</head>
-<body class="login-body">
-  <main class="login-wrap login-wrap-wide">
-    <div class="login-card wizard wizard-wide is-roomy" id="wizard">
-      <img class="login-mark" src="{{ static_url('img/logo.png') }}" alt="" />
-      <h1>Homepage GUI</h1>
+{% extends "base.html" %}
+{% block title %}Set up Homepage GUI{% endblock %}
+{% block head %}
+  <script src="{{ static_url('js/setup.js') }}" type="module"></script>
+{% endblock %}
+{% block body %}
+  <main class="page">
+    <div class="page-col page-col--wide" id="setup">
+      <img class="page-mark" src="{{ static_url('img/logo.png') }}" alt="">
+      <div class="step-at" id="step-at" role="img"><i></i><i></i><i></i></div>
 
-      <div class="wiz-dots" aria-hidden="true">
-        <span class="wiz-dot is-active"></span><span class="wiz-dot"></span><span class="wiz-dot"></span><span class="wiz-dot"></span>
-      </div>
+      <form class="step" data-step="account" novalidate>
+        <h1>Create your account</h1>
+        <p class="lead">It signs you in to this editor, which changes your
+          <a class="textlink" href="{{ upstream_url }}" target="_blank" rel="noopener">Homepage</a> dashboard.
+          There is no reset link, so keep the password somewhere safe.</p>
+        <div class="form">
+          <div class="two">
+            <label class="field">
+              <span class="label">Username</span>
+              <input class="input" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" autofocus>
+            </label>
+            <label class="field">
+              <span class="label">Name <span class="note">optional</span></span>
+              <input class="input" name="name" autocomplete="name" maxlength="120">
+            </label>
+          </div>
+          <div class="two">
+            <label class="field">
+              <span class="label">Password</span>
+              <input class="input" name="password" type="password" autocomplete="new-password">
+            </label>
+            <label class="field">
+              <span class="label">Password again</span>
+              <input class="input" name="confirm" type="password" autocomplete="new-password">
+            </label>
+          </div>
+          <p class="error" role="alert"></p>
+        </div>
+        <div class="step-nav"><button class="btn btn--main">Create account</button></div>
+      </form>
 
-      <!-- Step 1 · Welcome -->
-      <section class="wiz-step is-active" data-step="0">
-        <div class="wiz-body">
-          <p class="wiz-text">Homepage GUI is a graphical configuration companion to Homepage
-            (<a href="https://gethomepage.dev" target="_blank" rel="noopener">gethomepage.dev</a>)
-            and requires an existing Homepage install to function. Please install it first
-            before continuing.</p>
-        </div>
-        <div class="wiz-nav">
-          <button class="btn primary btn-block" data-next>Get started</button>
-        </div>
+      <form class="step" data-step="file" novalidate hidden>
+        <h1>Find your dashboard</h1>
+        <p class="lead">Homepage keeps its services in a file called services.yaml. This is the one that will be edited.</p>
+        <div id="finder"></div>
+        <div class="step-nav"><button class="btn btn--main">Use this file</button></div>
+      </form>
+
+      <section class="step" data-step="done" hidden>
+        <h1>Ready</h1>
+        <p class="lead">Every save keeps a backup of the version before it.</p>
+        <dl class="done-list" id="done-list"></dl>
+        <div class="step-nav"><a class="btn btn--main" href="{{ url_for('index') }}">Open the editor</a></div>
       </section>
-
-      <!-- Step 2 · Admin account -->
-      <section class="wiz-step" data-step="1">
-        <div class="wiz-body">
-        <h2 class="wiz-title">Create the admin account</h2>
-        <p class="wiz-text">Used to sign in to this editor. Store it in your password
-          manager — there's no reset link.</p>
-        <div class="login-form">
-          <label class="field">
-            <span>Name <small class="muted">(optional)</small></span>
-            <input id="wiz-name" type="text" autocomplete="name" maxlength="120" placeholder="Your name" />
-          </label>
-          <label class="field">
-            <span>Username</span>
-            <input id="wiz-username" type="text" autocomplete="username" spellcheck="false"
-                   autocapitalize="none" maxlength="80" placeholder="admin" required />
-          </label>
-          <label class="field">
-            <span>Password</span>
-            <input id="wiz-password" type="password" minlength="8" autocomplete="new-password" required />
-          </label>
-          <label class="field">
-            <span>Confirm password</span>
-            <input id="wiz-confirm" type="password" minlength="8" autocomplete="new-password" required />
-          </label>
-        </div>
-        <p class="form-error" id="wiz-error-1" hidden></p>
-        </div>
-        <div class="wiz-nav">
-          <button class="btn ghost" data-back>Back</button>
-          <button class="btn primary" data-next>
-            <span class="btn-label">Create account</span>
-            <span class="btn-busy" hidden>Setting up…</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Step 3 · Connect to Homepage -->
-      <section class="wiz-step" data-step="2">
-        <div class="wiz-body">
-          <h2 class="wiz-title">Connect to Homepage</h2>
-          <p class="wiz-text">This editor writes straight to Homepage's
-            <code>services.yaml</code>. Here's what it found on this machine.</p>
-          <div id="wiz-connection"></div>
-          <p class="form-error" id="wiz-error-2" hidden></p>
-        </div>
-        <div class="wiz-nav">
-          <button class="btn primary btn-block" data-next>
-            <span class="btn-label">Use this file</span>
-            <span class="btn-busy" hidden>Connecting…</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Step 4 · Done -->
-      <section class="wiz-step" data-step="3">
-        <div class="wiz-body">
-          <h2 class="wiz-title">You're all set</h2>
-          <p class="wiz-text">You're signed in as <strong id="wiz-who"></strong>. This editor
-            writes to:</p>
-          <p class="wiz-path"><code id="wiz-path"></code></p>
-          <p class="hint" id="wiz-file-note"></p>
-          <p class="wiz-text">Bookmarks (<code>bookmarks.yaml</code>):</p>
-          <p class="wiz-path"><code id="wiz-bookmarks-path"></code></p>
-          <p class="hint" id="wiz-bookmarks-note"></p>
-        </div>
-        <div class="wiz-nav">
-          <a class="btn primary btn-block" href="{{ url_for('index') }}">Open the editor</a>
-        </div>
-      </section>
-
-      <div class="app-credit login-credit">
-        Homepage GUI v{{ app_version }} · AGPLv3 ·
-        <a href="{{ source_url }}" target="_blank" rel="noopener">Source</a>
-      </div>
     </div>
   </main>
-
-<script>
-(function () {
-  "use strict";
-  var CSRF = document.querySelector('meta[name="csrf"]').content;
-  var steps = Array.prototype.slice.call(document.querySelectorAll(".wiz-step"));
-  var dots = Array.prototype.slice.call(document.querySelectorAll(".wiz-dot"));
-  var current = 0;
-
-  function show(n) {
-    current = n;
-    // First and last steps are a message and a button; they get more room.
-    document.getElementById("wizard").classList.toggle("is-roomy", n === 0 || n === 3);
-    steps.forEach(function (s, i) { s.classList.toggle("is-active", i === n); });
-    dots.forEach(function (d, i) { d.classList.toggle("is-active", i <= n); });
-    var focus = steps[n].querySelector(".login-form input");
-    if (focus) focus.focus();
-  }
-
-  function err(step, message) {
-    var el = document.getElementById("wiz-error-" + step);
-    if (!el) return;
-    el.textContent = message || "";
-    el.hidden = !message;
-  }
-
-  function setBusy(btn, busy) {
-    btn.disabled = busy;
-    var label = btn.querySelector(".btn-label"), busyEl = btn.querySelector(".btn-busy");
-    if (label) label.hidden = busy;
-    if (busyEl) busyEl.hidden = !busy;
-  }
-
-  function api(url, body) {
-    return fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRF": CSRF },
-      body: JSON.stringify(body)
-    }).then(function (resp) {
-      return resp.json().then(function (data) {
-        if (!resp.ok) throw new Error(data.error || "Something went wrong.");
-        return data;
-      });
-    });
-  }
-
-  document.querySelectorAll("[data-back]").forEach(function (btn) {
-    btn.addEventListener("click", function () { show(current - 1); });
-  });
-
-  // The scan walks every mounted filesystem, so it starts as soon as the
-  // wizard does — by the time the account exists the answer is cached.
-  var picker = new window.ConnectionPicker(document.getElementById("wiz-connection"), {
-    detectUrl: "/setup/detect",
-    saveUrl: "/api/connection",
-    csrf: CSRF
-  });
-  var detecting = picker.detect();
-
-  function finish(state) {
-    document.getElementById("wiz-path").textContent = state.services_path;
-    document.getElementById("wiz-file-note").textContent = !state.exists
-      ? "The file will be created on your first save."
-      : state.writable
-        ? "Found and writable — Homepage picks up changes as soon as you save."
-        : "Found, but this container can't write to it. Check the file's permissions or the mount.";
-    document.getElementById("wiz-bookmarks-path").textContent = state.bookmarks_path;
-    document.getElementById("wiz-bookmarks-note").textContent = !state.bookmarks_exists
-      ? "No bookmarks.yaml yet — it's created on your first save in the Bookmarks tab."
-      : state.bookmarks_writable
-        ? "Found and writable."
-        : "Found, but this container can't write to it. Check the file's permissions or the mount.";
-    show(3);
-  }
-
-  document.querySelectorAll("[data-next]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      if (current === 0) { show(1); return; }
-
-      if (current === 1) {
-        var username = document.getElementById("wiz-username").value.trim();
-        var pw = document.getElementById("wiz-password").value;
-        var confirm = document.getElementById("wiz-confirm").value;
-        if (!username || /\s/.test(username)) { err(1, "Pick a username with no spaces."); return; }
-        if (pw.length < 8) { err(1, "Passwords need at least 8 characters."); return; }
-        if (pw !== confirm) { err(1, "Passwords don't match."); return; }
-        err(1, null);
-        setBusy(btn, true);
-        api("/setup", {
-          name: document.getElementById("wiz-name").value.trim(),
-          username: username,
-          password: pw,
-          confirm: confirm
-        }).then(function () {
-          document.getElementById("wiz-who").textContent =
-            document.getElementById("wiz-name").value.trim() || username;
-          show(2);
-          return detecting; // usually already done
-        }).catch(function (e) {
-          err(1, e.message);
-        }).then(function () {
-          setBusy(btn, false);
-        });
-        return;
-      }
-
-      if (current === 2) {
-        err(2, null);
-        setBusy(btn, true);
-        picker.save().then(finish).catch(function (e) {
-          if (e && e.message && e.message !== "no selection" && e.message !== "declined") {
-            err(2, e.message);
-          }
-        }).then(function () {
-          setBusy(btn, false);
-        });
-      }
-    });
-  });
-
-  // Enter anywhere in the account step advances it.
-  document.querySelectorAll('.wiz-step[data-step="1"] input').forEach(function (input) {
-    input.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        document.querySelector('.wiz-step[data-step="1"] [data-next]').click();
-      }
-    });
-  });
-})();
-</script>
-</body>
-</html>
+  {% include "partials/ask.html" %}
+{% endblock %}

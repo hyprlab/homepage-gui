@@ -1,0 +1,85 @@
+# Design
+
+How the interface is put together and the rules it follows. Read it before
+adding to the UI, and reuse what is here before making something new.
+
+It is the Hyprlab design system's structure (Inter, true neutral greys, a
+sidebar, one settings window) with this app's own two colors.
+
+## Principles
+
+- **The services are the page.** They flow across it in their sections, as they
+  do on the dashboard, with no boxes around them. Icons carry the look.
+- **Two colors, two meanings.** Both come from the app's mark. Blue is what is
+  selected, and the one main action. Yellow is what has changed and isn't saved,
+  shown on the very tile, section and file it belongs to. Nothing else is
+  colored, except red for what destroys.
+- **An edit is an edit.** Every keystroke in the panel is already the change:
+  there is no Apply. Undo goes back through all of it, and one Save writes it.
+- **Undo instead of "Are you sure?"** A question is kept for what can't be taken
+  back: replacing a file on disk, deleting an upload.
+- **The panel stands beside the board, never over it.** What is being edited
+  stays in view and Save stays in reach at every width but a phone's.
+- **Nothing is written that wasn't shown.** The review compares with the file on
+  disk, so a dropped comment shows up there before it is saved.
+- **Errors say what happened and what to do.** Success is mostly silent: the
+  result is on the screen.
+- **Plain words.** Sentence case, no all-capitals labels, no jargon the
+  dashboard's owner doesn't already use.
+
+## Tokens
+
+In `static/css/tokens.css`, per theme on `html[data-theme]`.
+
+| Token | Use |
+| --- | --- |
+| `--accent`, `--accent-ink`, `--accent-wash` | Blue, text on it, and the ring around a focused field |
+| `--fresh`, `--fresh-ink` | Yellow: changed, not saved |
+| `--bg`, `--panel`, `--surface`, `--field` | The page, the sidebar and rails, windows and the panel, inputs |
+| `--ink`, `--muted`, `--faint` | Text, in three strengths, each readable on every surface |
+| `--line`, `--line-strong` | Rules, and the borders of controls |
+| `--hover`, `--pressed`, `--raised` | A row under the pointer, the chosen row, the chosen side of a switch |
+| `--plate`, `--plate-flip` | Behind an icon, and behind a logo that would vanish on the usual plate |
+| `--r-lg`, `--r-md`, `--r-sm` | Corners: windows, tiles and menus, controls |
+
+## Stylesheets
+
+Linked by `templates/base.html` in this order; each may override the ones
+before it.
+
+| File | What is in it |
+| --- | --- |
+| `tokens` | The font and every token |
+| `base` | The reset, icons, buttons, fields, switches, the yellow square |
+| `layout` | The shell, the sidebar, the bar, and how they fold up |
+| `board` | Sections, tiles, the list layout, plates, dragging, empty states |
+| `inspector` | The panel |
+| `overlays` | Windows, the review, menus, messages |
+| `chooser`, `settings`, `pages` | The icon chooser; settings and the file finder; sign-in and setup |
+
+## JavaScript
+
+Native modules in `static/js/`, no build step. `store.js` holds what the page is
+showing; a module changes it there and redraws when `onChange` tells it to.
+
+| Module | Its job |
+| --- | --- |
+| `kinds` | What differs between services and bookmarks |
+| `doc`, `compare` | One file being edited: its history, and what has changed |
+| `store`, `actions` | The page's state, and everything that can be done to it |
+| `board`, `drag`, `sidebar`, `group-menu` | The arrangement |
+| `inspector`, `icon-field` | The panel |
+| `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
+| `topbar`, `save`, `review`, `diff` | Finding, saving and seeing the changes |
+| `settings`, `homepage`, `backups`, `releases`, `finder` | The settings window |
+| `api`, `dom`, `toast`, `menu`, `windows`, `keyboard`, `preferences` | Shared parts |
+
+Elements are made with `h()` from `dom.js`, never from strings, so what a person
+typed is always text. Every call to the server goes through `api()`.
+
+## Keyboard and phones
+
+Every action has a key, listed in Settings > Shortcuts; add a new one there too.
+Focus is always visible. Under 1000px the sidebar folds into a drawer, and under
+760px the panel takes the whole screen. The bar drops controls by the room it
+has, not by the window's width, since the panel may be open beside it.

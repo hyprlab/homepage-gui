@@ -13,6 +13,10 @@ import time
 from yaml_model import parse, parse_bookmarks, serialize, serialize_bookmarks, validate
 
 
+class FileChanged(Exception):
+    """The file was written by something else since the page read it."""
+
+
 class YamlStore:
     """Shared load/save/backup/restore mechanics for a Homepage YAML file.
 
@@ -46,14 +50,22 @@ class YamlStore:
         # Purge expired backups whenever the config is read (i.e. on page load),
         # so old backups age out even without a new save.
         self.prune()
-        with open(self.path, encoding="utf-8") as fh:
-            text = fh.read()
-        model = self._parse(text)
-        model["path"] = self.path
-        model["mtime"] = os.path.getmtime(self.path)
-        return model
+        found = self.contents()
+        return {**self._parse(found["text"]), **found}
 
-    def save(self, model):
+    def contents(self):
+        """The file as it is now: its path, its text, and when it was written."""
+        # The time first: a write in between then shows up as a change, where
+        # the other way round it would be missed.
+        mtime = os.path.getmtime(self.path)
+        with open(self.path, encoding="utf-8") as fh:
+            return {"path": self.path, "text": fh.read(), "mtime": mtime}
+
+    def save(self, model, mtime=None):
+        """Write the model, after a backup. With the mtime the page was given,
+        refuse if the file has been written since."""
+        if mtime is not None and os.path.exists(self.path) and os.path.getmtime(self.path) != mtime:
+            raise FileChanged(self.path)
         text = self._serialize(model)
         ok, err = validate(text)
         if not ok:

@@ -1,0 +1,92 @@
+/* The services themselves: sections down the page, services flowing across,
+   as they do on the dashboard. No boxes; the icons carry it. */
+
+.board { container-type: inline-size; padding: 26px clamp(8px, 1.8vw, 20px) 40vh; }
+
+.group { margin-bottom: 30px; scroll-margin-top: calc(var(--topbar-h) + 18px); }
+.group-head { display: flex; align-items: center; gap: 4px; height: 34px; margin-bottom: 4px; padding: 0 6px 0 4px; }
+.group-name {
+  field-sizing: content; min-width: 24px; max-width: 100%; height: 32px; padding: 0 6px;
+  border: 1px solid transparent; border-radius: var(--r-sm); background: none;
+  font-size: 17px; font-weight: 720; letter-spacing: -.02em; text-overflow: ellipsis;
+  transition: background .12s, border-color .12s;
+}
+.group-name:hover { background: var(--hover); }
+.group-name:focus { outline: none; background: var(--field); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.group-count { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; margin: 0 4px 0 2px; }
+.group-head .iconbtn { color: var(--faint); }
+.group-head .iconbtn:hover { color: var(--ink); }
+.group-note { padding: 2px 10px; font-size: 13px; color: var(--faint); max-width: 62ch; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 2px 6px; min-height: 54px; }
+.tiles:not(:has([data-iid])) { border: 1.5px dashed var(--line-strong); border-radius: var(--r-md); margin: 0 10px; }
+.tiles-empty {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 52px; font-size: 13px; font-weight: 550; color: var(--faint);
+}
+.tiles-empty:hover { color: var(--ink); }
+.tiles:has([data-iid]) .tiles-empty { display: none; }
+
+.tile {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px;
+  min-width: 0; padding: 8px 10px; border-radius: var(--r-md);
+  cursor: pointer; user-select: none; -webkit-touch-callout: none;
+  transition: background .1s;
+}
+.tile:hover { background: var(--hover); }
+.tile:focus-visible { outline-offset: -2px; }
+.tile.is-selected { background: var(--surface); box-shadow: 0 0 0 2px var(--accent); }
+.tile-name, .tile-sub, .tile-cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-name { font-weight: 600; letter-spacing: -.006em; line-height: 1.4; }
+.tile-name.is-blank { color: var(--faint); font-weight: 500; }
+.tile-sub { font-size: 12.5px; line-height: 1.4; color: var(--faint); }
+.tile-cell { display: none; font-size: 13px; color: var(--muted); }
+.tile .fresh { position: absolute; left: 5px; top: 5px; box-shadow: 0 0 0 2px var(--bg); }
+.tile.is-selected .fresh { box-shadow: 0 0 0 2px var(--surface); }
+
+/* An icon on its plate. A logo that would vanish against the plate gets the
+   opposite one (icon-render.js measures it). */
+.plate {
+  --size: 38px;
+  display: grid; place-items: center; flex: none;
+  width: var(--size); height: var(--size); border-radius: calc(var(--size) * .26);
+  background: var(--plate); color: var(--ink); overflow: hidden;
+}
+.plate img, .plate svg { width: 66%; height: 66%; object-fit: contain; display: block; -webkit-user-drag: none; }
+.plate .letter { font-size: calc(var(--size) * .4); font-weight: 700; color: var(--faint); text-transform: uppercase; }
+html[data-theme="light"] .plate[data-art="pale"], html[data-theme="dark"] .plate[data-art="dark"] { background: var(--plate-flip); }
+
+/* ————— As a list ————— */
+.board[data-layout="list"] .tiles { display: block; margin: 0 10px; border-top: 1px solid var(--line); }
+.board[data-layout="list"] .tiles:not(:has([data-iid])) { border: 1.5px dashed var(--line-strong); }
+.board[data-layout="list"] .tile {
+  grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1.2fr) 112px;
+  gap: 14px; padding: 6px 8px; border-radius: 0; border-bottom: 1px solid var(--line);
+}
+.board[data-layout="list"] .tile.is-selected { border-radius: var(--r-sm); border-color: transparent; z-index: 1; }
+.board[data-layout="list"] .plate { --size: 28px; }
+.board[data-layout="list"] .tile-sub { display: none; }
+.board[data-layout="list"] .tile-cell { display: block; }
+.board[data-layout="list"] .tile .fresh { left: 2px; top: 3px; }
+@container (max-width: 760px) {
+  .board[data-layout="list"] .tile { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr); }
+  .board[data-layout="list"] .tile .tile-desc, .board[data-layout="list"] .tile .tile-ping { display: none; }
+}
+
+/* ————— Dragging ————— */
+.tile.sortable-ghost { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.tile.sortable-ghost > * { opacity: .25; }
+.tile.is-lifted { background: var(--surface); box-shadow: var(--shadow-2); opacity: 1 !important; cursor: grabbing; }
+html.is-dragging, html.is-dragging * { cursor: grabbing !important; }
+
+/* ————— Nothing to show ————— */
+.blank { max-width: 420px; margin: 16vh auto 0; padding: 0 20px; text-align: center; }
+.blank h2 { font-size: 20px; font-weight: 750; letter-spacing: -.025em; text-wrap: balance; }
+.blank p { margin: 8px 0 20px; color: var(--muted); text-wrap: pretty; }
+.blank code { overflow-wrap: anywhere; }
+
+.notice { display: flex; align-items: center; gap: 12px; margin: 0 10px 22px; padding: 10px 14px; border-radius: var(--r-md); background: var(--hover); color: var(--muted); font-size: 13px; }
+.notice::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 2.5px; background: var(--fresh); }
+.notice code { color: var(--ink); overflow-wrap: anywhere; }
+@media (max-width: 560px) { .tiles { grid-template-columns: minmax(0, 1fr); } }

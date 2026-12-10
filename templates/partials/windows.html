@@ -1,0 +1,16 @@
+<dialog class="window review" id="review" aria-labelledby="review-title">
+  <header class="window-head">
+    <h2 id="review-title"></h2>
+    <div class="seg" id="review-mode" role="group" aria-label="Show">
+      <button data-mode="changes">Changes</button>
+      <button data-mode="whole">Whole file</button>
+    </div>
+    <button class="iconbtn" data-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
+  </header>
+  <div class="review-body" id="review-body" tabindex="0"></div>
+  <footer class="window-foot" id="review-foot">
+    <button class="btn btn--danger push" id="review-discard">Discard changes</button>
+    <button class="btn" data-close>Keep editing</button>
+    <button class="btn btn--main" id="review-save">Save</button>
+  </footer>
+</dialog>

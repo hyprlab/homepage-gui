@@ -8,6 +8,7 @@ often as useful as a patch.
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m playwright install chromium   # for the browser tests
 git config core.hooksPath tools/git-hooks     # once per clone or worktree
 tools/check.sh                                # everything CI checks
 ```
@@ -25,13 +26,14 @@ To try a change the way it will run in production, rebuild the container:
 ## Checks
 
 `tools/check.sh` runs what CI runs, in the same order, so passing locally and
-passing in CI mean the same thing. `--fast` leaves out Docker; a stage can be
-run alone (`tools/check.sh static`).
+passing in CI mean the same thing. `--fast` leaves out the browser and
+Docker; a stage can be run alone (`tools/check.sh static`).
 
 | Stage | What it runs |
 | --- | --- |
 | `static` | `ruff check`, `ruff format --check`, `tools/check-code.py`, `tools/check-docs.py`, and the commit message hook over the commits not yet on `origin/main` |
-| `tests` | `pytest` |
+| `tests` | `pytest` without the browser |
+| `browser` | The Playwright suite in `tests/browser`, on a throwaway config and with no internet |
 | `image` | `docker build` |
 
 The pre-commit hook runs the `static` checks but the commit messages, in
@@ -45,10 +47,10 @@ exception is an entry in that table with its reason, and the checker refuses
 one without. Raising a budget also means changing `tests/test_check_code.py`,
 which pins them, so it can't happen in passing.
 
-`app.py`, `discovery.py`, `icon_cache.py`, `static/js/app.js`,
-`static/css/style.css` and two templates are older than the budgets and are
+`app.py`, `discovery.py` and `icon_cache.py` are older than the budgets and are
 listed as exceptions. Put new code in a new module where it can go, and remove
-an entry when its file is split.
+an entry when its file is split. `static/vendor/` is other people's code and is
+left out.
 
 ## Commits
 
@@ -133,8 +135,9 @@ changelog, so a skipped section is a gap users see.
 - Reuse before writing: look for the helper before writing a second copy, and
   extract one on the second use of a pattern.
 - Match what is there: Flask routes in `app.py`, the `{"error": "..."}` shape
-  for JSON failures, and the wrapped `fetch` in `static/js/app.js` for every
-  call, which adds the CSRF header and handles an expired session.
+  for JSON failures, and `api()` from `static/js/api.js` for every call, which
+  adds the CSRF header and handles an expired session. The interface's rules and
+  a map of its modules are in [DESIGN.md](DESIGN.md).
 - `services.yaml` and `bookmarks.yaml` are only ever written through
   `yaml_store`, which validates, backs up and writes atomically. Never write
   them any other way.

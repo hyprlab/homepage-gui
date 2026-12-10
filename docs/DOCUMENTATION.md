@@ -33,12 +33,12 @@ isn't mounted into this container yet.
 ```
 
 Put that path in `HOST_CONFIG_DIR`, run `docker compose up -d` again, and
-press **Scan again** in the wizard.
+press **Look again** in the wizard.
 
 Your choice is saved in `DATA_DIR/settings.json` and takes precedence over
 `SERVICES_PATH` and `HOMEPAGE_CONFIG_DIR`, so it survives container recreates
-without an `.env` edit. To change it later, or if the file moves, click the
-path under the **Homepage GUI** title in the header to reopen the same picker.
+without an `.env` edit. To change it later, or if the file moves, use Settings >
+Homepage > **Use a different file**, which reopens the same picker.
 
 The scan only sees what's mounted into the container; it can't read the rest
 of your host. That's the point of the Docker lookup: it can name a path the
@@ -91,8 +91,8 @@ different UID and GID.
 
 Homepage GUI edits the file your dashboard runs on, so it has a sign-in. There
 is one account, created by the setup wizard, and no registration page. Every
-page and every `/api/*` route needs a session. Sign out from the button in the
-top bar.
+page and every `/api/*` route needs a session. Sign out from the button at
+the foot of the sidebar.
 
 The account database and the session signing key sit in `DATA_DIR`, which
 defaults to `.homepage-gui/` inside the config directory you already mount, so
@@ -152,29 +152,31 @@ Your `services.yaml`, backups and uploaded icons are untouched.
 
 ## Using the app
 
-- **Switch between services and bookmarks:** the **Services** / **Bookmarks**
-  tabs in the header. Each is its own page (`/` and `/?view=bookmarks`), so
-  the choice survives a reload.
-- **Add a section (services) or category (bookmarks):** the `+` in the
-  sidebar, or drag the Section/Category block onto the canvas.
-- **Add a service or bookmark:** a section's `+`, or drag the Service/Bookmark
-  block into one.
-- **Edit:** click ✎ on a card, or double-click it. Use **Advanced (YAML)** for
-  widgets and other keys. A bookmark's editor also has a **Category** field:
-  pick an existing one or type a new one to move it there.
-- **Reorder or move:** drag the ⠿ handles, including across sections or
-  categories.
-- **Sort a section or category:** the ⇅ button toggles A to Z and Z to A.
-- **Preview:** the exact YAML before saving.
-- **Save:** `Ctrl/Cmd+S` or the Save button. A backup is taken first. If
-  `bookmarks.yaml` doesn't exist yet, the first save creates it.
-- **Backups:** restore a previous version from the Backups dialog. Each tab
-  lists the backups of its own file.
-- **Change the services.yaml file:** click the path under the title in the
-  header of the Services tab. `bookmarks.yaml` follows it, unless
-  `BOOKMARKS_PATH` is set.
-- **About:** click the version in the sidebar footer for the project links and
-  the release notes.
+- **Services and Bookmarks** are the two files, at the top of the sidebar. Below
+  them are the sections (or categories) of the one you're looking at.
+- **Edit:** click a service. It opens in a panel beside the list, and changes
+  show as you type. The yellow squares mark what isn't saved yet.
+- **Add:** the **Add** button puts one in the section you're looking at; the `+`
+  by a section's name puts it there. As you type its name, matching app logos
+  are offered.
+- **Move:** drag a service to a new place, or onto a section in the sidebar. The
+  panel's **Section** field does the same.
+- **Sections:** type over a name to rename it, drag them in the sidebar to put
+  them in order, and use the `...` menu to sort or delete one.
+- **Find:** press `/` and type part of a name, address or description.
+- **Undo:** everything, deleting included, with the arrow at the top or
+  `Ctrl/Cmd+Z`.
+- **Save:** the button, or `Ctrl/Cmd+S`. It writes both files if both changed,
+  after a backup. Click the count of unsaved changes first to see exactly which
+  lines will change, or to discard them.
+- **Widgets and other settings:** at the foot of the panel, as YAML.
+- **Settings**, at the foot of the sidebar: which files are edited, restarting
+  Homepage, backups, light or dark, the keyboard shortcuts, and the release
+  notes.
+
+If something else changes a file while you have it open, the page loads the new
+version when you come back to it. If you have unsaved changes it keeps them, and
+asks before replacing the other version.
 
 ## Custom icon uploads
 
@@ -191,13 +193,12 @@ services:
       - /path/to/homepage/icons:/app/public/icons   # matches HOST_ICONS_DIR
 ```
 
-**My uploads** in the icon chooser's sidebar takes PNG and SVG files, from its
-upload button or dropped anywhere on the results. Homepage only reads
-`public/icons` at startup, so a new upload needs a Homepage restart: upload,
-select the icon for a service, **Save**, then **Restart Homepage** in the
-sidebar.
+The icon chooser takes PNG and SVG files, from its **Upload** button or dropped
+anywhere on the results, and keeps them under **Your uploads**. Homepage only
+reads `public/icons` at startup, so a new upload needs a Homepage restart: the
+message after an upload offers one, and so does Settings > Homepage.
 
-The Docker socket mount does two jobs: it lets **Restart Homepage** work, and
+The Docker socket mount does two jobs: it lets the app restart Homepage, and
 it lets the setup wizard identify your Homepage container and its config
 directory. Without it everything else still works, but you restart Homepage
 yourself and the wizard can only search the folders you've mounted.
@@ -209,13 +210,12 @@ Every save and restore first writes a timestamped copy to a
 dot-folders). Set `BACKUP_DIR` to pin them to one place; otherwise they follow
 the file if you change it. Backups older than `KEEP_BACKUP_DAYS` are purged,
 with `KEEP_BACKUPS` as a hard cap. Purging runs on each save and whenever the
-page or the Backups dialog loads.
+page or Settings > Backups loads.
 
 `services.yaml` and `bookmarks.yaml` backups share that folder but are named
 `services-<timestamp>.yaml` and `bookmarks-<timestamp>.yaml`, so the two never
-mix: the Backups dialog on each tab only lists and restores its own file's
-history, and `KEEP_BACKUPS`/`KEEP_BACKUP_DAYS` are enforced separately for
-each.
+mix: Settings > Backups lists, compares and restores each file's own, and
+`KEEP_BACKUPS`/`KEEP_BACKUP_DAYS` are enforced separately for each.
 
 ## How icons render
 
@@ -251,6 +251,6 @@ The first run opens the setup wizard. `DATA_DIR` keeps the development account
 out of your real config directory; delete it to start over.
 
 **Stack:** Flask, Flask-Login, SQLAlchemy, PyYAML and gunicorn on the server;
-plain JavaScript with SortableJS and js-yaml in the browser; bundled
-[Inter](https://rsms.me/inter/). There is no build step, and the only database
+plain JavaScript modules in the browser, with SortableJS, js-yaml and
+[Inter](https://rsms.me/inter/) bundled. There is no build step, and the only database
 is a single-table SQLite file holding the admin account.

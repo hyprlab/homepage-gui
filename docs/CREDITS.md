@@ -16,7 +16,8 @@ what each person did. When outside work lands, add both
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson, under the SIL Open Font
   License 1.1, embedded in `static/fonts/`.
 - [SortableJS](https://sortablejs.github.io/Sortable/) and
-  [js-yaml](https://github.com/nodeca/js-yaml) in the browser.
+  [js-yaml](https://github.com/nodeca/js-yaml), under the MIT License, bundled
+  in `static/vendor/`.
 - Icons are searched and previewed through [Iconify](https://iconify.design)
   and [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons); they
   belong to their projects.

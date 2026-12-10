@@ -1,0 +1,31 @@
+{# The one place a section is declared: (id, label, icon). Its pane is
+   partials/settings/<id>.html. The last one sits at the rail's foot. #}
+{% set panes = (
+  ("homepage", "Homepage", "homepage"),
+  ("backups", "Backups", "backups"),
+  ("appearance", "Appearance", "sun"),
+  ("shortcuts", "Shortcuts", "keyboard"),
+  ("about", "About", "info"),
+) %}
+<dialog class="window window--fills settings" id="settings" aria-labelledby="settings-title">
+  <div class="settings-rail column" role="tablist" aria-orientation="vertical" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings <button class="iconbtn" data-close aria-label="Close">{{ icon("close") }}</button></h2>
+    {% for id, label, glyph in panes %}
+    <button class="navrow{{ ' at-foot' if loop.last }}" role="tab" id="tab-{{ id }}" data-pane="{{ id }}" aria-controls="pane-{{ id }}">
+      {{ icon(glyph) }}<span class="navrow-name">{{ label }}</span>{{ icon("chevron", "chev") }}
+    </button>
+    {% endfor %}
+  </div>
+  <div class="settings-main column">
+    <header class="settings-head">
+      <button class="iconbtn settings-back" id="settings-back" aria-label="All settings">{{ icon("back") }}</button>
+      <h3 id="pane-title"></h3>
+      <button class="iconbtn" data-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
+    </header>
+    {% for id, label, glyph in panes %}
+    <section class="pane scrolls" id="pane-{{ id }}" role="tabpanel" aria-labelledby="tab-{{ id }}" tabindex="0" hidden>
+      {% include "partials/settings/" ~ id ~ ".html" %}
+    </section>
+    {% endfor %}
+  </div>
+</dialog>

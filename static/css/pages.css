@@ -1,0 +1,27 @@
+/* Sign-in and setup: a single column on the page, no card around it. */
+
+.page { display: grid; place-items: center; min-height: 100dvh; padding: 40px 22px; }
+.page-col { width: min(344px, 100%); padding-bottom: 6vh; }
+.page-col--wide { width: min(500px, 100%); }
+.page-mark { display: block; width: 64px; height: 64px; margin: 0 0 18px -4px; }
+.page h1 { font-size: 26px; font-weight: 780; letter-spacing: -.035em; line-height: 1.15; text-wrap: balance; }
+.page .lead { margin: 8px 0 26px; font-size: 15px; color: var(--muted); text-wrap: pretty; }
+.form { display: flex; flex-direction: column; gap: 16px; }
+.form .input { height: 42px; }
+.form .btn { margin-top: 4px; }
+.flash { margin-bottom: 18px; padding: 10px 13px; border-radius: var(--r-sm); font-size: 13.5px; font-weight: 550; color: var(--danger); background: var(--danger-wash); }
+.page-foot { position: fixed; inset: auto 0 0; padding: 16px; text-align: center; font-size: 12.5px; color: var(--faint); }
+@media (max-height: 760px) { .page-foot { position: static; } }
+
+.step[hidden] { display: none; }
+.step-at { display: flex; gap: 5px; margin-bottom: 22px; }
+.step-at i { width: 22px; height: 4px; border-radius: 9px; background: var(--line-strong); }
+.step-at i.is-done { background: var(--accent); }
+.step-nav { display: flex; gap: 8px; margin-top: 26px; }
+.step-nav .btn { height: 40px; }
+.step-nav .btn--main { flex: 1; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.done-list > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.done-list > div:last-child { border-bottom: 1px solid var(--line); }
+.done-list dt { font-size: 13px; font-weight: 600; }
+@media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
