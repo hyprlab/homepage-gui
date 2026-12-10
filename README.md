@@ -43,8 +43,9 @@ main thing missing ([what is and isn't shown](docs/DOCUMENTATION.md#homepages-fi
   fonts and your own CSS. Start from one of six looks.
 - **Brings Homepage's looks along:** the theme, color, background, layout and more
   from `settings.yaml`, and your `custom.css`.
-- **Full screen,** with the sidebar out of the way. Nothing can be changed by
-  accident: editing is done in the editor.
+- **Edit from where you are:** point at a service and click the pencil. Adding and
+  arranging is done in the editor.
+- **Full screen,** with the sidebar out of the way.
 
 ## The editor
 
@@ -134,20 +135,13 @@ installs keep their settings; the wizard only runs when there's no account yet.
 
 ## AI notice
 
-Tiles is built by a human maintainer working with generative AI as a
-development tool:
+Tiles is built by a human maintainer who uses generative AI as a development
+tool. The maintainer decides what gets built, reviews the results, tests every
+release and signs off on everything that ships. The app itself contains no AI
+and makes no requests to AI services.
 
-- **Code:** the large majority of the Python and JavaScript in this repository
-  was written with Anthropic's Claude (via Claude Code), working from the
-  maintainer's direction. The maintainer decides what gets built, reviews the
-  results, tests every release, and signs off on everything that ships.
-- **Text:** documentation, release notes, and in-app copy are largely
-  AI-drafted and human-edited.
-- **The app itself contains no AI.** Tiles has no AI features and makes no
-  requests to AI services. AI was used to build the app, not to run it.
-
-Bug reports and pull requests are welcome from humans and their AI tools
-alike; everything merged gets the same human review.
+Bug reports and pull requests are welcome whether or not AI tools were
+involved, and everything merged is reviewed by a person.
 
 ## License
 
