@@ -34,6 +34,7 @@ from homepage_restart import HomepageRestart
 from icon_cache import IconCache, RateLimited
 from icons import icon, icon_sprite
 from models import User, db
+from static_urls import import_map, static_url
 from yaml_model import HEADER, serialize, serialize_bookmarks
 from yaml_store import BookmarksStore, ServicesStore
 
@@ -217,17 +218,7 @@ docker = discovery.Docker(DOCKER_SOCK)
 
 @app.context_processor
 def inject_static_version():
-    """Append a ?v=<mtime> query to static URLs so browsers re-fetch on change."""
-
-    def static_url(filename):
-        full = os.path.join(app.static_folder, filename)
-        try:
-            ver = int(os.path.getmtime(full))
-        except OSError:
-            ver = 0
-        return url_for("static", filename=filename, v=ver)
-
-    return {"static_url": static_url, "icon": icon, "icon_sprite": icon_sprite}
+    return {"static_url": static_url, "import_map": import_map, "icon": icon, "icon_sprite": icon_sprite}
 
 
 # ---------------------------------------------------------------------------

@@ -54,4 +54,5 @@ async function start() {
 
 window.addEventListener("popstate", (e) => show((e.state && e.state.place) || placeNow(), { push: false }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) catchUp(); });
+document.documentElement.setAttribute("data-started", "");
 start();

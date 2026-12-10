@@ -9,6 +9,12 @@ of these sections.
 
 ## Unreleased
 
+### Fixed
+- **After an update, the page could stay empty** until the browser's stored copies were
+  cleared, because it mixed scripts from the old version and the new one. Each script now
+  has an address that changes with it. If the page still can't start, it says so and
+  offers to reload.
+
 ## [2.2.0] - 2026-12-10
 
 ### Changed

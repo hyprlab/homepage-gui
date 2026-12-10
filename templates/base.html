@@ -20,6 +20,7 @@
   {% for sheet in ("tokens", "base", "layout", "board", "dashboard", "inspector", "styler", "overlays", "chooser", "settings", "pages") %}
   <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
   {% endfor %}
+  <script type="importmap">{{ import_map()|tojson }}</script>
   {% block head %}{% endblock %}
 </head>
 <body>

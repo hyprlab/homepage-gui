@@ -13,6 +13,27 @@
       document.documentElement.classList.toggle("has-drawer", drawer);
     })();
   </script>
+  <script>
+    // If the page can't start, it says so instead of sitting there half drawn.
+    // app.js marks the start; until then a script that fails is the reason.
+    (function () {
+      function failed(e) {
+        var script = e.target && e.target.tagName === "SCRIPT";
+        if (document.documentElement.hasAttribute("data-started") || !(script || e instanceof ErrorEvent)) return;
+        window.removeEventListener("error", failed, true);
+        var box = document.createElement("div"), button = document.createElement("button");
+        box.className = "toast is-error";
+        box.setAttribute("role", "alert");
+        box.textContent = "Tiles couldn't start. Reloading the page should fix it.";
+        button.type = "button";
+        button.textContent = "Reload";
+        button.onclick = function () { location.reload(); };
+        box.append(button);
+        document.body.append(box);
+      }
+      window.addEventListener("error", failed, true);
+    })();
+  </script>
   <script src="{{ static_url('vendor/sortable.min.js') }}" defer></script>
   <script src="{{ static_url('vendor/js-yaml.min.js') }}" defer></script>
   <script src="{{ static_url('js/app.js') }}" type="module"></script>
