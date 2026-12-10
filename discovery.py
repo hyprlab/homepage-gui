@@ -357,7 +357,8 @@ def _real_mount_points():
 
 
 def scan_roots(extra=()):
-    """Every distinct place worth walking, outermost first."""
+    """Every distinct place worth walking, the likeliest first: the walk has a
+    time limit, and one big mount could use it all up."""
     seen, roots = set(), []
     candidates = list(extra) + [
         os.environ.get("HOMEPAGE_CONFIG_DIR") or "/config",
@@ -377,11 +378,11 @@ def scan_roots(extra=()):
             continue
         seen.add(path)
         roots.append(path)
-    # Drop roots already covered by an outer root.
-    roots.sort(key=len)
+    # A mount inside a likelier root is walked with it. One around it is walked
+    # after it, and what it finds twice is merged by path in detect().
     kept = []
     for path in roots:
-        if any(path == k or path.startswith(k.rstrip("/") + "/") for k in kept):
+        if any(path.startswith(k.rstrip("/") + "/") for k in kept):
             continue
         kept.append(path)
     return kept

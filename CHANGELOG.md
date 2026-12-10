@@ -48,6 +48,8 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
 - Opening a group inside a section for editing can no longer damage it.
 - If your session runs out, your unsaved changes stay on the page while you sign in again.
 - Editing and saving work without internet access, as they were meant to.
+- Looking for your `services.yaml` starts in the config folder, so a big folder mounted
+  beside it can no longer use up the search.
 
 ## [1.3.1] - 2026-12-09
 

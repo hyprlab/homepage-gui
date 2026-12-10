@@ -86,7 +86,8 @@ def test_use_a_different_file(site, page):
     page.click(".sidebar [data-settings]")
     page.click("#tab-homepage")
     page.click("#files-change")
-    page.locator(".place", has_text="/other/services.yaml").click()
+    # It looks through every mount, for up to six seconds.
+    page.locator(".place", has_text="/other/services.yaml").click(timeout=15000)
     page.click("#files-use")
     expect(tile(page, "Pi")).to_be_visible()
     # Put it back for the tests that follow: the choice is the server's.
