@@ -3,7 +3,7 @@ import { addItem, deleteItem, duplicateItem, nudgeItem } from "./actions.js";
 import { tileOf } from "./board.js";
 import { $, $$ } from "./dom.js";
 import { save } from "./save.js";
-import { app, redo, select, undo } from "./store.js";
+import { app, redo, select, undo, unsaved } from "./store.js";
 import { closeStyler } from "./styler.js";
 import { setFilter } from "./topbar.js";
 import { toggleFullScreen } from "./views.js";
@@ -72,16 +72,25 @@ function plainKey(e) {
   return false;
 }
 
-// Nothing on the dashboard changes anything: find, move about, full screen.
-const DASHBOARD = { "/": plainKey, f: () => { toggleFullScreen(); return true; } };
+// The dashboard is for looking: find, move about, full screen. What changes
+// something is for while something is being changed.
+function pencilKey() {
+  const tile = document.activeElement.closest(".dash-tile[data-iid]");
+  if (!tile) return false;
+  $(".dash-edit", tile.parentElement).click();
+  $("#f-name").focus();
+  return true;
+}
+const DASHBOARD = { "/": plainKey, e: pencilKey, f: () => { toggleFullScreen(); return true; } };
 function moveKey(e) {
   const tile = document.activeElement.closest(".dash-tile");
   const next = tile && e.key.startsWith("Arrow") && neighbor(tile, e.key);
   if (next) next.focus();
   return !!next;
 }
+const hasCommand = (key) => "sk".includes(key) || !!app.selected || unsaved().length > 0;
 function dashboardKey(e) {
-  if (e.ctrlKey || e.metaKey) return "sk".includes(e.key.toLowerCase()) && commandKey(e);
+  if (e.ctrlKey || e.metaKey) return hasCommand(e.key.toLowerCase()) && commandKey(e);
   if (e.key === "Escape") return closeStyler() || escape();
   if (moveKey(e)) return true;
   const run = !typing(e.target) && !e.altKey && DASHBOARD[e.key.toLowerCase()];

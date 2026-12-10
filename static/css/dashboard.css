@@ -3,7 +3,7 @@
    arrives as custom properties, data- attributes and has- classes from
    dashboard-style.js; everything else is here. */
 
-.dash-only, .is-dashboard .edit-only { display: none; }
+.dash-only, .is-dashboard .edit-only, .is-dashboard:not(.is-editing) .change-only { display: none; }
 .is-dashboard .dash-only { display: inline-grid; }
 html.is-full .when-window, html:not(.is-full) .when-full { display: none; }
 
@@ -86,12 +86,26 @@ button.stat:disabled { cursor: default; }
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px;
   padding: 7px 10px; border-radius: min(var(--corner), 16px); color: inherit; text-decoration: none;
 }
+.dash-cell { position: relative; display: grid; min-width: 0; }
 /* Over whatever surface it has. */
 .dash-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transition: background .1s; }
-a.dash-tile:hover::after { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-a.dash-tile:active::after { background: color-mix(in srgb, var(--ink) 11%, transparent); }
-.dashboard .dash-tile.dash-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dash-cell:hover .dash-tile[href]::after { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.dash-tile[href]:active::after { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.dashboard .dash-tile.dash-tile:is(:focus-visible, .is-selected) { outline: 2px solid var(--accent); outline-offset: -2px; }
 .dash-tile .plate { --size: var(--icon); }
+.dash-tile .fresh { position: absolute; left: 5px; top: 5px; box-shadow: 0 0 0 2px var(--bg); }
+/* The pencil takes the corner while the pointer is there, and the state, if that is
+   where it is, makes way. Without a pointer it would be in the way of the link. */
+.dash-edit {
+  position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-sm);
+  color: var(--muted); background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-1); opacity: 0; transition: opacity .12s, color .12s;
+}
+.dash-edit .i { width: 15px; height: 15px; }
+.dash-edit:hover { color: var(--ink); }
+.dash-cell:hover .dash-edit, .dash-tile:focus-visible + .dash-edit, .dash-edit:focus-visible { opacity: 1; }
+.dashboard:is(:not([data-items="tiles"]), [data-status="dot"]) :is(.dash-cell:hover .dash-state, .dash-tile:focus-visible .dash-state) { opacity: 0; }
+html.is-idle .dash-edit { opacity: 0 !important; }
+@media (hover: none) { .dash-edit { display: none; } }
 .dashboard:not(.has-plates) .plate { background: none; }
 /* With nothing behind it, a black logo on a dark page turns white, and the other
    way round; the second filter gives its other colors back. */

@@ -1,19 +1,20 @@
 /* The dashboard: every service and bookmark as a link, and whether it is up.
- * It shows what is saved, as Homepage would, and changes nothing. What moves on
- * it by itself is live.js. */
+ * What moves on it by itself is live.js. */
 import { matches } from "./board.js";
 import { config, onConfig, onStyle } from "./dashboard-config.js";
 import { wear } from "./dashboard-style.js";
-import { $, h, setText } from "./dom.js";
+import { drawCell, forgetCells, markSelected, NAMES } from "./dash-tile.js";
+import { $, h, setChildren, setText } from "./dom.js";
 import { paint } from "./icon-render.js";
-import { hostOf, isNested, isPlain } from "./kinds.js";
+import { isNested, isPlain } from "./kinds.js";
 import { keepLevel } from "./level.js";
 import { app, onChange, show } from "./store.js";
 
 const grid = $("#dash-groups");
 const search = $("#search");
 let status = null;
-let tiles = [];         // { el, item, checks, section }
+let tiles = [];         // { el, cell, item, checks, section }
+const sections = new Map();   // group id -> element, until the layout changes
 let onlyDown = false;   // the count of them has been pressed
 
 // ————— One link —————
@@ -25,39 +26,21 @@ const checksOf = (c) => [
   c.container && ["container", `${c.server || ""}/${c.container}`],
 ].filter(Boolean);
 
-// Homepage's names for the parts, so a custom.css written for it finds them, and
-// the id a service may be given for the same reason.
-const NAMES = {
-  services: { group: "services-group", head: "service-group-name", item: "service service-card", icon: "service-icon", name: "service-name", text: "service-description" },
-  bookmarks: { group: "bookmark-group", head: "bookmark-group-name", item: "bookmark", icon: "bookmark-icon", name: "bookmark-name", text: "bookmark-description" },
-};
-const idFor = (c) => (c.id && !document.getElementById(c.id) ? String(c.id) : null);
-
-const linkTo = (c) => (c.href && !/^\s*javascript:/i.test(c.href)
-  ? { href: String(c.href), target: String(c.target || config.target), rel: "noopener" } : null);
-
-function makeTile(item, section) {
-  const c = isPlain(item) ? item.config : {};
-  const names = NAMES[section.dataset.kind];
-  const link = linkTo(c);
-  const plate = h("span", { class: `plate ${names.icon}` });
-  const el = h(link ? "a" : "div", { class: `dash-tile ${names.item}`, title: item.name, id: idFor(c), ...link }, plate,
-    h("span", { class: "dash-words" }, h("span", { class: `dash-label ${names.name}` }, item.name),
-      h("span", { class: `dash-sub ${names.text}` }, String(c.description || hostOf(c.href) || "")),
-      h("span", { class: "dash-state service-tags" })));
-  paint(plate, c.icon, String(c.abbr || item.name.slice(0, 1)));
-  tiles.push({ el, item, checks: checksOf(c), section });
-  return el;
+function makeTile(key, item, section, fresh) {
+  const cell = drawCell(key, item, section.dataset.kind, fresh);
+  tiles.push({ el: cell.firstChild, cell, item, checks: checksOf(isPlain(item) ? item.config : {}), section });
+  return cell;
 }
 
 // An entry that holds a list is a group of its own, inside this one.
 const inside = (item) => item.config.flatMap((each) => Object.entries(each || {}).map(([name, value]) => ({ name, config: value })));
 
-function makeLinks(items, section) {
-  return items.map((item) => (isNested(item)
-    ? h("div", { class: "dash-nested" }, h("h3", {}, item.name), makeLinks(inside(item), section))
-    : makeTile(item, section)));
-}
+const makeLinks = (items, section, marks, within = "") => items.map((item, i) => {
+  const key = item.id || `${within}/${i}`;
+  return isNested(item)
+    ? h("div", { class: "dash-nested" }, h("h3", {}, item.name), makeLinks(inside(item), section, marks, key))
+    : makeTile(key, item, section, marks.has(item.id));
+});
 
 // ————— All of them —————
 
@@ -75,22 +58,33 @@ function makeHead(group, shape, names) {
   return h("h2", { class: `dash-name ${names.head}` }, plate, group.name);
 }
 
-function makeGroup(group) {
+function makeGroup(group, kind) {
   const shape = config.layout.groups.find((g) => g.name === group.name) || {};
-  const kind = app.docs.bookmarks.saved.includes(group) ? "bookmarks" : "services";
   const look = [shape.row && "is-row", shape.iconsOnly && "is-icons"].filter(Boolean).join(" ");
   const section = h("section", { class: `dash-group ${NAMES[kind].group} ${look}`, dataset: { gid: group.id, kind } });
   if (shape.row) section.style.setProperty("--columns", shape.columns);
-  section.append(...[makeHead(group, shape, NAMES[kind]),
-    h("div", { class: "dash-tiles" }, makeLinks(group.items, section))].filter(Boolean));
+  section.append(...[makeHead(group, shape, NAMES[kind]), h("div", { class: "dash-tiles" })].filter(Boolean));
+  section.dataset.name = group.name;
+  sections.set(group.id, section);
+  return section;
+}
+
+function drawGroup(group) {
+  const kind = app.docs.bookmarks.groups.includes(group) ? "bookmarks" : "services";
+  const was = sections.get(group.id);
+  const section = was && was.dataset.name === group.name ? was : makeGroup(group, kind);
+  setChildren($(".dash-tiles", section), makeLinks(group.items, section, app.docs[kind].changes().items));
   return section;
 }
 
 function draw() {
   tiles = [];
   const { services, bookmarks } = app.docs;
-  const groups = inOrder([...services.saved, ...bookmarks.saved].filter((g) => g.type !== "raw" && g.items.length));
-  grid.replaceChildren(...groups.map(makeGroup));
+  const groups = inOrder([...services.groups, ...bookmarks.groups].filter((g) => g.type !== "raw" && g.items.length));
+  setChildren(grid, groups.map(drawGroup));
+  for (const id of sections.keys()) if (!groups.some((g) => g.id === id)) sections.delete(id);
+  forgetCells(new Set(tiles.map(({ cell }) => cell)));
+  markSelected();
   keepLevel();
   setText($("#dash-title"), config.title || "Dashboard");
   $("#dash-title").hidden = !config.heading;
@@ -115,7 +109,7 @@ function blank() {
 }
 
 function drawFound() {
-  tiles.forEach((tile) => { tile.el.hidden = !matches(tile.item) || (onlyDown && !tile.down); });
+  tiles.forEach((tile) => { tile.cell.hidden = tile.el.hidden = !matches(tile.item) || (onlyDown && !tile.down); });
   [...grid.children].forEach((section) => { section.hidden = !tiles.some((t) => t.section === section && !t.el.hidden); });
   grid.querySelectorAll(".blank").forEach((el) => el.remove());
   if (!tiles.some(({ el }) => !el.hidden)) grid.append(blank());
@@ -173,7 +167,10 @@ export function setStatus(found) {
   drawStatus();
 }
 
-onConfig(() => { if (app.dashboard) draw(); });
+onConfig(() => {
+  sections.clear();
+  if (app.dashboard) draw();
+});
 onStyle((style) => {
   wear(style);
   drawStatus();
@@ -181,6 +178,7 @@ onStyle((style) => {
 onChange((why) => {
   if (why === "load") wear(config.style);
   if (!app.dashboard) return;
-  if (why === "load" || why === "saved") draw();
+  if (["load", "edit", "history", "saved"].includes(why)) draw();
+  if (why === "select") markSelected();
   if (why === "filter") drawFound();
 });

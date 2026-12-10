@@ -1,8 +1,9 @@
 /* Writing to disk. One Save for both files: whichever has changes. */
 import { api } from "./api.js";
+import { tileOf } from "./board.js";
 import { $ } from "./dom.js";
 import { problemWith, showProblem, unreadable } from "./inspector.js";
-import { app, changed, select, show, unsaved } from "./store.js";
+import { app, changed, editItem, show, unsaved } from "./store.js";
 import { toast, toastError } from "./toast.js";
 import { ask } from "./windows.js";
 
@@ -24,11 +25,11 @@ function firstProblem(docs) {
 
 function refuse({ d, id, gid, text }) {
   $("#review").close();
-  show(d.kind);
+  if (!app.dashboard || !id) show(d.kind);
   if (id) {
-    select(id);
+    editItem(d.kind, id);
     showProblem();
-    $(`[data-iid="${id}"]`).scrollIntoView({ block: "center" });
+    tileOf(id).scrollIntoView({ block: "center" });
   } else {
     $(`#group-${gid} .group-name`).focus();
   }

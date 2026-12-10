@@ -27,8 +27,9 @@ sidebar, one settings window) with this app's own two colors.
   width or a margin beside the board.
 - **Nothing is written that wasn't shown.** The review compares with the file on
   disk, so a dropped comment shows up there before it is saved.
-- **The dashboard is for looking.** It shows what is saved and changes nothing:
-  no menus, no dragging, no Save. What is fine stays quiet, so what is down is
+- **The dashboard is for looking.** No menus, no dragging. A pencil shows on
+  what is pointed at, and opens the same panel beside it; Undo and Save are there
+  only while something is being changed. What is fine stays quiet, so what is down is
   the only thing that stands out. Names and descriptions wrap and are never cut
   short, and a heading that wraps leaves the columns level (`level.js`). How it
   looks is its owner's business: these rules are for how it starts out, and for
@@ -82,7 +83,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `store`, `actions` | The page's state, and everything that can be done to it |
 | `board`, `drag`, `glide`, `sidebar`, `group-menu` | The arrangement, and moving between two of them |
 | `views` | The dashboard or the editor, the sidebar as a drawer, full screen |
-| `dashboard-config`, `dashboard`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it, what moves on it by itself, and what is on it |
+| `dashboard-config`, `dashboard`, `dash-tile`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it and each link on it, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
 | `panel` | Sliding either panel in and out |
 | `inspector`, `icon-field` | The panel |

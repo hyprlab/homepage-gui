@@ -8,7 +8,7 @@ import { dropUndo } from "./toast.js";
 export const app = {
   docs: { services: new Doc("services"), bookmarks: new Doc("bookmarks") },
   kind: "services",
-  dashboard: false,   // looking, not editing; kind is what to go back to
+  dashboard: false,   // in front of both files; kind is the one last edited
   selected: null,
   filter: "",
   here: null,      // the group at the top of the window
@@ -46,6 +46,15 @@ export function select(id, { focus = false } = {}) {
   if (id !== app.selected) leave();
   app.selected = id;
   changed("select", { focus });
+}
+
+// From the dashboard, where both kinds are.
+export function editItem(kind, id) {
+  if (kind !== app.kind) {
+    leave();
+    Object.assign(app, { kind, selected: null });
+  }
+  select(id);
 }
 
 // Something added and then left without a word in it was never wanted.

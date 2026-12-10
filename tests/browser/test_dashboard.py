@@ -1,4 +1,4 @@
-"""The dashboard: for looking, not for changing."""
+"""The dashboard: for looking, and for changing one thing at a time."""
 
 import pytest
 from playwright.sync_api import expect
@@ -37,7 +37,7 @@ def test_it_shows_services_and_bookmarks_as_links(page):
     assert page.url.endswith("/?view=dashboard")
 
 
-def test_nothing_on_it_changes_anything(page):
+def test_nothing_on_it_changes_by_accident(page):
     engage(page)
     for part in ("#save", "#add-item", "#undo", "#redo", "#show-yaml", "#add-section", "#board"):
         expect(page.locator(part)).to_be_hidden()
@@ -54,15 +54,17 @@ def test_nothing_on_it_changes_anything(page):
     expect(page.locator("#unsaved")).to_be_hidden()
 
 
-def test_it_shows_what_is_saved(page):
+def test_what_is_not_saved_yet_is_marked(page):
     tile(page, "Plex").click()
     page.fill("#f-name", "Not yet")
     engage(page)
     expect(page.locator("#inspector")).to_be_hidden()
-    assert shown(page)[0] == ["Media", ["Plex", "Sonarr"]]
+    assert shown(page)[0] == ["Media", ["Not yet", "Sonarr"]]
+    expect(page.locator(".dash-tile .fresh:visible")).to_have_count(1)
     page.click("#unsaved")
     page.click("#review-save")
-    expect(page.locator(".dash-label").first).to_have_text("Not yet")
+    expect(page.locator(".dash-tile .fresh:visible")).to_have_count(0)
+    expect(page.locator("#save")).to_be_hidden()
 
 
 def test_the_sidebar_makes_way_and_comes_back(page):

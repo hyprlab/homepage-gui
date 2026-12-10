@@ -197,7 +197,8 @@ function forget(d) {
   for (const id of sections.keys()) if (!d.group(id)) sections.delete(id);
 }
 
-export const tileOf = (id) => tiles.get(id);
+// Where it is being looked at: here or on the dashboard.
+export const tileOf = (id) => (app.dashboard ? $(`#dashboard [data-iid="${id}"]`) : tiles.get(id));
 
 onChange((why, { focus }) => {
   if (why === "here") return;
@@ -205,6 +206,6 @@ onChange((why, { focus }) => {
   else draw();
   setTabStop();
   // Something just added may be below the fold.
-  if (focus) tiles.get(app.selected).scrollIntoView({ block: "nearest" });
+  if (focus) tileOf(app.selected).scrollIntoView({ block: "nearest" });
 });
 sortSections(board);

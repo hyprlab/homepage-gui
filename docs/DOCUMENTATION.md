@@ -186,13 +186,17 @@ asks before replacing the other version.
 ## The dashboard
 
 Open it at the top of the sidebar, or with the first button of the three at the
-top right. It shows what is saved and can't change anything; go to Services or
-Bookmarks for that. The address `/?view=dashboard` opens it directly, and the app
+top right. The address `/?view=dashboard` opens it directly, and the app
 opens on it again if it was the last thing you looked at.
 
 - **Find:** press `/` and type. `Enter` opens the first match. With a search
   engine chosen in Settings > Dashboard, `Enter` searches the web when nothing
   matches.
+- **Edit:** point at a service or bookmark and click the pencil in its corner, or
+  press `E` when it has the focus. The panel opens beside the dashboard, which shows
+  the change as you make it, with a yellow square until you press **Save**. To add
+  and arrange things, go to Services or Bookmarks. What is in a group inside a group
+  has no pencil: it can only be edited in the file.
 - **Full screen:** the button at the top right, or `F`. After three seconds
   without the mouse or the keyboard, the bar and the pointer go away.
 - **What is down:** the count is at the top. Press it to see only those, and again

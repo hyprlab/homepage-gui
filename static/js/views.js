@@ -43,7 +43,7 @@ function wake() {
   root.classList.remove("is-idle");
   if (!document.fullscreenElement || !app.dashboard) return;
   idle = setTimeout(() => {
-    const busy = app.filter || sidebar.classList.contains("is-open") || $("dialog[open]") || document.activeElement === $("#search");
+    const busy = app.filter || $(".inspector.is-open") || sidebar.classList.contains("is-open") || $("dialog[open]") || document.activeElement === $("#search");
     root.classList.toggle("is-idle", !busy);
   }, 3000);
 }

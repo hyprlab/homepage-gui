@@ -15,8 +15,7 @@ const list = $("#sections");
 const rows = new Map();
 let aimed = null;   // the group last gone to, or last worked in
 
-// Beside the dashboard: the sections on it, which are the saved ones, to jump
-// to and not to change.
+// Beside the dashboard: the sections on it, to jump to and not to change.
 const shownDoc = () => (app.dashboard ? app.docs.services : doc());
 const sectionsShown = () => $$(app.dashboard ? "#dashboard .dash-group:not([hidden])" : "#board .group:not([hidden])");
 const sectionOf = (id) => sectionsShown().find((el) => el.dataset.gid === id);
@@ -67,8 +66,8 @@ function drawFiles() {
 
 function draw() {
   const d = shownDoc();
-  const marks = app.dashboard ? { groups: new Set(), items: new Set() } : d.changes();
-  const groups = app.dashboard ? inOrder(d.saved.filter((g) => g.type !== "raw" && g.items.length)) : d.groups;
+  const marks = d.changes();
+  const groups = app.dashboard ? inOrder(d.groups.filter((g) => g.type !== "raw" && g.items.length)) : d.groups;
   drawFiles();
   order.option("disabled", app.dashboard);
   setText($("#sections-title"), capital(d.cfg.groups));

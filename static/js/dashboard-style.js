@@ -38,7 +38,11 @@ const picked = ({ page, text, accent }, dark) => ({
 function colorsOf(style, dark) {
   const found = { ...(style.color && tokensOf(style.color, dark)), ...picked(style, dark) };
   if (!Object.keys(found).length) return found;
-  return { "--line": mix("var(--ink)", 14), "--line-strong": mix("var(--ink)", 24), ...found };
+  const accent = found["--accent"];
+  return {
+    "--line": mix("var(--ink)", 14), "--line-strong": mix("var(--ink)", 24), ...found,
+    ...(accent && { "--accent-ink": lightness(accent) > 0.3 ? "#141414" : "#ffffff" }),
+  };
 }
 
 // 0 to 100, from none to floating.

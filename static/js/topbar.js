@@ -32,6 +32,7 @@ function draw(why) {
   }
   drawSave(count);
   $("#unsaved").hidden = !count;
+  $("#shell").classList.toggle("is-editing", count > 0 || !!app.selected);
   setText($("#unsaved-count"), String(count));
   $("#undo").disabled = !d.past.length;
   $("#redo").disabled = !d.future.length;

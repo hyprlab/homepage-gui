@@ -15,7 +15,7 @@ export function slidePanel(panel, open, held) {
     panel.inert = !open;
     panel.classList.toggle("is-open", open);
     panel.classList.add("is-sliding");
-    shell.classList.toggle("has-panel", open);
+    shell.classList.toggle("has-panel", !!$(".inspector.is-open"));
     shell.classList.add("is-sliding");
   }, held).then(() => {
     if (slide !== slides) return;
