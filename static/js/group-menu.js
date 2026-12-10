@@ -10,8 +10,8 @@ export function groupMenu(id) {
     { label: "Sort A to Z", icon: "sort", disabled: few, run: () => sortGroup(id, 1) },
     { label: "Sort Z to A", icon: "sort", disabled: few, run: () => sortGroup(id, -1) },
     null,
-    { label: "Move up", icon: "up", disabled: at === 0, run: () => moveGroup(id, at - 1) },
-    { label: "Move down", icon: "down", disabled: at === d.groups.length - 1, run: () => moveGroup(id, at + 1) },
+    { label: "Move earlier", icon: "up", disabled: at === 0, run: () => moveGroup(id, at - 1) },
+    { label: "Move later", icon: "down", disabled: at === d.groups.length - 1, run: () => moveGroup(id, at + 1) },
     null,
     { label: `Delete ${d.cfg.group}`, icon: "delete", danger: true, run: () => deleteGroup(id) },
   ];

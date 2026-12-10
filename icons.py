@@ -16,6 +16,8 @@ PATHS = {
     "delete": '<path d="M5.5 7.5h13M9.5 7V5h5v2M7 7.5l.8 12a1 1 0 0 0 1 .9h6.4a1 1 0 0 0 1-.9l.8-12'
     'M10.2 11v6M13.8 11v6"/>',
     "down": '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    "grip": '<circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/>'
+    '<circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>',
     "homepage": '<path d="M4 11 12 4.5 20 11"/><path d="M6 9.8V19h12V9.8M9.5 13h5M9.5 16h5"/>',
     "info": '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>',
     "keyboard": '<rect x="3" y="6.5" width="18" height="11.5" rx="2"/>'

@@ -29,10 +29,10 @@
     <button class="iconbtn" id="theme-toggle" aria-label="Switch between light and dark" title="Switch between light and dark">
       {{ icon("moon", "when-light") }}{{ icon("sun", "when-dark") }}
     </button>
+    <button class="iconbtn" data-settings aria-label="Settings" title="Settings">{{ icon("settings") }}</button>
     <form method="post" action="{{ url_for('auth.logout') }}">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
       <button class="iconbtn" aria-label="Sign out" title="Sign out">{{ icon("sign-out") }}</button>
     </form>
-    <button class="iconbtn" data-settings aria-label="Settings" title="Settings">{{ icon("settings") }}</button>
   </div>
 </aside>

@@ -26,8 +26,8 @@ reloads them by itself, so changes appear at once.
   shows it. Or as a list, in light or dark, on a computer or a phone.
 - **Edit in place:** click a service and change it in a panel beside the list.
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
-- **Drag and drop** within a section, between sections, or onto a section in the
-  sidebar.
+- **Drag and drop** services within a section, between sections, or onto a section
+  in the sidebar. Drag whole sections by their headings.
 - **Undo everything,** and see exactly which lines of the file will change before
   you save.
 - **Bookmarks too,** with the same tools.

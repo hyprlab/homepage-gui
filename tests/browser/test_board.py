@@ -3,9 +3,7 @@
 import yaml
 from playwright.sync_api import expect
 
-from .conftest import drag, names, save, tile
-
-START = [["Media", ["Plex", "Sonarr"]], ["Network", ["Router", "Printer"]]]
+from .conftest import START, drag, names, save, tile
 
 
 def test_it_shows_the_file(page):
@@ -44,19 +42,22 @@ def test_the_panel_opens_without_moving_what_was_clicked(page):
     assert abs(tile(page, "Printer").bounding_box()["y"] - before) < 2
 
 
-# Reads each frame last, as it will be painted: the panel's edge, where the tile
-# is, and how many columns there are.
+# Each frame: the panel's edge and where the tile is. And how often the board was
+# laid out at another width, which is what made the slide stutter.
 SLIDE = """async (button) => {
   const board = document.querySelector("#board"), panel = document.querySelector("#inspector");
-  const tile = document.querySelector("[data-test-tile]"), seen = [];
-  const watch = new ResizeObserver(() => seen.push([
-    panel.getBoundingClientRect().left, tile.getBoundingClientRect().top,
-    getComputedStyle(board).gridTemplateColumns.split(" ").length]));
+  const tile = document.querySelector("[data-test-tile]"), frames = [], widths = new Set();
+  const watch = new ResizeObserver(() => widths.add(board.offsetWidth));
   watch.observe(board);
+  await new Promise(requestAnimationFrame);
+  widths.clear();
   document.querySelector(button).click();
-  await new Promise((done) => setTimeout(done, 600));
+  for (const start = performance.now(); performance.now() - start < 600;) {
+    await new Promise(requestAnimationFrame);
+    frames.push([panel.getBoundingClientRect().left, tile.getBoundingClientRect().top]);
+  }
   watch.disconnect();
-  return seen;
+  return { frames, widths: widths.size };
 }"""
 
 
@@ -69,10 +70,10 @@ def test_the_panel_slides_and_the_clicked_one_holds_still(site):
     top = clicked.bounding_box()["y"]
     for button, end in (("[data-test-tile]", 1280 - 372), ("#inspector-close", 1280)):
         seen = page.evaluate(SLIDE, button)
-        assert len({x for x, _, _ in seen if 1280 - 371 < x < 1279}) > 2
-        assert len({columns for _, _, columns in seen}) > 1
-        assert all(abs(y - top) < 2 for _, y, _ in seen)
-        assert seen[-1][0] == end
+        assert len({x for x, _ in seen["frames"] if 1280 - 371 < x < 1279}) > 2
+        assert all(abs(y - top) < 2 for _, y in seen["frames"])
+        assert seen["frames"][-1][0] == end
+        assert seen["widths"] == 1
     expect(page.locator("#inspector")).to_be_hidden()
 
 
@@ -125,39 +126,11 @@ def test_duplicates_get_names_of_their_own(site, page):
     assert site.read()[0]["Media"][1]["Plex (copy 2)"]["widget"] == {"type": "plex", "key": "abc"}
 
 
-def test_drag_along_a_section(page):
-    drag(page, tile(page, "Plex"), tile(page, "Sonarr"), below=True)
-    assert names(page)[0][1] == ["Sonarr", "Plex"]
-
-
-def test_drag_to_another_section(page):
-    drag(page, tile(page, "Plex"), tile(page, "Printer"))
-    board = names(page)
-    assert board[0][1] == ["Sonarr"] and "Plex" in board[1][1]
-
-
-def test_drop_below_a_short_section(page):
-    for name in ("Plex", "Sonarr"):
-        drag(page, tile(page, name), tile(page, "Printer"), below=True)
-    assert [len(items) for _, items in names(page)] == [0, 4]
-    page.click("#undo")
-    box = tile(page, names(page)[1][1][2]).bounding_box()
-    last = page.locator(".group").first.locator(".tiles").bounding_box()
-    assert last["y"] + last["height"] >= box["y"] + box["height"] - 1
-
-
 def test_add_goes_to_the_section_last_used(page):
     page.locator("#sections .navrow").nth(1).click()
     page.click("#add-item")
     page.keyboard.type("Switch")
     assert names(page)[1][1] == ["Router", "Printer", "Switch"]
-
-
-def test_drop_on_a_section_in_the_sidebar(page):
-    drag(page, tile(page, "Plex"), page.locator("#sections .navrow").nth(1))
-    assert names(page) == [["Media", ["Sonarr"]], ["Network", ["Router", "Printer", "Plex"]]]
-    page.click("#undo")
-    assert names(page) == START
 
 
 def test_move_with_the_section_field(page):

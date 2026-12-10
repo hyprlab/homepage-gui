@@ -1,7 +1,7 @@
 /* The groups and their items, down the page. Elements are kept and updated,
  * not rebuilt, so typing in a heading or beside the board never loses focus. */
 import { addGroup, addItem, deleteItem, duplicateItem } from "./actions.js";
-import { makeSortable } from "./drag.js";
+import { makeSortable, sortSections } from "./drag.js";
 import { $, h, setChildren, setText, svg } from "./dom.js";
 import { groupMenu } from "./group-menu.js";
 import { paint } from "./icon-render.js";
@@ -53,14 +53,18 @@ function drawWords(tile, item, config) {
   setText($(".tile-ping", tile), config.ping ? `Pings ${config.ping}` : "");
 }
 
+function setSelected(tile, on) {
+  tile.classList.toggle("is-selected", on);
+  tile.setAttribute("aria-pressed", String(on));
+}
+
 function drawTile(item, fresh) {
   const tile = tiles.get(item.id) || makeTile(item.id);
   const config = isPlain(item) ? item.config : {};
   drawWords(tile, item, config);
   drawArt(tile, item, config);
   $(".fresh", tile).hidden = !fresh;
-  tile.classList.toggle("is-selected", item.id === app.selected);
-  tile.setAttribute("aria-pressed", String(item.id === app.selected));
+  setSelected(tile, item.id === app.selected);
   tile.hidden = !matches(item);
   return tile;
 }
@@ -88,8 +92,13 @@ function makeSection(group) {
     onclick: () => openMenu(more, groupMenu(id)),
   }, svg("more"));
   const head = h("div", { class: "group-head" },
+    h("span", { class: "group-grip", title: `Drag to move this ${cfg.group}` }, svg("grip")),
     h("input", {
       class: "group-name", "aria-label": `${capital(cfg.group)} name`, placeholder: `New ${cfg.group}`, spellcheck: "false",
+      // Pressing on it may be the start of dragging the section, so it is only
+      // for typing once it has been clicked.
+      onmousedown: (e) => { if (e.target !== document.activeElement) e.preventDefault(); },
+      onclick: (e) => { if (e.target !== document.activeElement) e.target.select(); },
       oninput: (e) => edit(`group:${id}`, () => { doc().group(id).name = e.target.value; }),
       onkeydown: (e) => { if (e.key === "Enter" || e.key === "Escape") { e.stopPropagation(); e.target.blur(); } },
     }),
@@ -155,17 +164,30 @@ export function startGroup() {
   name.focus({ preventScroll: true });
 }
 
+// Choosing another one changes nothing else here.
+let drawn = "";
+const stateOf = (d) => [d.kind, d.version, app.filter].join();
+function drawSelected() {
+  board.querySelectorAll(".tile.is-selected").forEach((tile) => setSelected(tile, false));
+  const tile = tiles.get(app.selected);
+  if (tile) setSelected(tile, true);
+}
+
+// One stop for the Tab key; arrows move from there.
+function setTabStop() {
+  board.querySelectorAll('.tile[tabindex="0"]').forEach((tile) => { tile.tabIndex = -1; });
+  const first = tiles.get(app.selected) || $(".tile:not([hidden])", board);
+  if (first) first.tabIndex = 0;
+}
+
 function draw() {
   const d = doc();
   if (!d.loaded) return;
+  drawn = stateOf(d);
   const marks = d.changes();
-  const drawn = d.groups.map((group) => drawSection(group, marks));
-  const shown = drawn.some((section) => !section.hidden);
-  setChildren(board, shown ? drawn : [...drawn, emptyBoard(d)]);
-  // One stop for the Tab key; arrows move from there.
-  const first = tiles.get(app.selected) || $(".tile:not([hidden])", board);
-  board.querySelectorAll('.tile[tabindex="0"]').forEach((tile) => { tile.tabIndex = -1; });
-  if (first) first.tabIndex = 0;
+  const wanted = d.groups.map((group) => drawSection(group, marks));
+  const shown = wanted.some((section) => !section.hidden);
+  setChildren(board, shown ? wanted : [...wanted, emptyBoard(d)]);
   forget(d);
 }
 
@@ -179,7 +201,10 @@ export const tileOf = (id) => tiles.get(id);
 
 onChange((why, { focus }) => {
   if (why === "here") return;
-  draw();
+  if (why === "select" && drawn === stateOf(doc())) drawSelected();
+  else draw();
+  setTabStop();
   // Something just added may be below the fold.
   if (focus) tiles.get(app.selected).scrollIntoView({ block: "nearest" });
 });
+sortSections(board);

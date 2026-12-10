@@ -3,6 +3,7 @@
 import { moveGroup } from "./actions.js";
 import { matches, startGroup } from "./board.js";
 import { $, $$, h, setChildren, setText } from "./dom.js";
+import { sortable } from "./drag.js";
 import { groupMenu } from "./group-menu.js";
 import { capital } from "./kinds.js";
 import { openMenu } from "./menu.js";
@@ -106,8 +107,8 @@ $("#menu-open").addEventListener("click", () => setSidebar(true));
 $("#sidebar-close").addEventListener("click", () => setSidebar(false));
 $("#scrim").addEventListener("click", () => setSidebar(false));
 
-window.Sortable.create(list, {
-  animation: 140, forceFallback: true, fallbackTolerance: 5, delay: 220, delayOnTouchOnly: true,
+sortable(list, {
+  fallbackOnBody: false, fallbackClass: "sortable-fallback",
   onEnd: ({ item, newIndex }) => { moveGroup(item.dataset.gid, newIndex); changed("order"); },
 });
 

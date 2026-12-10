@@ -1,13 +1,18 @@
 /* The panel a service is edited in. It stands beside the board, never over
    it, so what is being changed stays in view, and Save within reach. */
 
-/* It slides in from the right edge, and the board gives way as it comes. */
+/* Outside the window until something is selected; glide.js moves it. */
 .inspector {
   z-index: 35; width: var(--inspector-w); margin-right: calc(var(--inspector-w) * -1);
   background: var(--surface); border-left: 1px solid var(--line); visibility: hidden;
-  transition: margin-right .28s var(--ease), transform .28s var(--ease), visibility 0s .28s;
 }
-.has-inspector .inspector { margin-right: 0; visibility: visible; transition-delay: 0s; }
+.has-inspector .inspector { margin-right: 0; }
+.has-inspector .inspector, .is-sliding .inspector { visibility: visible; }
+/* On its way in, the page reaches under it: what moves aside isn't cut off. */
+.has-inspector.is-sliding .main { margin-right: calc(var(--inspector-w) * -1); padding-right: var(--inspector-w); }
+.has-inspector.is-sliding .topbar::after {
+  content: ""; position: absolute; left: 100%; top: 0; bottom: -1px; width: var(--inspector-w); border-bottom: inherit;
+}
 
 .inspector-bar { display: flex; align-items: center; gap: 2px; flex: none; height: var(--topbar-h); padding: 0 12px 0 20px; }
 .inspector-bar h2 { flex: 1; }
@@ -58,8 +63,9 @@
 /* A phone has room for one thing at a time, so there it covers the board. */
 @media (max-width: 760px) {
   .inspector {
-    position: fixed; inset: 0; width: auto; margin-right: 0; border-left: 0;
-    padding-bottom: env(safe-area-inset-bottom); transform: translateX(100%);
+    position: fixed; inset: 0 -100% 0 100%; width: auto; margin-right: 0; border-left: 0;
+    padding-bottom: env(safe-area-inset-bottom);
   }
-  .has-inspector .inspector { transform: none; }
+  .has-inspector .inspector { inset: 0; }
+  .has-inspector.is-sliding .main { margin-right: 0; padding-right: 0; }
 }

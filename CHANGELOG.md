@@ -23,6 +23,7 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
 - **Logos that match the name** are offered as you type it, for anything without an icon.
 - **Compare a backup** with the file as it is now before restoring it.
 - Drop a service on a section in the sidebar to move it there.
+- Drag a whole section by its heading to change the order, as tiles or as a list.
 - Keyboard shortcuts for everything, listed under Settings > Shortcuts.
 
 ### Changed

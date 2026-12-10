@@ -164,8 +164,8 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   and shape of the sections from there instead.
 - **Move:** drag a service to a new place, or onto a section in the sidebar. The
   panel's **Section** field does the same.
-- **Sections:** type over a name to rename it, drag them in the sidebar to put
-  them in order, and use the `...` menu to sort or delete one.
+- **Sections:** type over a name to rename it, drag one by its heading or in the
+  sidebar to put them in order, and use the `...` menu to sort or delete one.
 - **Find:** press `/` and type part of a name, address or description.
 - **Undo:** everything, deleting included, with the arrow at the top or
   `Ctrl/Cmd+Z`.

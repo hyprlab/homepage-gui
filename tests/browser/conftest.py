@@ -54,6 +54,8 @@ BOOKMARKS = """---
     - abbr: GH
       href: https://github.com/
 """
+# What the board shows for SERVICES.
+START = [["Media", ["Plex", "Sonarr"]], ["Network", ["Router", "Printer"]]]
 LOGOS = ["home-assistant.svg", "home-assistant-alt.svg", "plex.svg", "plexamp.svg", "sonarr.svg"]
 SQUARE = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="#c50"/></svg>'

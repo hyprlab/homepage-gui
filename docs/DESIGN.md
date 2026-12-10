@@ -22,6 +22,9 @@ sidebar, one settings window) with this app's own two colors.
 - **The panel stands beside the board, never over it.** What is being edited
   stays in view and Save stays in reach at every width but a phone's. It slides
   in and out, and the tile that was clicked doesn't move while it does.
+- **Motion never waits for layout.** `glide.js` lays the new arrangement out once
+  and animates only `transform` and `opacity` from the old one. Never animate a
+  width or a margin beside the board.
 - **Nothing is written that wasn't shown.** The review compares with the file on
   disk, so a dropped comment shows up there before it is saved.
 - **Errors say what happened and what to do.** Success is mostly silent: the
@@ -70,7 +73,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `kinds` | What differs between services and bookmarks |
 | `doc`, `compare` | One file being edited: its history, and what has changed |
 | `store`, `actions` | The page's state, and everything that can be done to it |
-| `board`, `drag`, `sidebar`, `group-menu` | The arrangement |
+| `board`, `drag`, `glide`, `sidebar`, `group-menu` | The arrangement, and moving between two of them |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
 | `topbar`, `save`, `review`, `diff` | Finding, saving and seeing the changes |

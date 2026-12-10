@@ -3,6 +3,7 @@
 import { deleteItem, duplicateItem, moveItem } from "./actions.js";
 import { tileOf } from "./board.js";
 import { $, $$, h, setText } from "./dom.js";
+import { glide } from "./glide.js";
 import { drawIconField } from "./icon-field.js";
 import { capital, hostOf, isNested, isPlain } from "./kinds.js";
 import { app, doc, edit, onChange, select, selected } from "./store.js";
@@ -144,31 +145,18 @@ function setWords() {
 
 // ————— Opening and closing —————
 
-// The board changes width as the panel slides, and its sections reflow: keep
-// the tile that was clicked where the pointer is, all the way.
-const main = $("#main");
-let held = null;
-function hold(what) {
-  held = what;
-  main.style.overflowAnchor = what ? "none" : "";   // the browser's own try would double it
-}
-const topOf = (tile) => tile.getBoundingClientRect().top;
-function keepHeld() {
-  if (held) main.scrollBy(0, topOf(held.tile) - held.top);
-}
-new ResizeObserver(keepHeld).observe($("#board"));
-
-function setOpen(id) {
+// The board is another width with the panel beside it, and its sections
+// reflow: keep the one that was clicked where the pointer is.
+let slides = 0;
+function setOpen(id, last) {
   const open = !!id;
   if (panel.inert === !open) return;
-  const tile = tileOf(id || shown);
-  const top = tile ? topOf(tile) : -1;
-  const now = top > 0 && top < window.innerHeight ? { tile, top } : null;
-  hold(now);
-  panel.inert = !open;
-  shell.classList.toggle("has-inspector", open);
-  keepHeld();
-  Promise.allSettled(panel.getAnimations().map((slide) => slide.finished)).then(() => { if (held === now) hold(null); });
+  const slide = ++slides;
+  glide(() => {
+    panel.inert = !open;
+    shell.classList.toggle("has-inspector", open);
+    shell.classList.add("is-sliding");
+  }, tileOf(id || last)).then(() => { if (slide === slides) shell.classList.remove("is-sliding"); });
 }
 
 function putAway() {
@@ -176,19 +164,24 @@ function putAway() {
   shown = null;
 }
 
+// Filled first and opened last, so the page is only laid out once.
 function draw(why, { focus }) {
   const at = selected();
   const id = at && at.item.id;
-  setOpen(id);
-  if (shown && shown !== id) putAway();
-  if (!at) return;
+  const fresh = shown !== id;
+  const last = shown;
+  if (last && fresh) putAway();
+  if (at) drawItem(at, fresh || why === "history");
+  setOpen(id, last);
+  if (focus) { name.focus(); name.select(); }
+}
+function drawItem(at, whole) {
   if (!shown) {
     setWords();
     $("#more").open = isPlain(at.item) && extras(at.item).length > 0;
   }
-  if (!shown || why === "history") fill(at.item);
+  if (whole) fill(at.item);
   drawDerived(at);
-  if (focus) { name.focus(); name.select(); }
 }
 
 // These wrap, but hold one line: Enter is done, and pasted breaks are spaces.

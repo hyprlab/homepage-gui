@@ -2,7 +2,7 @@
    the columns side by side, as Homepage sets them out. No boxes; the icons
    carry it. */
 
-.board { container-type: inline-size; padding: 26px clamp(8px, 1.8vw, 20px) 40vh; }
+.board { container-type: inline-size; padding: calc(26px + var(--lead, 0px)) clamp(8px, 1.8vw, 20px) 40vh; }
 /* Four across at most, like the dashboard. */
 .board[data-layout="tiles"] { --across: 4; display: grid; grid-template-columns: repeat(var(--across), minmax(0, 1fr)); column-gap: 14px; }
 @container main (max-width: 880px) { .board[data-layout="tiles"] { --across: 3; } }
@@ -11,7 +11,7 @@
 .board > .blank, .board > .notice { grid-column: 1 / -1; }
 
 .group { display: flex; flex-direction: column; min-width: 0; margin-bottom: 30px; scroll-margin-top: calc(var(--topbar-h) + 18px); }
-.group-head { display: flex; align-items: center; gap: 4px; flex: none; height: 34px; margin-bottom: 4px; padding: 0 6px 0 4px; }
+.group-head { position: relative; cursor: grab; display: flex; align-items: center; gap: 4px; flex: none; height: 34px; margin-bottom: 4px; padding: 0 6px 0 4px; }
 .group-name {
   field-sizing: content; min-width: 24px; max-width: 100%; height: 32px; padding: 0 6px;
   border: 1px solid transparent; border-radius: var(--r-sm); background: none;
@@ -24,6 +24,11 @@
 .group-head .iconbtn { color: var(--faint); }
 .group-head .iconbtn:hover { color: var(--ink); }
 .board[data-layout="tiles"] .group-head > button:first-of-type { margin-left: auto; }
+/* In the margin, so names line up with the icons under them. */
+.group-grip { position: absolute; left: -11px; display: grid; color: var(--faint); opacity: 0; transition: opacity .12s; }
+.group-grip .i { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+.group-head:hover .group-grip { opacity: 1; }
+@media (hover: none) { .group-grip { position: static; margin-right: -4px; opacity: .7; } }
 .group-note { padding: 2px 10px; font-size: 13px; color: var(--faint); max-width: 62ch; }
 
 /* As tall as the longest beside it, so anywhere under a short one is its end. */
@@ -87,7 +92,22 @@ html[data-theme="light"] .plate[data-art="pale"], html[data-theme="dark"] .plate
 .tile.sortable-ghost { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .tile.sortable-ghost > * { opacity: .25; }
 .tile.is-lifted { background: var(--surface); box-shadow: var(--shadow-2); opacity: 1 !important; cursor: grabbing; }
-html.is-dragging, html.is-dragging * { cursor: grabbing !important; }
+html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select: none; }
+
+/* A whole section in hand, and the rest folded to make ordering them easy. */
+html[data-sorting] .board { padding-bottom: 100vh; }
+html[data-sorting] .tiles { flex: none; max-height: 166px; overflow: hidden; mask-image: linear-gradient(#000 45%, transparent); }
+html[data-sorting] .group { margin-bottom: 20px; border-radius: var(--r-md); }
+html[data-sorting="list"] .group :is(.tiles, .group-note) { display: none; }
+html[data-sorting="list"] .group { margin: 0 0 2px; padding: 4px 0; }
+html[data-sorting="list"] .group-head { margin: 0; }
+.group.sortable-ghost { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.group.sortable-ghost > * { opacity: .25; }
+.group.is-lifted .iconbtn { display: none; }
+.group.is-lifted {
+  height: auto !important; max-width: 340px; padding: 4px 0 6px; overflow: hidden;
+  background: var(--surface); box-shadow: var(--shadow-2); opacity: 1 !important;
+}
 
 /* ————— Nothing to show ————— */
 .blank { max-width: 420px; margin: 16vh auto 0; padding: 0 20px; text-align: center; }
