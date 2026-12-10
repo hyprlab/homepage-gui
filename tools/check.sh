@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Everything CI checks, in the same order, so "it passes" means one thing.
 #
-#   tools/check.sh                  # all of it: static, tests, image
-#   tools/check.sh --fast           # static and tests: no Docker
+#   tools/check.sh                  # all of it: static, tests, browser, image
+#   tools/check.sh --fast           # static and tests: no browser, no Docker
 #   tools/check.sh static tests     # just these stages
 #
 #   static   ruff (lint, format), check-code.py, check-docs.py, commit messages
-#   tests    pytest
+#   tests    pytest without the browser
+#   browser  the Playwright suite
 #   image    docker build
 #
 # CI runs each stage in its own job (.github/workflows/ci.yml) by calling this
@@ -48,7 +49,18 @@ static() {
 }
 
 tests() {
-    step "pytest";                "$py" -m pytest -q
+    step "pytest";                "$py" -m pytest -q -m "not browser"
+}
+
+browser() {
+    step "browser suite"
+    # The suite skips itself without Playwright; here that is a failure.
+    "$py" -c "import playwright.sync_api" 2>/dev/null || {
+        echo "Playwright is not installed: pip install -r requirements-dev.txt," >&2
+        echo "then $py -m playwright install chromium" >&2
+        return 1
+    }
+    "$py" -m pytest -q -m browser
 }
 
 image() {
@@ -57,12 +69,12 @@ image() {
 }
 
 stages=("$@")
-[ ${#stages[@]} -gt 0 ] || stages=(static tests image)
+[ ${#stages[@]} -gt 0 ] || stages=(static tests browser image)
 [ "${stages[0]}" != "--fast" ] || stages=(static tests)
 for stage in "${stages[@]}"; do
     case "$stage" in
-        static|tests|image) "$stage" ;;
-        *) echo "unknown stage: $stage (static, tests, image, or --fast)" >&2; exit 2 ;;
+        static|tests|browser|image) "$stage" ;;
+        *) echo "unknown stage: $stage (static, tests, browser, image, or --fast)" >&2; exit 2 ;;
     esac
 done
 step "all checks passed: ${stages[*]}"

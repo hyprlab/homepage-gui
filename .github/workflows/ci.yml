@@ -41,8 +41,18 @@ jobs:
       - name: Tests
         run: tools/check.sh tests
 
+  browser:
+    needs: static
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright/python:v1.61.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --break-system-packages -r requirements-dev.txt
+      - name: Browser suite
+        run: tools/check.sh browser
+
   image:
-    needs: tests
+    needs: [tests, browser]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
