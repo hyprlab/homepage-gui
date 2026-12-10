@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.1.0] - 2026-12-10
+
 ### Added
 - **Edit from the dashboard.** Point at a service or bookmark and click the pencil in its
   corner, or press `E`. The panel opens beside the dashboard, which shows the change as you
