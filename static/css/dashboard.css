@@ -95,17 +95,16 @@ button.stat:disabled { cursor: default; }
 .dash-tile .plate { --size: var(--icon); }
 .dash-tile .fresh { position: absolute; left: 5px; top: 5px; box-shadow: 0 0 0 2px var(--bg); }
 /* The pencil takes the corner while the pointer is there, and the state, if that is
-   where it is, makes way. Without a pointer it would be in the way of the link. */
+   where it is, makes way. dash-tile.js says whether there is a pointer. */
 .dash-edit {
   position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-sm);
-  color: var(--muted); background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-1); opacity: 0; transition: opacity .12s, color .12s;
+  color: var(--muted); background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-1); opacity: 0; pointer-events: none; transition: opacity .12s, color .12s;
 }
 .dash-edit .i { width: 15px; height: 15px; }
 .dash-edit:hover { color: var(--ink); }
-.dash-cell:hover .dash-edit, .dash-tile:focus-visible + .dash-edit, .dash-edit:focus-visible { opacity: 1; }
-.dashboard:is(:not([data-items="tiles"]), [data-status="dot"]) :is(.dash-cell:hover .dash-state, .dash-tile:focus-visible .dash-state) { opacity: 0; }
+.has-pointer .dash-cell:hover .dash-edit, .dash-tile:focus-visible + .dash-edit, .dash-edit:focus-visible { opacity: 1; pointer-events: auto; }
+.dashboard:is(:not([data-items="tiles"]), [data-status="dot"]) :is(.has-pointer .dash-cell:hover .dash-state, .dash-tile:focus-visible .dash-state) { opacity: 0; }
 html.is-idle .dash-edit { opacity: 0 !important; }
-@media (hover: none) { .dash-edit { display: none; } }
 /* An icon keeps its own colors whatever the look. One that couldn't be made out on
    the page without its plate keeps that too. */
 .dashboard:not(.has-plates) .plate { background: none; }

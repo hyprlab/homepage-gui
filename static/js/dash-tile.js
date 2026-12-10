@@ -12,6 +12,13 @@ export const NAMES = {
   bookmarks: { group: "bookmark-group", head: "bookmark-group-name", item: "bookmark", icon: "bookmark-icon", name: "bookmark-name", text: "bookmark-description" },
 };
 
+// Some browsers say there is no hovering on a computer with a mouse, so what the
+// pointer does counts and not what they say. A finger has no use for the pencil: it
+// would be in the way of the link.
+const root = document.documentElement;
+["pointerover", "pointermove", "pointerdown"].forEach((type) =>
+  document.addEventListener(type, (e) => root.classList.toggle("has-pointer", e.pointerType !== "touch"), { passive: true, capture: true }));
+
 const cells = new Map();   // an item's id, or where it is in a group inside a group -> element
 
 function makeCell(key, item, kind) {
