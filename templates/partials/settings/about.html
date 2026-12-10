@@ -1,15 +1,23 @@
-<div class="about-head">
+<div class="about">
   <img src="{{ static_url('img/logo.png') }}" alt="">
-  <div>
-    <strong>Homepage GUI</strong> <span class="note">{{ app_version }}</span>
-    <p class="text">An editor for <a class="textlink" href="{{ upstream_url }}" target="_blank" rel="noopener">Homepage</a>'s
-      services and bookmarks, by <a class="textlink" href="{{ vendor_url }}" target="_blank" rel="noopener">{{ vendor_name }}</a>.</p>
+  <p class="about-name">Homepage GUI</p>
+  <p class="about-version">Version {{ app_version }}</p>
+  <p>Free software under the
+    <a class="textlink" href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>.
+    Built by <a class="textlink" href="{{ vendor_url }}" target="_blank" rel="noopener">{{ vendor_name }}</a>.</p>
+
+  {% if releases_url %}
+  <div class="about-row">
+    <button class="btn" type="button" id="update-check">Check for updates</button>
+    <p id="update-status" role="status"></p>
   </div>
+  <p class="hint" id="update-how" hidden>On the server, run <code>docker compose pull &amp;&amp; docker compose up -d</code>.</p>
+  {% endif %}
+
+  {% if source_url %}
+  <div class="about-row">
+    {% if releases_url %}<a class="btn" href="{{ releases_url }}" target="_blank" rel="noopener">What's new in {{ app_version }}</a>{% endif %}
+    <a class="btn" href="{{ source_url }}" target="_blank" rel="noopener">Source code</a>
+  </div>
+  {% endif %}
 </div>
-<p class="about-links">
-  <a class="textlink" href="{{ project_url }}" target="_blank" rel="noopener">Website</a>
-  <a class="textlink" href="{{ source_url }}" target="_blank" rel="noopener">Source code</a>
-  <a class="textlink" href="{{ source_url }}/issues" target="_blank" rel="noopener">Report a problem</a>
-  <a class="textlink" href="{{ source_url }}/blob/main/LICENSE" target="_blank" rel="noopener">AGPL v3 license</a>
-</p>
-<div class="rows" id="releases"></div>

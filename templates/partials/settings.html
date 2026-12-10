@@ -1,5 +1,6 @@
 {# The one place a section is declared: (id, label, icon). Its pane is
-   partials/settings/<id>.html. The last one sits at the rail's foot. #}
+   partials/settings/<id>.html. The last one sits at the rail's foot, over the
+   version. #}
 {% set panes = (
   ("homepage", "Homepage", "homepage"),
   ("backups", "Backups", "backups"),
@@ -11,10 +12,12 @@
   <div class="settings-rail column" role="tablist" aria-orientation="vertical" aria-labelledby="settings-title">
     <h2 id="settings-title">Settings <button class="iconbtn" data-close aria-label="Close">{{ icon("close") }}</button></h2>
     {% for id, label, glyph in panes %}
-    <button class="navrow{{ ' at-foot' if loop.last }}" role="tab" id="tab-{{ id }}" data-pane="{{ id }}" aria-controls="pane-{{ id }}">
+    {% if loop.last %}<hr class="settings-rule" role="presentation">{% endif %}
+    <button class="navrow" role="tab" id="tab-{{ id }}" data-pane="{{ id }}" aria-controls="pane-{{ id }}">
       {{ icon(glyph) }}<span class="navrow-name">{{ label }}</span>{{ icon("chevron", "chev") }}
     </button>
     {% endfor %}
+    <p class="settings-version" role="presentation">Homepage GUI {{ app_version }}</p>
   </div>
   <div class="settings-main column">
     <header class="settings-head">

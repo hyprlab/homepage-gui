@@ -62,7 +62,7 @@ These are set in `compose.yaml`'s `environment:` (container side) and `.env`
 | `ICONS_DIR` | `/icons` | Where uploaded icons are stored (shared with Homepage) |
 | `HOMEPAGE_CONTAINER` | `homepage` | Container restarted to load new icons (detected during setup) |
 | `DOCKER_SOCK` | `/var/run/docker.sock` | Docker socket used for detection and the restart |
-| `SOURCE_URL` | this repository | Source link shown in the app; set it to your fork if you modify it |
+| `SOURCE_URL` | this repository | Source link shown in the app, and where it looks for releases if it's on GitHub; set it to your fork if you modify it |
 | `PORT` | `5000` | Port inside the container (the host port is mapped in compose) |
 | `DATA_DIR` | `$HOMEPAGE_CONFIG_DIR/.homepage-gui` | Holds the account database, session key and `settings.json` |
 | `SECRET_KEY` | generated in `DATA_DIR` | Session signing key |
@@ -174,8 +174,8 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   lines will change, or to discard them.
 - **Widgets and other settings:** at the foot of the panel, as YAML.
 - **Settings**, at the foot of the sidebar: which files are edited, restarting
-  Homepage, backups, light or dark, the keyboard shortcuts, and the release
-  notes.
+  Homepage, backups, light or dark, the keyboard shortcuts, and checking for
+  updates. GitHub is asked only when you press the button.
 
 If something else changes a file while you have it open, the page loads the new
 version when you come back to it. If you have unsaved changes it keeps them, and

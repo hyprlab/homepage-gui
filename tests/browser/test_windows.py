@@ -98,11 +98,42 @@ def test_use_a_different_file(site, page):
     expect(tile(page, "Plex")).to_be_visible()
 
 
-def test_about_reads_the_changelog(page):
+def test_about(page):
     page.click(".sidebar [data-settings]")
     page.click("#tab-about")
-    expect(page.locator(".release").first).to_have_attribute("open", "")
-    expect(page.locator(".release-notes li").first).to_be_visible()
+    version = page.locator(".about-version").inner_text().removeprefix("Version ")
+    expect(page.locator(".settings-version")).to_have_text(f"Homepage GUI {version}")
+    repo = "https://github.com/hyprlab/homepage-gui"
+    for name, href in {
+        "GNU AGPL-3.0": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "Hyprlab": "https://hyprlab.co",
+        f"What's new in {version}": f"{repo}/releases",
+        "Source code": repo,
+    }.items():
+        link = page.locator("#pane-about").get_by_role("link", name=name, exact=True)
+        expect(link).to_have_attribute("href", href)
+        expect(link).to_have_attribute("target", "_blank")
+
+
+@pytest.mark.parametrize(
+    "status, body, says, how",
+    [
+        (200, {"newer": None}, "Homepage GUI is up to date.", False),
+        (200, {"newer": "9.0.0"}, "Homepage GUI 9.0.0 is available.", True),
+        (502, {"error": "Couldn't get the list."}, "Couldn't get the list.", False),
+    ],
+)
+def test_checking_for_updates(page, status, body, says, how):
+    page.route("**/api/updates", lambda route: route.fulfill(status=status, json=body))
+    page.click(".sidebar [data-settings]")
+    page.click("#tab-about")
+    button = page.locator("#update-check")
+    before = button.bounding_box()
+    button.click()
+    expect(page.locator("#update-status")).to_have_text(says)
+    expect(page.locator("#update-how")).to_be_visible(visible=how)
+    expect(button).to_be_enabled()
+    assert button.bounding_box() == before
 
 
 def test_the_theme_follows_the_system_until_chosen(site):

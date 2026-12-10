@@ -100,7 +100,7 @@ installs keep their settings; the wizard only runs when there's no account yet.
 
 - [Documentation](docs/DOCUMENTATION.md): finding `services.yaml`,
   configuration, the sign-in, backups, icons, and running from source.
-- [Changelog](CHANGELOG.md), also shown in the app under Settings > About.
+- [Changelog](CHANGELOG.md), and the releases, linked in Settings > About.
 - [Contributing](docs/CONTRIBUTING.md) and [releasing](docs/RELEASING.md).
 
 ## AI notice

@@ -4,8 +4,8 @@ All notable changes to **Homepage GUI** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-This file is the single source of truth for release notes — it is rendered both on
-GitHub and inside the app (click the version in the sidebar footer → **About** → **Release notes**).
+The [releases on GitHub](https://github.com/hyprlab/homepage-gui/releases) are shorter versions
+of these sections.
 
 ## Unreleased
 
@@ -25,6 +25,7 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
 - Drop a service on a section in the sidebar to move it there.
 - Drag a whole section by its heading to change the order, as tiles or as a list.
 - Keyboard shortcuts for everything, listed under Settings > Shortcuts.
+- **Check for updates** in Settings > About. GitHub is asked only when you press it.
 
 ### Changed
 - **A new interface.** Each section is a column, in the order your dashboard shows it, with
@@ -32,8 +33,9 @@ GitHub and inside the app (click the version in the sidebar footer → **About**
   type. There is no Apply any more, only Save.
 - Yellow squares mark what isn't saved yet, on each service, section and file.
 - One Save writes both files if both have changes.
-- Choosing the file, restarting Homepage, backups and the release notes are together in
-  Settings, at the foot of the sidebar.
+- Choosing the file, restarting Homepage, backups and About are together in Settings, at
+  the foot of the sidebar.
+- The release notes are on GitHub, linked from About, instead of inside the app.
 - The whole app works on a phone, with sections and settings included.
 - Logos that were too dark or too pale to see get a plate they show up on.
 - Searching all icons shows app logos at once, while the rest load.

@@ -8,7 +8,8 @@
 .settings-rail h2 .iconbtn, .settings-back { display: none; }
 .settings-rail .navrow { flex: none; margin-bottom: 2px; }
 .settings-rail .navrow .chev { display: none; }
-.settings-rail .at-foot { margin-top: auto; }
+.settings-rule { width: 100%; margin: auto 0 10px; border: 0; border-top: 1px solid var(--line); }
+.settings-version { padding: 6px 10px 0; font-size: 12px; font-weight: 500; color: var(--faint); }
 .settings-head { display: flex; align-items: center; gap: 6px; flex: none; height: 62px; padding: 0 14px 0 26px; border-bottom: 1px solid var(--line); }
 .settings-head h3 { flex: 1; font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
 .pane { padding: 22px 26px 30px; }
@@ -22,7 +23,7 @@
 .setting-control { margin-top: 12px; }
 .path { display: block; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
 
-/* Rows of things with an action: backups, releases. */
+/* Rows of things with an action: backups. */
 .rows { margin-top: 14px; border-top: 1px solid var(--line); }
 .row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .row > :first-child { flex: 1; min-width: 0; }
@@ -49,22 +50,14 @@
 .snippet { margin: 10px 0 0; padding: 11px 13px; border-radius: var(--r-sm); background: var(--hover); font-size: 12.5px; line-height: 1.6; overflow-x: auto; }
 
 /* ————— About ————— */
-.about-head { display: flex; align-items: center; gap: 16px; }
-.about-head img { width: 60px; height: 60px; }
-.about-head strong { font-size: 19px; font-weight: 750; letter-spacing: -.03em; }
-.about-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 13.5px; }
-.release summary { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; list-style: none; font-weight: 600; }
-.release summary::-webkit-details-marker { display: none; }
-.release summary .note { flex: 1; }
-.release summary .i { width: 14px; height: 14px; color: var(--faint); transition: transform .15s; }
-.release[open] summary .i { transform: rotate(90deg); }
-.release { border-bottom: 1px solid var(--line); }
-.release-notes { padding: 0 0 14px; font-size: 13.5px; color: var(--muted); }
-.release-notes h5 { margin: 12px 0 4px; font-size: 13px; font-weight: 650; color: var(--ink); }
-.release-notes h5:first-child { margin-top: 0; }
-.release-notes li { position: relative; list-style: none; padding-left: 16px; margin: 5px 0; }
-.release-notes li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: var(--line-strong); }
-.release-notes strong { color: var(--ink); font-weight: 600; }
+.about { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.about > img { width: 56px; height: 56px; }
+.about-name { margin-top: 8px; font-size: 19px; font-weight: 750; letter-spacing: -.03em; line-height: 1.4; color: var(--ink); }
+.about .textlink { font-weight: 600; color: var(--ink); text-decoration-color: var(--accent); }
+/* The check's answer comes beside its button, so the button never moves. */
+.about-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.about-row p { margin-left: 4px; }
+.about .btn { color: var(--ink); }
 
 /* On a phone: the list of sections first, then one at a time. */
 @media (max-width: 700px) {

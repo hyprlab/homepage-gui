@@ -24,6 +24,7 @@ import app_settings
 import auth
 import discovery
 import setup_wizard
+import updates
 from files_api import FileApi
 from icon_cache import IconCache, RateLimited
 from icons import icon, icon_sprite
@@ -49,16 +50,10 @@ APP_VERSION = "1.3.1"
 # Public source location (AGPL §13). Override if you run a modified version so
 # your network users can reach *your* corresponding source.
 SOURCE_URL = os.environ.get("SOURCE_URL", "https://github.com/hyprlab/homepage-gui")
-# Shown in the About dialog. The upstream project this edits, this project's
-# own page, and who to credit.
+# The dashboard this edits, linked in setup; and who to credit, in About.
 UPSTREAM_URL = os.environ.get("UPSTREAM_URL", "https://gethomepage.dev")
-PROJECT_URL = os.environ.get("PROJECT_URL", "https://hyprlab.co/homepage-gui/")
 VENDOR_URL = os.environ.get("VENDOR_URL", "https://hyprlab.co")
 VENDOR_NAME = os.environ.get("VENDOR_NAME", "Hyprlab")
-# Single source of truth for release notes, shown in-app and on GitHub.
-CHANGELOG_PATH = os.environ.get(
-    "CHANGELOG_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "CHANGELOG.md")
-)
 
 # Custom icons: written here, mounted into Homepage at /app/public/icons and
 # referenced in services.yaml as /icons/<file>.
@@ -303,9 +298,9 @@ def inject_globals():
         "csrf_token": csrf_token,
         "turnstile_site_key": app.config["TURNSTILE_SITE_KEY"],
         "app_version": APP_VERSION,
-        "source_url": SOURCE_URL,
+        "source_url": app.config["SOURCE_URL"],
+        "releases_url": updates.releases_url(),
         "upstream_url": UPSTREAM_URL,
-        "project_url": PROJECT_URL,
         "vendor_url": VENDOR_URL,
         "vendor_name": VENDOR_NAME,
         # Evaluated per render, so a container that runs into January doesn't
@@ -320,16 +315,6 @@ def index():
     return render_template("index.html", view=view)
 
 
-@app.route("/api/changelog")
-def changelog():
-    try:
-        with open(CHANGELOG_PATH, encoding="utf-8") as fh:
-            text = fh.read()
-    except OSError:
-        text = "# Changelog\n\nRelease notes are unavailable."
-    return jsonify({"version": APP_VERSION, "source_url": SOURCE_URL, "markdown": text})
-
-
 @app.route("/api/health")
 def health():
     # Stays reachable without a session so container health checks keep
@@ -341,6 +326,8 @@ def health():
 
 services_api = FileApi("services", get_store, serialize, KEEP_BACKUP_DAYS)
 bookmarks_api = FileApi("bookmarks", get_bookmarks_store, serialize_bookmarks, KEEP_BACKUP_DAYS)
+app.config.update(APP_VERSION=APP_VERSION, SOURCE_URL=SOURCE_URL)
+app.register_blueprint(updates.bp)
 app.register_blueprint(services_api.blueprint("/api/config", "/api"))
 app.register_blueprint(bookmarks_api.blueprint("/api/bookmarks", "/api/bookmarks"))
 

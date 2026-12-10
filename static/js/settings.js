@@ -3,13 +3,13 @@
 import { drawBackups } from "./backups.js";
 import { $, $$, markTab, railKeys, setText } from "./dom.js";
 import { drawHomepage } from "./homepage.js";
-import { drawReleases } from "./releases.js";
 import { setSidebar } from "./sidebar.js";
+import "./updates.js";
 
 const dialog = $("#settings");
 const rail = $(".settings-rail");
 const narrow = window.matchMedia("(max-width: 700px)");
-const DRAW = { homepage: drawHomepage, backups: drawBackups, about: drawReleases };
+const DRAW = { homepage: drawHomepage, backups: drawBackups };
 let last = "homepage";
 
 function showPane(id) {
