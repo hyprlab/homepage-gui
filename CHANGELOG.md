@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.2.1] - 2026-12-10
+
 ### Fixed
 - **After an update, the page could stay empty** until the browser's stored copies were
   cleared, because it mixed scripts from the old version and the new one. Each script now
