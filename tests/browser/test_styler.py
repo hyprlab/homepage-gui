@@ -98,6 +98,26 @@ def test_names_and_descriptions_are_never_cut_short(site, items):
         assert found == {"clamp": "none", "end": "clip", "inside": True}
 
 
+@pytest.mark.parametrize("items", ["list", "cards", "tiles"])
+def test_the_time_is_a_chip_hanging_from_a_card_as_on_homepage(site, items):
+    site.write("services", "- Network:\n  - The router in the cupboard under the stairs: {ping: 10.0.0.1}\n")
+    page = dressed(site, {"items": items})
+    router = page.locator(".dash-tile", has_text="router")
+    chip = router.locator(".dash-state")
+    expect(chip).to_have_text("3 ms")
+    card, tab, name = (
+        router.locator(part).bounding_box() for part in ("xpath=.", ".dash-state", ".dash-label")
+    )
+    assert (tab["y"] == card["y"]) == (items == "cards")
+    assert chip.evaluate("(el) => getComputedStyle(el).borderTopLeftRadius") == (
+        "0px" if items == "cards" else "4px"
+    )
+    assert tab["x"] + tab["width"] < card["x"] + card["width"]
+    apart = name["x"] + name["width"] <= tab["x"], name["y"] + name["height"] <= tab["y"]
+    assert any(apart) or name["y"] >= tab["y"] + tab["height"]
+    assert chip.inner_text() == "3 MS"
+
+
 def test_a_tiles_dot_sits_on_the_corner_of_its_icon(styler):
     pick(styler, "items", "tiles")
     pick(styler, "status", "dot")

@@ -9,6 +9,11 @@ of these sections.
 
 ## Unreleased
 
+### Changed
+- On the dashboard, a service's response time, or Up or Down, is a small chip, green when up
+  and red when down. With cards, as in the Homepage look, it hangs from the top right corner
+  of the card, as Homepage shows it.
+
 ## [2.3.0] - 2026-12-10
 
 ### Changed
