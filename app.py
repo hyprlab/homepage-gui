@@ -52,7 +52,7 @@ BACKUP_DIR = os.environ.get("BACKUP_DIR")
 KEEP_BACKUPS = int(os.environ.get("KEEP_BACKUPS") or "0")
 KEEP_BACKUP_DAYS = int(os.environ.get("KEEP_BACKUP_DAYS") or "14")
 
-APP_VERSION = "2.3.0"
+APP_VERSION = "2.4.0"
 # Public source location (AGPL §13). Override if you run a modified version so
 # your network users can reach *your* corresponding source.
 SOURCE_URL = os.environ.get("SOURCE_URL", "https://github.com/hyprlab/tiles")

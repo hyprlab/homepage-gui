@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.4.0] - 2026-12-11
+
 ### Added
 - Customize has a slider for the space between services, with cards or tiles. The one that
   was called Space between is now Space between sections.
