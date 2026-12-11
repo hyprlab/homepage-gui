@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- Customize has a slider for the space between services, with cards or tiles. The one that
+  was called Space between is now Space between sections.
+
 ### Changed
 - On the dashboard, a service's response time, or Up or Down, is a small chip, green when up
   and red when down. With cards, as in the Homepage look, it hangs from the top right corner

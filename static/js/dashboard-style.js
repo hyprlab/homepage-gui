@@ -56,6 +56,7 @@ function measuresOf(style, dark) {
   return {
     "--across": style.across,
     "--gap": `${style.gap}px`,
+    "--tile-gap": `${style.tileGap}px`,
     "--tile-w": `${style.tileWidth}px`,
     "--icon": `${style.iconSize}px`,
     "--text": style.textSize / 100,

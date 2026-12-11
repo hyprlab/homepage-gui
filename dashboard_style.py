@@ -42,6 +42,7 @@ SWITCHES = {
 NUMBERS = {
     "across": (1, 8, 4),
     "gap": (0, 48, 18),
+    "tileGap": (0, 32, 8),
     "tileWidth": (72, 220, 104),
     "iconSize": (20, 72, 38),
     "textSize": (80, 140, 100),

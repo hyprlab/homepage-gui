@@ -16,7 +16,8 @@
       {{ pick("items", "Services", (("list", "List"), ("cards", "Cards"), ("tiles", "Tiles"))) }}
       {{ pick("bookmarks", "Bookmarks", (("same", "The same"), ("icons", "Icons only"))) }}
       {{ slider("across", "Sections side by side", 1, 8) }}
-      {{ slider("gap", "Space between", 0, 48, " px") }}
+      {{ slider("gap", "Space between sections", 0, 48, " px") }}
+      {{ slider("tileGap", "Space between services", 0, 32, " px", "items=cards,tiles") }}
       {{ slider("tileWidth", "Tile width", 72, 220, " px", "items=tiles") }}
       {{ slider("iconSize", "Icons", 20, 72, " px") }}
       {{ slider("textSize", "Text", 80, 140, "%") }}

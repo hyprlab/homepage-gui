@@ -139,11 +139,11 @@ html.is-idle .dash-edit { opacity: 0 !important; }
 [data-status="dot"] .dash-state::before { margin: 0 !important; }
 [data-status="dot"] .is-down .dash-state::before { width: 9px; height: 9px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 28%, transparent); }
 
-[data-items="cards"] .dash-tiles { gap: 8px; }
+[data-items="cards"] .dash-tiles { gap: var(--tile-gap); }
 [data-items="cards"].has-groups .dash-tiles { padding: 0 6px 6px; }
 [data-items="cards"] .dash-tile { padding: 10px 12px; }
 
-[data-items="tiles"] .dash-tiles { grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-w), 100%), 1fr)); gap: 8px; }
+[data-items="tiles"] .dash-tiles { grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-w), 100%), 1fr)); gap: var(--tile-gap); }
 [data-items="tiles"].has-groups .dash-tiles { padding: 0 6px 6px; }
 [data-items="tiles"] .dash-tile { grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 8px; padding: 14px 3px 11px; text-align: center; }
 [data-items="tiles"] .dash-words { width: 100%; grid-template-columns: minmax(0, 1fr); }

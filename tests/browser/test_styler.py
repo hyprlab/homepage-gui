@@ -146,6 +146,18 @@ def test_tiles_cards_and_a_card_around_each_section(styler):
     expect(styler.locator("#dashboard")).to_have_attribute("data-items", "tiles")
 
 
+@pytest.mark.parametrize(("items", "axis"), [("cards", "y"), ("tiles", "x")])
+def test_space_between_services(styler, items, axis):
+    expect(styler.locator('[data-style="tileGap"]')).to_be_hidden()
+    pick(styler, "items", items)
+    slide(styler, "tileGap", 20)
+    one, two = (styler.locator(".dash-tile").nth(n).bounding_box() for n in (0, 1))
+    size = "height" if axis == "y" else "width"
+    assert two[axis] - (one[axis] + one[size]) == 20
+    expect(styler.locator('label:has([data-style="tileGap"]) output')).to_have_text("20 px")
+    kept(styler, tileGap=20)
+
+
 def test_transparency_shadow_blur_and_corners(styler):
     styler.check('[data-style="groups"]')
     pick(styler, "backdrop", "picture")
